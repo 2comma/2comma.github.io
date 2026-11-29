@@ -37,6 +37,7 @@ day/2026-11-25.html
 day/2026-11-26.html
 day/2026-11-27.html
 day/2026-11-28.html
+day/2026-11-29.html
 week/2026-W43.html
 week/2026-W44.html
 week/2026-W45.html
@@ -164,6 +165,7 @@ ai-tech/day/2026-11-25.html
 ai-tech/day/2026-11-26.html
 ai-tech/day/2026-11-27.html
 ai-tech/day/2026-11-28.html
+ai-tech/day/2026-11-29.html
 ai-tech/week/2026-W43.html
 ai-tech/week/2026-W44.html
 ai-tech/week/2026-W45.html
@@ -249,6 +251,7 @@ asia/day/2026-11-25.html
 asia/day/2026-11-26.html
 asia/day/2026-11-27.html
 asia/day/2026-11-28.html
+asia/day/2026-11-29.html
 asia/week/2026-W43.html
 asia/week/2026-W44.html
 asia/week/2026-W45.html
@@ -293,6 +296,7 @@ world/day/2026-11-25.html
 world/day/2026-11-26.html
 world/day/2026-11-27.html
 world/day/2026-11-28.html
+world/day/2026-11-29.html
 world/week/2026-W43.html
 world/week/2026-W44.html
 world/week/2026-W45.html
@@ -334,6 +338,7 @@ politics/day/2026-11-23.html
 politics/day/2026-11-24.html
 politics/day/2026-11-25.html
 politics/day/2026-11-26.html
+politics/day/2026-11-29.html
 politics/week/2026-W43.html
 politics/week/2026-W44.html
 politics/week/2026-W45.html
@@ -417,6 +422,7 @@ entertainment/day/2026-11-25.html
 entertainment/day/2026-11-26.html
 entertainment/day/2026-11-27.html
 entertainment/day/2026-11-28.html
+entertainment/day/2026-11-29.html
 entertainment/week/2026-W43.html
 entertainment/week/2026-W44.html
 entertainment/week/2026-W45.html
@@ -456,6 +462,7 @@ travel/day/2026-11-24.html
 travel/day/2026-11-25.html
 travel/day/2026-11-26.html
 travel/day/2026-11-27.html
+travel/day/2026-11-29.html
 travel/week/2026-W43.html
 travel/week/2026-W44.html
 travel/week/2026-W45.html
@@ -1376,6 +1383,21 @@ item/2026-11-28-wk-12.html
 item/2026-11-28-wk-13.html
 item/2026-11-28-wk-14.html
 item/2026-11-28-wk-15.html
+item/2026-11-29-wk-1.html
+item/2026-11-29-wk-2.html
+item/2026-11-29-wk-3.html
+item/2026-11-29-wk-4.html
+item/2026-11-29-wk-5.html
+item/2026-11-29-wk-6.html
+item/2026-11-29-wk-7.html
+item/2026-11-29-wk-8.html
+item/2026-11-29-wk-9.html
+item/2026-11-29-wk-10.html
+item/2026-11-29-wk-11.html
+item/2026-11-29-wk-12.html
+item/2026-11-29-wk-13.html
+item/2026-11-29-wk-14.html
+item/2026-11-29-wk-15.html
 search/
 zh-hant/index.html
 zh-hant/day/2026-10-21.html
@@ -1416,6 +1438,7 @@ zh-hant/day/2026-11-25.html
 zh-hant/day/2026-11-26.html
 zh-hant/day/2026-11-27.html
 zh-hant/day/2026-11-28.html
+zh-hant/day/2026-11-29.html
 zh-hant/week/2026-W43.html
 zh-hant/week/2026-W44.html
 zh-hant/week/2026-W45.html
@@ -1543,6 +1566,7 @@ zh-hant/ai-tech/day/2026-11-25.html
 zh-hant/ai-tech/day/2026-11-26.html
 zh-hant/ai-tech/day/2026-11-27.html
 zh-hant/ai-tech/day/2026-11-28.html
+zh-hant/ai-tech/day/2026-11-29.html
 zh-hant/ai-tech/week/2026-W43.html
 zh-hant/ai-tech/week/2026-W44.html
 zh-hant/ai-tech/week/2026-W45.html
@@ -1628,6 +1652,7 @@ zh-hant/asia/day/2026-11-25.html
 zh-hant/asia/day/2026-11-26.html
 zh-hant/asia/day/2026-11-27.html
 zh-hant/asia/day/2026-11-28.html
+zh-hant/asia/day/2026-11-29.html
 zh-hant/asia/week/2026-W43.html
 zh-hant/asia/week/2026-W44.html
 zh-hant/asia/week/2026-W45.html
@@ -1672,6 +1697,7 @@ zh-hant/world/day/2026-11-25.html
 zh-hant/world/day/2026-11-26.html
 zh-hant/world/day/2026-11-27.html
 zh-hant/world/day/2026-11-28.html
+zh-hant/world/day/2026-11-29.html
 zh-hant/world/week/2026-W43.html
 zh-hant/world/week/2026-W44.html
 zh-hant/world/week/2026-W45.html
@@ -1713,6 +1739,7 @@ zh-hant/politics/day/2026-11-23.html
 zh-hant/politics/day/2026-11-24.html
 zh-hant/politics/day/2026-11-25.html
 zh-hant/politics/day/2026-11-26.html
+zh-hant/politics/day/2026-11-29.html
 zh-hant/politics/week/2026-W43.html
 zh-hant/politics/week/2026-W44.html
 zh-hant/politics/week/2026-W45.html
@@ -1796,6 +1823,7 @@ zh-hant/entertainment/day/2026-11-25.html
 zh-hant/entertainment/day/2026-11-26.html
 zh-hant/entertainment/day/2026-11-27.html
 zh-hant/entertainment/day/2026-11-28.html
+zh-hant/entertainment/day/2026-11-29.html
 zh-hant/entertainment/week/2026-W43.html
 zh-hant/entertainment/week/2026-W44.html
 zh-hant/entertainment/week/2026-W45.html
@@ -1835,6 +1863,7 @@ zh-hant/travel/day/2026-11-24.html
 zh-hant/travel/day/2026-11-25.html
 zh-hant/travel/day/2026-11-26.html
 zh-hant/travel/day/2026-11-27.html
+zh-hant/travel/day/2026-11-29.html
 zh-hant/travel/week/2026-W43.html
 zh-hant/travel/week/2026-W44.html
 zh-hant/travel/week/2026-W45.html
@@ -2755,6 +2784,21 @@ zh-hant/item/2026-11-28-wk-12.html
 zh-hant/item/2026-11-28-wk-13.html
 zh-hant/item/2026-11-28-wk-14.html
 zh-hant/item/2026-11-28-wk-15.html
+zh-hant/item/2026-11-29-wk-1.html
+zh-hant/item/2026-11-29-wk-2.html
+zh-hant/item/2026-11-29-wk-3.html
+zh-hant/item/2026-11-29-wk-4.html
+zh-hant/item/2026-11-29-wk-5.html
+zh-hant/item/2026-11-29-wk-6.html
+zh-hant/item/2026-11-29-wk-7.html
+zh-hant/item/2026-11-29-wk-8.html
+zh-hant/item/2026-11-29-wk-9.html
+zh-hant/item/2026-11-29-wk-10.html
+zh-hant/item/2026-11-29-wk-11.html
+zh-hant/item/2026-11-29-wk-12.html
+zh-hant/item/2026-11-29-wk-13.html
+zh-hant/item/2026-11-29-wk-14.html
+zh-hant/item/2026-11-29-wk-15.html
 zh-hant/search/
 zh-hans/index.html
 zh-hans/day/2026-10-21.html
@@ -2795,6 +2839,7 @@ zh-hans/day/2026-11-25.html
 zh-hans/day/2026-11-26.html
 zh-hans/day/2026-11-27.html
 zh-hans/day/2026-11-28.html
+zh-hans/day/2026-11-29.html
 zh-hans/week/2026-W43.html
 zh-hans/week/2026-W44.html
 zh-hans/week/2026-W45.html
@@ -2922,6 +2967,7 @@ zh-hans/ai-tech/day/2026-11-25.html
 zh-hans/ai-tech/day/2026-11-26.html
 zh-hans/ai-tech/day/2026-11-27.html
 zh-hans/ai-tech/day/2026-11-28.html
+zh-hans/ai-tech/day/2026-11-29.html
 zh-hans/ai-tech/week/2026-W43.html
 zh-hans/ai-tech/week/2026-W44.html
 zh-hans/ai-tech/week/2026-W45.html
@@ -3007,6 +3053,7 @@ zh-hans/asia/day/2026-11-25.html
 zh-hans/asia/day/2026-11-26.html
 zh-hans/asia/day/2026-11-27.html
 zh-hans/asia/day/2026-11-28.html
+zh-hans/asia/day/2026-11-29.html
 zh-hans/asia/week/2026-W43.html
 zh-hans/asia/week/2026-W44.html
 zh-hans/asia/week/2026-W45.html
@@ -3051,6 +3098,7 @@ zh-hans/world/day/2026-11-25.html
 zh-hans/world/day/2026-11-26.html
 zh-hans/world/day/2026-11-27.html
 zh-hans/world/day/2026-11-28.html
+zh-hans/world/day/2026-11-29.html
 zh-hans/world/week/2026-W43.html
 zh-hans/world/week/2026-W44.html
 zh-hans/world/week/2026-W45.html
@@ -3092,6 +3140,7 @@ zh-hans/politics/day/2026-11-23.html
 zh-hans/politics/day/2026-11-24.html
 zh-hans/politics/day/2026-11-25.html
 zh-hans/politics/day/2026-11-26.html
+zh-hans/politics/day/2026-11-29.html
 zh-hans/politics/week/2026-W43.html
 zh-hans/politics/week/2026-W44.html
 zh-hans/politics/week/2026-W45.html
@@ -3175,6 +3224,7 @@ zh-hans/entertainment/day/2026-11-25.html
 zh-hans/entertainment/day/2026-11-26.html
 zh-hans/entertainment/day/2026-11-27.html
 zh-hans/entertainment/day/2026-11-28.html
+zh-hans/entertainment/day/2026-11-29.html
 zh-hans/entertainment/week/2026-W43.html
 zh-hans/entertainment/week/2026-W44.html
 zh-hans/entertainment/week/2026-W45.html
@@ -3214,6 +3264,7 @@ zh-hans/travel/day/2026-11-24.html
 zh-hans/travel/day/2026-11-25.html
 zh-hans/travel/day/2026-11-26.html
 zh-hans/travel/day/2026-11-27.html
+zh-hans/travel/day/2026-11-29.html
 zh-hans/travel/week/2026-W43.html
 zh-hans/travel/week/2026-W44.html
 zh-hans/travel/week/2026-W45.html
@@ -4134,4 +4185,19 @@ zh-hans/item/2026-11-28-wk-12.html
 zh-hans/item/2026-11-28-wk-13.html
 zh-hans/item/2026-11-28-wk-14.html
 zh-hans/item/2026-11-28-wk-15.html
+zh-hans/item/2026-11-29-wk-1.html
+zh-hans/item/2026-11-29-wk-2.html
+zh-hans/item/2026-11-29-wk-3.html
+zh-hans/item/2026-11-29-wk-4.html
+zh-hans/item/2026-11-29-wk-5.html
+zh-hans/item/2026-11-29-wk-6.html
+zh-hans/item/2026-11-29-wk-7.html
+zh-hans/item/2026-11-29-wk-8.html
+zh-hans/item/2026-11-29-wk-9.html
+zh-hans/item/2026-11-29-wk-10.html
+zh-hans/item/2026-11-29-wk-11.html
+zh-hans/item/2026-11-29-wk-12.html
+zh-hans/item/2026-11-29-wk-13.html
+zh-hans/item/2026-11-29-wk-14.html
+zh-hans/item/2026-11-29-wk-15.html
 zh-hans/search/
