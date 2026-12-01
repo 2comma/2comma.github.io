@@ -1114,7 +1114,7 @@ def _zip(path: Path, files: dict[str, bytes]) -> None:
 
 
 class SlackIconTests(unittest.TestCase):
-    """Owner 2026-11-11/12 and 2026-12-01: Slack, YouTube, TikTok, X, Car icons to the right of YNWA; /slack must not return."""
+    """Owner 2026-11-11/12 and 2026-12-01: Slack, YouTube, TikTok, Car, X icons to the right of YNWA; /slack must not return."""
 
     def test_icon_is_injected_beside_ynwa_and_is_idempotent(self) -> None:
         from hub_links import ensure_slack_icon, rewrite_root_hub_links, SLACK_HREF, YOUTUBE_HREF, TIKTOK_HREF, X_HREF, CAR_HREF
@@ -1134,8 +1134,8 @@ class SlackIconTests(unittest.TestCase):
         self.assertIn('title="Car cost comparison"', once)
         self.assertLess(once.find(SLACK_HREF), once.find(YOUTUBE_HREF))
         self.assertLess(once.find(YOUTUBE_HREF), once.find(TIKTOK_HREF))
-        self.assertLess(once.find(TIKTOK_HREF), once.find(X_HREF))
-        self.assertLess(once.find(X_HREF), once.find(CAR_HREF))
+        self.assertLess(once.find(TIKTOK_HREF), once.find(CAR_HREF))
+        self.assertLess(once.find(CAR_HREF), once.find(X_HREF))
         self.assertIn('target="_blank"', once)
         self.assertIn('rel="noopener"', once)
         self.assertIn("<svg", once)
@@ -1185,8 +1185,8 @@ class SlackIconTests(unittest.TestCase):
         self.assertIn('aria-label="Car cost comparison"', page)
         self.assertLess(page.find(SLACK_HREF), page.find(YOUTUBE_HREF))
         self.assertLess(page.find(YOUTUBE_HREF), page.find(TIKTOK_HREF))
-        self.assertLess(page.find(TIKTOK_HREF), page.find(X_HREF))
-        self.assertLess(page.find(X_HREF), page.find(CAR_HREF))
+        self.assertLess(page.find(TIKTOK_HREF), page.find(CAR_HREF))
+        self.assertLess(page.find(CAR_HREF), page.find(X_HREF))
         rejected = tmp / "with-slack"
         shutil.copytree(YNWA_FIXTURE, rejected)
         (rejected / "slack").mkdir()
