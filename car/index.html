@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>AWD crossover 10-year cost comparison (Seattle)</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fff;
+      --text: #161616;
+      --muted: #4a4a4a;
+      --border: #d4cfc4;
+      --accent: #1a4f73;
+      --accent-2: #c4a35a;
+      --callout: #eef4f8;
+      --danger-bg: #f8efe8;
+      --row: #faf8f4;
+      --shadow: 0 1px 2px rgba(0,0,0,.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121212;
+        --paper: #1c1c1c;
+        --text: #f2f2f2;
+        --muted: #b3b3b3;
+        --border: #3a3a3a;
+        --accent: #8cb8d4;
+        --accent-2: #d4b36a;
+        --callout: #1a2830;
+        --danger-bg: #2a201c;
+        --row: #242424;
+        --shadow: none;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      padding: 0 0 4rem;
+    }
+    .wrap {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem max(1rem, env(safe-area-inset-left)) 0 max(1rem, env(safe-area-inset-right));
+    }
+    .wide { max-width: 68rem; }
+    h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .5rem; }
+    h2 { font-size: 1.25rem; margin: 2.25rem 0 .75rem; }
+    h3 { font-size: 1.05rem; margin: 1.25rem 0 .5rem; }
+    p, li { color: var(--text); }
+    p { margin: 0 0 1rem; }
+    a { color: var(--accent); }
+    .lede { color: var(--muted); margin-bottom: .35rem; }
+    .updated { color: var(--muted); font-size: .9rem; margin-bottom: 1.25rem; }
+    header { padding-top: 1.25rem; }
+    nav.toc {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin: 1rem 0 1.5rem;
+    }
+    nav.toc h2 { margin: 0 0 .5rem; font-size: 1rem; }
+    nav.toc ol { margin: 0; padding-left: 1.2rem; }
+    nav.toc li { margin: .2rem 0; }
+    .callout {
+      background: var(--callout);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: .9rem 1rem;
+      margin: 0 0 1rem;
+    }
+    .callout .lead { font-weight: 600; margin: 0 0 .4rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem 1rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 0 0 1rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .3rem; min-width: 9rem; flex: 1 1 10rem; }
+    .field label, .seg-label, .toggle { font-size: .9rem; color: var(--muted); }
+    input[type="number"] {
+      font-size: 16px;
+      padding: .7rem .7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--text);
+      min-height: 44px;
+      width: 100%;
+    }
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+    }
+    .seg button, .views button {
+      font-size: .9rem;
+      padding: .55rem .7rem;
+      min-height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .seg button[aria-pressed="true"], .views button[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      min-height: 44px;
+    }
+    .toggle-row input { width: 20px; height: 20px; }
+    .bars {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 0 0 1rem;
+    }
+    .bar-row { margin: 0 0 .7rem; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; margin-bottom: .2rem; flex-wrap: wrap; }
+    .bar-name { font-weight: 600; }
+    .bar-trim { color: var(--muted); font-weight: 400; }
+    .bar-track { height: 10px; background: var(--row); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; max-width: 100%; }
+    .bar-row.is-first .bar-fill { background: var(--accent-2); }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin: 0 0 1rem;
+    }
+    table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: .92rem; }
+    th, td { padding: .6rem .7rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+    th { font-weight: 600; white-space: nowrap; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: var(--row); }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--paper);
+      z-index: 1;
+      min-width: 8.5rem;
+    }
+    tbody tr:nth-child(even) td:first-child { background: var(--row); }
+    .views { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .75rem; }
+    .panel[hidden] { display: none; }
+    ul, ol { margin: 0 0 1rem; padding-left: 1.2rem; }
+    li { margin: .3rem 0; }
+    .sources { list-style: none; padding: 0; }
+    .sources li { margin: 0 0 .55rem; padding-bottom: .55rem; border-bottom: 1px solid var(--border); }
+    .sources li:last-child { border-bottom: 0; }
+    .site { color: var(--muted); font-size: .85rem; }
+    .gap { background: var(--danger-bg); }
+    @media (max-width: 40rem) {
+      h1 { font-size: 1.4rem; }
+      table { font-size: .85rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>AWD crossover 10-year cost comparison</h1>
+      <p class="lede">What 10 AWD crossovers would cost over 10 years in Seattle at 7,500 miles a year, with tax, WA fees, fuel or charging, upkeep, resale, ratings, paint colors, and buying notes from this research. Prices and offers as of Dec 1, 2026.</p>
+      <p class="updated">Last updated Dec 1, 2026</p>
+    </header>
+
+    <nav class="toc" aria-label="Contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#short-answer">Short answer</a></li>
+        <li><a href="#total-cost">10-year total cost</a></li>
+        <li><a href="#breakdown">Line-by-line breakdown</a></li>
+        <li><a href="#breakeven">Hybrid premium and fuel break-even</a></li>
+        <li><a href="#scores">J.D. Power and Consumer Reports scores</a></li>
+        <li><a href="#orange">Orange paint</a></li>
+        <li><a href="#deals">Current deals in Western WA</a></li>
+        <li><a href="#timing">Best time of year to buy</a></li>
+        <li><a href="#conquest">Loyalty and conquest cash</a></li>
+        <li><a href="#camp">Camp Mode and alternatives</a></li>
+        <li><a href="#cash">Keeping cash vs a bigger down payment</a></li>
+        <li><a href="#deduction">Federal car-loan interest deduction</a></li>
+        <li><a href="#supercharge">Seattle Supercharging and 2,000 free miles</a></li>
+        <li><a href="#batteries">Battery life and warranties</a></li>
+        <li><a href="#older-teslas">How older Teslas have held up</a></li>
+        <li><a href="#resale">Resale after 12 years</a></li>
+        <li><a href="#switch">When to switch before major repairs</a></li>
+        <li><a href="#tru">Aftermarket Tesla pack replacement</a></li>
+        <li><a href="#gaps">Assumptions and gaps</a></li>
+        <li><a href="#sources">Sources</a></li>
+      </ol>
+    </nav>
+
+    <section id="short-answer">
+      <h2>Short answer</h2>
+      <div class="callout">
+        <p class="lead">Hybrids cost $2,500–7,000 more up front, but over 10 years they come out about even.</p>
+        <p>At 7,500 miles a year the fuel savings are small ($260–340 a year), and Washington's $75 yearly hybrid fee takes a chunk of that. The Corolla Cross Hybrid comes out slightly cheaper than the gas Corolla Cross; the CR-V Hybrid and Crosstrek Hybrid cost about $1,400 and $2,600 more than their gas versions. The Model Y costs the most by far, mostly because it loses value fast. None of these models comes in orange this model year.</p>
+      </div>
+      <p>Without insurance, the Corolla Cross Hybrid, gas Corolla Cross and RAV4 Hybrid are the cheapest, within about $1,400 of each other. With insurance included, the RAV4 Hybrid and gas Crosstrek come out cheapest, but the insurance figures are national averages and not Seattle quotes.</p>
+    </section>
+  </div>
+
+  <div class="wrap wide">
+    <section id="total-cost">
+      <h2>10-year total cost</h2>
+      <div class="controls">
+        <div class="field" style="flex-basis:100%">
+          <div class="seg-label" id="mode-label">Charging or fuel basis</div>
+          <div class="seg" role="group" aria-labelledby="mode-label">
+            <button type="button" data-mode="home" aria-pressed="true">Home charge, flat</button>
+            <button type="button" data-mode="tou" aria-pressed="false">Home, off-peak</button>
+            <button type="button" data-mode="scn" aria-pressed="false">Supercharger night</button>
+            <button type="button" data-mode="scd" aria-pressed="false">Supercharger day</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="toggle-row">
+            <input id="ins" type="checkbox">
+            <label for="ins" class="toggle">Include insurance</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="miles">Miles per year</label>
+          <input id="miles" type="number" inputmode="decimal" min="0" step="100" value="7500">
+        </div>
+        <div class="field">
+          <label for="gas">Gas price ($/gal)</label>
+          <input id="gas" type="number" inputmode="decimal" min="0" step="0.01" value="4.70">
+        </div>
+      </div>
+      <div id="bars" class="bars" aria-live="polite"></div>
+      <p>Charging choice affects only the Model Y and the RAV4 Plug-in. With home charging, the RAV4 Plug-in is counted as all-electric, its best case, since 7,500 miles a year is about 20 miles a day. With Supercharger options it is counted as a 40 mpg hybrid, because the SE can't use Superchargers. Totals include depreciation, sales tax, the doc fee, title, plates, 10 years of tabs and Sound Transit tax, fuel or electricity, and CarEdge's maintenance and repair estimate. Loan interest isn't included.</p>
+    </section>
+
+    <section id="breakdown">
+      <h2>Line-by-line breakdown</h2>
+      <div class="views" role="group" aria-label="Breakdown view">
+        <button type="button" data-view="buy" aria-pressed="true">Purchase</button>
+        <button type="button" data-view="run" aria-pressed="false">Running costs</button>
+        <button type="button" data-view="tot" aria-pressed="false">Resale and totals</button>
+      </div>
+      <div id="panel-buy" class="panel table-wrap"></div>
+      <div id="panel-run" class="panel table-wrap" hidden></div>
+      <div id="panel-tot" class="panel table-wrap" hidden></div>
+      <p>Sales tax uses the Seattle rate for a car sale: 10.55% plus the state's 0.5% motor vehicle tax, which started Jan 1, 2026. Washington's EV and plug-in sales tax exemption ended July 31, 2025, and the federal EV credit ended for cars bought after Sept 30, 2025, so neither is counted. Tabs include the $43.25 base fee, the weight fee ($35 under 4,000 lb, $65 for 4,001–6,000 lb), a $10 weight surcharge, Seattle's $50 fee, and either the $75 hybrid fee or the $225 EV and plug-in fees. The Sound Transit tax is 1.1% of MSRP on the state's depreciation schedule. Insurance figures are CarEdge national averages, not quotes.</p>
+    </section>
+  </div>
+
+  <div class="wrap wide">
+    <section id="breakeven">
+      <h2>Hybrid premium and fuel break-even</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair (gas vs hybrid)</th>
+              <th class="num">Extra MSRP</th>
+              <th class="num">Fuel saved per year</th>
+              <th class="num">Net saved per year</th>
+              <th class="num">Years to break even on fuel</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Corolla Cross L AWD vs Hybrid S</td><td class="num">$3,160</td><td class="num">$336</td><td class="num">$237</td><td class="num">14.8</td></tr>
+            <tr><td>CR-V LX AWD vs Sport Hybrid AWD</td><td class="num">$4,510</td><td class="num">$263</td><td class="num">$154</td><td class="num">32.5</td></tr>
+            <tr><td>CR-V EX AWD vs Sport Hybrid AWD (closer equipment)</td><td class="num">$2,480</td><td class="num">$263</td><td class="num">$169</td><td class="num">16.3</td></tr>
+            <tr><td>Crosstrek Base vs Sport Hybrid</td><td class="num">$7,000</td><td class="num">$288</td><td class="num">$160</td><td class="num">48.5</td></tr>
+            <tr><td>Crosstrek Limited vs Limited Hybrid (same equipment)</td><td class="num">$3,000</td><td class="num">$288</td><td class="num">$190</td><td class="num">17.5</td></tr>
+            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, home flat rate</td><td class="num">$8,200</td><td class="num">$504</td><td class="num">$262</td><td class="num">34.7</td></tr>
+            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, off-peak rate</td><td class="num">$8,200</td><td class="num">$638</td><td class="num">$396</td><td class="num">23.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The net figure subtracts the $75 yearly hybrid fee (or the extra $150 plus a higher weight fee for the plug-in) and the higher Sound Transit tax. Break-even divides the extra price, with sales tax, by the net savings. It ignores resale, and since a hybrid keeps its extra value at resale, the 10-year totals above are the fairer comparison. There's no gas RAV4 pair because the 2026 RAV4 is hybrid or plug-in only, and the last gas RAV4 was the 2025 model.</p>
+    </section>
+
+    <section id="scores">
+      <h2>J.D. Power and Consumer Reports scores</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>J.D. Power Quality &amp; Reliability</th>
+              <th>CR overall score</th>
+              <th>CR predicted reliability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>RAV4 Hybrid (2026)</td><td>81/100 (unchecked: from search listings; jdpower.com blocked)</td><td>Not scored yet (new design)</td><td>4/5, better than average</td></tr>
+            <tr><td>RAV4 Plug-in Hybrid (2026)</td><td>No score shown (unchecked)</td><td>Not scored yet</td><td>4/5, new-model prediction</td></tr>
+            <tr><td>Corolla Cross (gas)</td><td>78/100 (unchecked: from search listings)</td><td>73</td><td>4/5</td></tr>
+            <tr><td>Corolla Cross Hybrid</td><td>78/100, shared page (unchecked: from search listings)</td><td>75</td><td>3/5, average</td></tr>
+            <tr><td>CR-V (gas)</td><td>81/100, 2027 (unchecked: from search listings)</td><td>80</td><td>4/5</td></tr>
+            <tr><td>CR-V Hybrid</td><td>81/100, 2027 (unchecked: from search listings)</td><td>83</td><td>4/5</td></tr>
+            <tr><td>HR-V</td><td>81/100, 2027 (unchecked: from search listings)</td><td>71</td><td>3/5, average</td></tr>
+            <tr><td>Model Y</td><td>86/100, 2026 (unchecked: from search listings)</td><td>87</td><td>5/5, much better than average</td></tr>
+            <tr><td>Crosstrek (gas)</td><td>81/100 (unchecked: from search listings)</td><td>83</td><td>4/5</td></tr>
+            <tr><td>Crosstrek Hybrid</td><td>unchecked</td><td>88</td><td>78/100 (CR model page)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>CR scores come from CR's March–April 2026 auto issue, which CR posts as a free PDF, and from CR's Crosstrek Hybrid page dated April 2026, which Subaru hosts. CR's live website may show newer numbers. jdpower.com blocked requests, so the J.D. Power scores come from its pages as they appear in search results and are marked unchecked.</p>
+    </section>
+
+    <section id="orange">
+      <h2>Orange paint</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Orange offered?</th>
+              <th>Closest color</th>
+              <th>Paint cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>RAV4 Hybrid 2026</td><td>No</td><td>Ruby Flare Pearl (red); orange stitching on Woodland</td><td>Extra cost, amount unchecked</td></tr>
+            <tr><td>RAV4 Plug-in 2026</td><td>No</td><td>Supersonic Red (GR SPORT only)</td><td>unchecked</td></tr>
+            <tr><td>Corolla Cross / Hybrid 2026</td><td>No</td><td>Soul Red Crystal (not on L)</td><td>Extra cost, amount unchecked</td></tr>
+            <tr><td>CR-V / CR-V Hybrid 2027</td><td>No</td><td>Radiant Red Metallic; orange stitching on Sport Hybrid</td><td>$455</td></tr>
+            <tr><td>HR-V 2027</td><td>No</td><td>Milano Red (Sport trim only)</td><td>unchecked</td></tr>
+            <tr><td>Model Y Premium AWD</td><td>No</td><td>Ultra Red</td><td>$2,000</td></tr>
+            <tr><td>Crosstrek / Hybrid 2027</td><td>No</td><td>Citron Yellow Pearl or Ignition Red; orange stitching on Sport Hybrid</td><td>$395 (Citron Yellow)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Subaru's 2027 Crosstrek brochure no longer lists the orange Sun Blaze Pearl. To get an orange Crosstrek, you'd have to buy an older one used.</p>
+    </section>
+
+    <section id="deals">
+      <h2>Current deals in Western WA</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Offer</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>RAV4 Hybrid 2026</td><td>4.99% APR 60 mo, 5.99% 72 mo</td><td>No cash rebate</td></tr>
+            <tr><td>RAV4 Plug-in 2026</td><td>4.99% APR 60 mo; SE lease $479/mo, 39 mo, $3,999 due</td><td>No cash rebate</td></tr>
+            <tr><td>Corolla Cross Hybrid 2026</td><td>4.99% APR 60 mo, 5.99% 72 mo</td><td>Gas Corolla Cross offers unchecked</td></tr>
+            <tr><td>CR-V / CR-V Hybrid 2027</td><td>3.49% APR 24–36 mo, 4.49% 37–60 mo; $500 loyalty cash</td><td>Loyalty cash is for owners of a 2012 or newer Honda. The $750 conquest cash requires a Hyundai, Subaru or Toyota trade.</td></tr>
+            <tr><td>HR-V 2027</td><td>5.49% APR 24–48 mo; LX AWD lease $269/mo, 36 mo, $4,199 due</td><td>No cash</td></tr>
+            <tr><td>Model Y Premium AWD</td><td>2.99% APR up to 72 mo</td><td>$500 off for some groups (military, first responders, healthcare workers, teachers, students); 2,000 free Supercharging miles with a gas-car trade-in</td></tr>
+            <tr><td>Crosstrek 2027 (gas trims)</td><td>2.99% APR 48 mo, through Jan 4, 2027</td><td>From a Seattle Subaru dealer's page; hybrid offers unchecked</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The cash offers aren't subtracted from the totals because each one depends on eligibility. Toyota and Honda offers expire Jan 4, 2027; Tesla's have no end date. Offers were checked Dec 1, 2026 at 8:59 AM PT.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="timing">
+      <h2>Best time of year to buy</h2>
+      <p>Honda and Toyota still sell through dealers, so the usual pattern is more room at the end of the month, the end of the quarter, and especially late December, when monthly, quarterly and yearly targets overlap. The model-year changeover, from late summer into fall, can also help on outgoing stock. The current Honda and Toyota offers already run through Jan 4, 2027.</p>
+      <p>Tesla has no dealer calendar. Financing and inventory deals often improve in the last days of a quarter (late March, June, September and December). Dec 1 is early in the quarter, so a quarter-end push, if there is one, would be more likely in late December. Tesla's offers can change or end at any time, so the current-offers page is the source to check.</p>
+    </section>
+
+    <section id="conquest">
+      <h2>Loyalty and conquest cash</h2>
+      <p>Loyalty cash is a rebate for people who already own a qualifying vehicle from the same brand. Honda's current $500 CR-V and CR-V Hybrid loyalty cash is for owners of a 2012 or newer Honda.</p>
+      <p>Conquest cash is a rebate meant to win a buyer from a rival brand. Honda's $750 CR-V conquest cash, as listed by CarWhere, is for owners of a 2012 or newer Hyundai, Subaru or Toyota. You usually cannot stack loyalty and conquest on the same deal. Eligibility should be confirmed on Honda's offer footnotes before counting either amount.</p>
+    </section>
+
+    <section id="camp">
+      <h2>Camp Mode and alternatives</h2>
+      <p>Tesla's Camp Mode keeps climate control on while the car is parked, dims the cabin lights, and leaves the screens and USB power on, so the car can be used to sleep or camp without idling an engine.</p>
+      <p>The closest Toyota equivalent is My Room Mode on the previous RAV4 Prime: plug the car in, turn the power on while it is charging, and confirm My Room Mode. Climate and audio can then run from shore power while parked. Whether the 2026 RAV4 Plug-in Hybrid kept that feature is unchecked; the 2026 brochure does not clearly confirm it.</p>
+      <p>A regular hybrid or gas model has no close equivalent. Climate usually needs the car in READY, and a non-plug-in hybrid will eventually start the engine to keep the cabin warm or cool. Honda and Subaru do not advertise a Tesla-style Camp Mode on these crossovers.</p>
+    </section>
+
+    <section id="cash">
+      <h2>Keeping cash vs a bigger down payment</h2>
+      <p>If the loan APR is lower than what leftover cash can earn after tax, putting only the minimum down required for the advertised rate and keeping the rest invested usually costs less than a large down payment, because the leftover cash can earn more than the loan interest costs. A 2.99% Tesla or 3.49% Honda loan compared with a 6–12% return is an example of that gap. If the federal interest deduction applies, the effective loan rate is lower still.</p>
+      <p>Caveats: 6–12% is not a guaranteed savings-account rate and often involves investment risk, so the fair comparison is after-tax and like-for-like risk. An emergency fund still matters, and missing payments wipes out the advantage. Advertised APRs often require a minimum down payment; Tesla has required at least 5% plus tax and fees. This is general arithmetic, not personal advice, and loan interest is not included in the 10-year totals above.</p>
+    </section>
+
+    <section id="deduction">
+      <h2>Federal car-loan interest deduction</h2>
+      <p>For tax years 2025 through 2028, the IRS allows a deduction of up to $10,000 a year of interest on a qualifying new-car loan, claimed on Schedule 1-A. It is available whether you itemize or take the standard deduction, and the VIN must be on the return.</p>
+      <ul>
+        <li>The car must be new (original use starts with the buyer), for personal use, under 14,000 lb, and have had final assembly in the United States. Check the window sticker or the NHTSA VIN decoder; brand name alone is not the test.</li>
+        <li>The loan must have been originated after Dec 31, 2024, used to buy that vehicle, and secured by a first lien. Leases do not qualify. A later refinance of a qualifying loan is generally still eligible.</li>
+        <li>The deduction phases out when Schedule 1-A MAGI exceeds $100,000, or $200,000 if married filing jointly.</li>
+      </ul>
+      <p>This can lower the effective cost of a low-APR loan, but only if the specific vehicle qualifies. Assembly plants vary by model and even by VIN, so this is not assumed in the 10-year totals.</p>
+    </section>
+
+    <section id="supercharge">
+      <h2>Seattle Supercharging and 2,000 free miles</h2>
+      <p>Tesla member Supercharger rates in the Seattle area have been about $0.44–$0.46/kWh in the daytime and $0.25–$0.26/kWh overnight. Those are the rates used in the cost calculator, and they were not re-checked on this revision.</p>
+      <p>Tesla's current offer includes 2,000 free Supercharging miles when trading in a gas car. The Model Y Premium AWD is rated at 27.5 kWh per 100 miles, so 2,000 miles is about 550 kWh. At those Seattle member rates, that is worth about $140 if used overnight, or about $240–$250 if used in the day. The miles expire if unused, and the value is lower if more charging is done at the cheaper home rate instead.</p>
+    </section>
+  </div>
+
+  <div class="wrap wide">
+    <section id="batteries">
+      <h2>Battery life and warranties</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Powertrain</th>
+              <th>Typical life</th>
+              <th>Warranty</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Tesla Model Y AWD pack</td>
+              <td>Tesla's 2023 Impact Report: about 85% capacity at 200,000 miles, for Model 3 and Y Long Range together</td>
+              <td>8 years or 120,000 miles, at least 70% capacity</td>
+              <td>Aviloo found a median Model Y at 90.32% after 150,000 km, about 93,000 miles</td>
+            </tr>
+            <tr>
+              <td>Toyota hybrid and plug-in battery</td>
+              <td>Car and Driver: hybrid batteries usually last about 100,000–200,000 miles</td>
+              <td>10 years or 150,000 miles, nationwide, 2020 and later</td>
+              <td>Other hybrid parts stay at 8 years or 100,000 miles</td>
+            </tr>
+            <tr>
+              <td>Honda hybrid battery</td>
+              <td>Same Car and Driver range; no separate Honda study cited here</td>
+              <td>8 years or 100,000 miles federal; 10 years or 150,000 miles in Washington</td>
+              <td>From Honda's emissions parts lists (Washington is in the longer-coverage column). Confirm on the CR-V booklet; the list opened for this research is the 2025 Accord Hybrid list.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>At 7,500 miles a year, 15 years is about 112,000 miles, which is still inside Tesla's 200,000-mile data and near the end of Toyota's 150,000-mile battery warranty. Age matters as well as miles, especially on a low-mileage car.</p>
+    </section>
+
+    <section id="older-teslas">
+      <h2>How older Teslas have held up</h2>
+      <p>The 2012 Model S is the only Tesla with a real record past 10 years. Recurrent's November 2025 study of battery replacements in its community of more than 30,000 EVs, excluding big recalls, found replacement rates of 8.5% for first-generation EVs from 2011–2016, 2% for 2017–2021, and 0.3% for 2022 and newer. Those generation rates cover all makes in the study, not Teslas alone.</p>
+      <p>A separate Recurrent study from March 2023, reported by Autoblog and Business Insider, found that 8.5% of 2013 Model S packs and 7.3% of 2014 Model S packs were replaced, excluding big recalls. That 2023 study used a smaller community of about 15,000 EVs.</p>
+      <p>Recurrent also reports that many older Model S cars still deliver about 80% of their original range. Teslas in its community lose about 1–2% of range a year, which would take roughly 15–30 years to reach the 70% warranty floor. That is a projection from an observed rate, not a 15-year measurement, and no Tesla has been on the road for 15 years yet. At 7,500 miles a year, a newer Tesla would reach about 112,000 miles in 15 years, which is well within the mileage the data already covers.</p>
+    </section>
+
+    <section id="resale">
+      <h2>Resale after 12 years</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>12-year-old example</th>
+              <th class="num">Average used price now</th>
+              <th>Share of original sticker</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>2014 Model S</td><td class="num">$16,583</td><td>About 16–24% of a $70,000–$106,000 sticker</td><td>iSeeCars</td></tr>
+            <tr><td>2014 RAV4</td><td class="num">$13,695</td><td>CarBuzz cites this as roughly 55–58% of the original price</td><td>CarBuzz</td></tr>
+            <tr><td>2014 CR-V</td><td class="num">$13,526</td><td>Not a hybrid; listed as a median or average used price</td><td>BADVIN</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The Model S was a luxury sedan, which loses value faster, while the Model Y is a mainstream crossover, so this is not a direct forecast for a 12-year-old Model Y. CarEdge's 10-year Model Y figure already puts retained value at about 20%. If the plan is to keep the car 10–20 years, how long it lasts and what it costs to run matter more than the sale price at year 12.</p>
+    </section>
+
+    <section id="switch">
+      <h2>When to switch before major repairs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">10-year upkeep (CarEdge)</th>
+              <th class="num">Chance of a major repair in 10 years</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>RAV4</td><td class="num">About $6,004</td><td class="num">16.6%</td><td>Battery warranty is 10 years or 150,000 miles</td></tr>
+            <tr><td>CR-V</td><td class="num">About $7,636</td><td class="num">21.7%</td><td>Hybrid battery in Washington is 10 years or 150,000 miles</td></tr>
+            <tr><td>Model Y</td><td class="num">About $3,977</td><td class="num">18.8%</td><td>Common repairs cited by Carlyle: heat pump $900–$4,200, control arms $400–$1,200; a new Tesla pack $13,000–$18,000</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>None of the three has a set point where big repairs start. At 7,500 miles a year, the age limits on the warranties arrive long before the mileage limits. Opinion, not a finding from the data: plan on keeping a Toyota or Honda about 12–15 years, and reassess a Tesla around year 8, before its battery warranty ends. Whichever car it is, have the battery checked a year before the warranty runs out so a problem can still be fixed under coverage.</p>
+    </section>
+
+    <section id="tru">
+      <h2>Aftermarket Tesla pack replacement</h2>
+      <p>TRU Hybrid &amp; EV in Tukwila remanufactures Tesla Model 3 and Y packs. The listed prices are $6,999 installed for Standard Range and $7,999 for Long Range or Performance. Each pack is tested at 85% or more of new capacity and comes with a 4-year, unlimited-mile warranty, and the job is described as taking about a week. Tesla Service charges much more, often cited in the $12,000–$20,000+ range, unchecked here against a current Tesla quote.</p>
+      <p>Whether those remanufactured packs fit the Juniper Model Y is unchecked. TRU's product pages have listed "2017–present Model 3," so a call with the VIN would be needed before counting on this option.</p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section id="gaps">
+      <h2>Assumptions and gaps</h2>
+      <ul>
+        <li>Each car is the cheapest AWD trim of its model, at MSRP with no dealer discount. The 2027 RAV4 and Corolla Cross list for $200–600 more than the 2026s used here.</li>
+        <li>Seattle-Bellevue-Everett regular gas averaged $4.70 a gallon on Dec 1, 2026 (AAA). That's down from $5.38 a month ago, so use the gas price box to test other prices.</li>
+        <li>Home charging uses Seattle City Light's residential rates: 13.38¢/kWh flat or 8.05¢ off-peak (midnight to 6 AM) on the time-of-use plan, before utility taxes. Supercharger rates are Seattle member rates of about 25.5¢ overnight and 45¢ daytime, as checked earlier, and were not re-checked for this file.</li>
+        <li>The 2026 RAV4 Plug-in isn't on fueleconomy.gov yet. Its figures (40 mpg on gas, 101 MPGe) come from Toyota dealer pages; one Toyota page shows 43 mpg. Its kWh per 100 miles is worked out from 101 MPGe.</li>
+        <li>CarEdge's maintenance, repair odds and resale figures cover each model as a whole, not each hybrid version, and assume 13,500 miles a year. At 7,500 miles a year, resale would likely be higher. The RAV4 Plug-in figures use CarEdge's RAV4 Prime page, and the Corolla Cross's major-repair odds didn't load (unchecked).</li>
+        <li>CarEdge puts the Model Y's value after 10 years at 19.6% of its price, which accounts for most of its high total. If the plan is to keep the car 15–20 years, resale matters less.</li>
+        <li>Insurance figures are CarEdge national averages, unchecked for Seattle. A real quote could change the ranking, especially for the Model Y at $4,621 a year.</li>
+        <li>The weight fee assumes the Corolla Cross, HR-V and Crosstreks weigh under 4,000 lb (unchecked). The RAV4 Plug-in (4,435 lb) and Model Y (4,473 lb) are heavier, so they pay $65.</li>
+        <li>Not counted: loan interest, the federal car-loan interest deduction, tires, a home charger ($585 Tesla Wall Connector plus installation), and battery replacement after warranty.</li>
+        <li>Honda's 10-year / 150,000-mile hybrid battery term in Washington is taken from Honda emissions parts lists (Washington is listed). The PDF opened for this research is the 2025 Accord Hybrid list, not a 2027 CR-V booklet.</li>
+        <li>My Room Mode is documented for the previous RAV4 Prime. Carryover to the 2026 RAV4 Plug-in Hybrid is unchecked.</li>
+        <li>J.D. Power scores are unchecked because jdpower.com blocked requests; the numbers come from search listings of those pages.</li>
+        <li>Juniper Model Y fitment at TRU is unchecked. Tesla Service pack pricing is unchecked against a current quote.</li>
+        <li>Gas Corolla Cross offers and Crosstrek Hybrid offers are unchecked.</li>
+      </ul>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ol class="sources">
+        <li><a href="https://www.toyota.com/knowledge-center/trim-comparisons/rav4-le-vs-xle-premium">2026 RAV4 LE AWD price (Toyota)</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://www.buildpriceoption.com/2026-toyota-rav4-price/">2026 RAV4 trim prices, $1,595 destination</a> <span class="site">buildpriceoption.com</span></li>
+        <li><a href="https://www.edmunds.com/car-news/2026-toyota-rav4-pricing.html">2026 RAV4 hybrid-only lineup</a> <span class="site">edmunds.com</span></li>
+        <li><a href="https://www.buyatoyota.com/home/vehicles/rav4pluginhybrid/2026/">2026 RAV4 Plug-in Hybrid SE $41,500</a> <span class="site">buyatoyota.com</span></li>
+        <li><a href="https://www.hartfordtoyota.com/2026-2027-toyota-rav4-reserve-ct/">RAV4 Plug-in 40 mpg / 101 MPGe, 54-mile range</a> <span class="site">hartfordtoyota.com</span></li>
+        <li><a href="https://www.iseecars.com/car/2026-toyota-corolla_cross-price">2026 Corolla Cross prices and destination</a> <span class="site">iseecars.com</span></li>
+        <li><a href="https://hondanews.com/en-US/honda-automobiles/releases/release-5acd4d89f745189a21ef2396a500175b-2027-honda-cr-v-pricing-and-epa-ratings">2027 CR-V pricing and EPA ratings</a> <span class="site">hondanews.com</span></li>
+        <li><a href="https://hondanews.com/en-US/honda-automobiles/releases/release-bb136e6e7af7ccb6b0336e10d811e6d1-2027-honda-hr-v-pricing-and-epa-ratings-september">2027 HR-V pricing and EPA ratings</a> <span class="site">hondanews.com</span></li>
+        <li><a href="https://media.subaru.com/pressrelease/2473/1/subaru-crosstrek-pricing-holds-steady-26995-msrp-2027">2027 Crosstrek pricing</a> <span class="site">media.subaru.com</span></li>
+        <li><a href="https://electronmotion.com/2026/11/13/tesla-model-y-awd-price/">Model Y Premium AWD $49,990 and $1,640 fees</a> <span class="site">electronmotion.com</span></li>
+        <li><a href="https://driveillustrated.com/modely/trims/premium-awd">Model Y paint prices</a> <span class="site">driveillustrated.com</span></li>
+        <li><a href="https://www.fueleconomy.gov/feg/PowerSearch.do?action=noform&amp;baseModel=Model+Y&amp;make=Tesla&amp;srchtyp=ymm&amp;year1=2026&amp;year2=2026">EPA fuel economy data</a> <span class="site">fueleconomy.gov</span></li>
+        <li><a href="https://dor.wa.gov/sites/default/files/2026-08/Q426_MVET-flyer-by-county.pdf">WA motor vehicle sales tax rates, Q4 2026</a> <span class="site">dor.wa.gov</span></li>
+        <li><a href="https://dor.wa.gov/taxes-rates/other-taxes/motor-vehicle-salesuse-tax">WA 0.5% motor vehicle sales tax</a> <span class="site">dor.wa.gov</span></li>
+        <li><a href="https://dol.wa.gov/vehicles-and-boats/vehicles/taxes-and-fees/tax-exemptions-alternative-fuel-vehicles-and-plug-hybrids">WA EV sales tax exemption ended July 31, 2025</a> <span class="site">dol.wa.gov</span></li>
+        <li><a href="https://dol.wa.gov/vehicles-and-boats/vehicles/vehicle-registration/calculate-vehicle-tab-fees">WA tab fees</a> <span class="site">dol.wa.gov</span></li>
+        <li><a href="https://app.leg.wa.gov/RCW/default.aspx?cite=46.17.323">EV fees $100 + $50 (RCW 46.17.323)</a> <span class="site">leg.wa.gov</span></li>
+        <li><a href="https://app.leg.wa.gov/RCW/default.aspx?cite=46.17.324">Hybrid and EV $75 fee (RCW 46.17.324)</a> <span class="site">leg.wa.gov</span></li>
+        <li><a href="https://lawfilesext.leg.wa.gov/Law/RCW/RCW%20%2046%20%20TITLE/RCW%20%2046%20.%2017%20%20CHAPTER/RCW%20%2046%20.%2017%20.365.htm">Weight fee from Jan 2026 (RCW 46.17.365)</a> <span class="site">leg.wa.gov</span></li>
+        <li><a href="https://dol.wa.gov/vehicles-and-boats/vehicles/taxes-and-fees/regional-transit-authority-rta-tax">Sound Transit tax schedule</a> <span class="site">dol.wa.gov</span></li>
+        <li><a href="https://www.seattle.gov/transportation/projects-and-programs/programs/vehicle-license-fees">Seattle $50 vehicle license fee</a> <span class="site">seattle.gov</span></li>
+        <li><a href="https://dor.wa.gov/education/industry-guides/auto-dealers/miscellaneous">WA dealer doc fee cap $200</a> <span class="site">dor.wa.gov</span></li>
+        <li><a href="https://www.irs.gov/clean-vehicle-tax-credits">Federal EV credit ended Sept 30, 2025</a> <span class="site">irs.gov</span></li>
+        <li><a href="https://www.irs.gov/newsroom/purchasing-a-new-vehicle-car-loan-interest-could-be-eligible-for-a-tax-deduction">IRS: car loan interest deduction</a> <span class="site">irs.gov</span></li>
+        <li><a href="https://www.irs.gov/pub/irs-pdf/p6126.pdf">IRS Publication 6126, car loan interest</a> <span class="site">irs.gov</span></li>
+        <li><a href="https://gasprices.aaa.com/?state=WA">Gas prices, Seattle-Bellevue-Everett</a> <span class="site">aaa.com</span></li>
+        <li><a href="https://www.seattle.gov/city-light/residential-services/billing-information/rates">Seattle City Light residential rates</a> <span class="site">seattle.gov</span></li>
+        <li><a href="https://caredge.com/toyota/rav4/costs">RAV4 costs (maintenance, insurance, resale)</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/toyota/rav4-prime/costs">RAV4 Prime costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/toyota/corolla-cross/costs">Corolla Cross costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/honda/cr-v/costs">CR-V costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/honda/hr-v/costs">HR-V costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/tesla/model-y/costs">Model Y costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://caredge.com/subaru/crosstrek/costs">Crosstrek costs</a> <span class="site">caredge.com</span></li>
+        <li><a href="https://article.images.consumerreports.org/image/upload/v1769701929/prod/content/dam/CRO-images-2026/Magazine/Consumer_Reports_March_April_2026_Issue">CR March–April 2026 auto issue (ratings)</a> <span class="site">consumerreports.org</span></li>
+        <li><a href="https://www.subaru.com/content/dam/subaru/downloads/pdf/consumer-reports/2026/2026_Crosstrek_Hybrid_Consumer_Reports.pdf">CR Crosstrek Hybrid model page (Apr 2026)</a> <span class="site">subaru.com</span></li>
+        <li><a href="https://www.tesla.com/ns_videos/2023-tesla-impact-report.pdf">Tesla 2023 Impact Report (battery, p. 35)</a> <span class="site">tesla.com</span></li>
+        <li><a href="https://insideevs.com/news/723734/tesla-model-3y-battery-capacity-degradation-200000miles/">InsideEVs on Tesla 85% at 200,000 miles</a> <span class="site">insideevs.com</span></li>
+        <li><a href="https://aviloo.com/files/Aviloo/content/pdf/AVILOO_Launches_Worlds_Largest_Independent_EV_Battery_Study_-%20US_Miles.pdf">AVILOO battery study (US miles PDF)</a> <span class="site">aviloo.com</span></li>
+        <li><a href="https://www.tesla.com/support/vehicle-warranty">Tesla vehicle warranty</a> <span class="site">tesla.com</span></li>
+        <li><a href="https://www.toyota.com/electrified-vehicles/warranty/">Toyota electrified battery warranty</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://owners.honda.com/Documentum/Warranty/Partslist/2025_Honda_Accord_Hybrid_EWPL_A30B2525PLEN.pdf">Honda 2025 Accord Hybrid emissions parts list</a> <span class="site">honda.com</span></li>
+        <li><a href="https://www.caranddriver.com/features/a70366800/average-life-hybrid-car-battery/">Car and Driver: hybrid battery life</a> <span class="site">caranddriver.com</span></li>
+        <li><a href="https://www.recurrentauto.com/research/how-long-do-ev-batteries-last">Recurrent: how long EV batteries last (Nov 2025)</a> <span class="site">recurrentauto.com</span></li>
+        <li><a href="https://www.recurrentauto.com/questions/what-is-the-lifespan-of-a-tesla-battery">Recurrent: Tesla battery lifespan</a> <span class="site">recurrentauto.com</span></li>
+        <li><a href="https://www.recurrentauto.com/research/why-is-ev-battery-longevity-such-a-hard-question-to-answer">Recurrent: March 2023 battery replacement study</a> <span class="site">recurrentauto.com</span></li>
+        <li><a href="https://www.autoblog.com/2023/03/29/electric-car-battery-replacement-percentage-cost/">Autoblog report of Recurrent's 2023 Model S replacement rates (8.5% in 2013, 7.3% in 2014)</a> <span class="site">autoblog.com</span></li>
+        <li><a href="https://www.businessinsider.com/electric-car-battery-models-replaced-most-often-nissan-tesla-2023-3">Business Insider report of Recurrent's 2023 EV replacement study</a> <span class="site">businessinsider.com</span></li>
+        <li><a href="https://www.iseecars.com/compare/2014-tesla-model_s-vs-2015-tesla-model_s">iSeeCars: 2014 vs 2015 Model S prices</a> <span class="site">iseecars.com</span></li>
+        <li><a href="https://carbuzz.com/cars/toyota/rav4/2014/price-trends/">CarBuzz: 2014 RAV4 price trends</a> <span class="site">carbuzz.com</span></li>
+        <li><a href="https://badvin.com/catalog/honda/cr-v/2014">BADVIN: 2014 CR-V prices</a> <span class="site">badvin.com</span></li>
+        <li><a href="https://truhev.com/tesla-battery-replacement/">TRU Tesla battery replacement</a> <span class="site">truhev.com</span></li>
+        <li><a href="https://carlyle.vin/maintenance/tesla/model-y">Carlyle: Model Y maintenance and common repairs</a> <span class="site">carlyle.vin</span></li>
+        <li><a href="https://ravbuddy.com/owners/rav4-power-outlet">RAV4 Prime / My Room Mode notes</a> <span class="site">ravbuddy.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2026/toyota/rav4">J.D. Power 2026 RAV4</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2026/tesla/model-y">J.D. Power 2026 Model Y</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2027/honda/cr-v">J.D. Power 2027 CR-V</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/2026_rav4_brochure_20260612_142557.pdf">2026 RAV4 brochure (colors)</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/2026-corollacross-brochure.pdf">2026 Corolla Cross brochure (colors)</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://www.hondainfocenter.com/2027/CR-V/Feature-Guide/Colors/">2027 CR-V colors</a> <span class="site">hondainfocenter.com</span></li>
+        <li><a href="https://www.hondainfocenter.com/2027/HR-V/Feature-Guide/Colors/">2027 HR-V colors</a> <span class="site">hondainfocenter.com</span></li>
+        <li><a href="https://www.wyattjohnsonsubaru.com/static/brand-subaru/vehicle/2027/Crosstrek/PDF/Subaru_MY27_Crosstrek_Brochure_ADA_FINAL.pdf">2027 Crosstrek brochure (colors)</a> <span class="site">Subaru via dealer</span></li>
+        <li><a href="https://www.cartersubaruballard.com/incentives/subaru-crosstrek-lease-deals-finance-offers-carter-subaru-ballard/?md=3805">Crosstrek 2.99% APR offer</a> <span class="site">cartersubaruballard.com</span></li>
+        <li><a href="https://www.tesla.com/current-offers">Tesla current offers</a> <span class="site">tesla.com</span></li>
+        <li><a href="https://automobiles.honda.com/tools/current-offers">Honda current offers</a> <span class="site">honda.com</span></li>
+        <li><a href="https://www.toyota.com/westernwashington/deals-incentives/">Toyota Western Washington deals</a> <span class="site">toyota.com</span></li>
+      </ol>
+      <p class="updated">Last updated Dec 1, 2026. This is a personal research report, not a manufacturer or dealer page.</p>
+    </section>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var TAX = 0.1105;
+  var ONE_TIME = 159;
+  var BASIC = 43.25;
+  var ADD_WEIGHT = 10;
+  var SEATTLE_VLF = 50;
+  var RTA_10YR_SHARE = 6.82 * 0.011;
+  var RATES = { home: 0.1338, tou: 0.0805, scn: 0.255, scd: 0.45 };
+
+  var CARS = [
+    { key: "rav4h", name: "RAV4 Hybrid", trim: "2026 LE AWD", msrp: 33300, dest: 1595, doc: 200, kind: "hybrid", mpg: 42, kwh: 0, weightFee: 35, maint10: 6004, ret: 0.4899, ins: 1999, major: "16.6%" },
+    { key: "rav4p", name: "RAV4 Plug-in Hybrid", trim: "2026 SE (AWD std)", msrp: 41500, dest: 1595, doc: 200, kind: "phev", mpg: 40, kwh: 33.37, weightFee: 65, maint10: 6200, ret: 0.4512, ins: 2186, major: "16.6%" },
+    { key: "ccg", name: "Corolla Cross (gas)", trim: "2026 L AWD", msrp: 26635, dest: 1595, doc: 200, kind: "gas", mpg: 30, kwh: 0, weightFee: 35, maint10: 5831, ret: 0.4512, ins: 2594, major: "unchecked" },
+    { key: "cch", name: "Corolla Cross Hybrid", trim: "2026 S (AWD std)", msrp: 29795, dest: 1595, doc: 200, kind: "hybrid", mpg: 42, kwh: 0, weightFee: 35, maint10: 5831, ret: 0.4512, ins: 2594, major: "unchecked" },
+    { key: "crvg", name: "CR-V (gas)", trim: "2027 LX AWD", msrp: 33020, dest: 1550, doc: 200, kind: "gas", mpg: 29, kwh: 0, weightFee: 35, maint10: 7636, ret: 0.4625, ins: 1959, major: "21.7%" },
+    { key: "crvh", name: "CR-V Hybrid", trim: "2027 Sport Hybrid AWD", msrp: 37530, dest: 1550, doc: 200, kind: "hybrid", mpg: 37, kwh: 0, weightFee: 35, maint10: 7636, ret: 0.4625, ins: 1959, major: "21.7%" },
+    { key: "hrv", name: "HR-V (gas)", trim: "2027 LX AWD", msrp: 28100, dest: 1550, doc: 200, kind: "gas", mpg: 27, kwh: 0, weightFee: 35, maint10: 7479, ret: 0.503, ins: 2014, major: "21.7%" },
+    { key: "my", name: "Model Y (EV)", trim: "Premium AWD (Juniper)", msrp: 49990, dest: 1640, doc: 0, kind: "ev", mpg: 0, kwh: 27.5, weightFee: 65, maint10: 3977, ret: 0.1964, ins: 4621, major: "18.8%" },
+    { key: "xtg", name: "Crosstrek (gas)", trim: "2027 Base (AWD std)", msrp: 26995, dest: 1475, doc: 200, kind: "gas", mpg: 29, kwh: 0, weightFee: 35, maint10: 8459, ret: 0.5067, ins: 1976, major: "24.8%" },
+    { key: "xth", name: "Crosstrek Hybrid", trim: "2027 Sport Hybrid (AWD std)", msrp: 33995, dest: 1475, doc: 200, kind: "hybrid", mpg: 38, kwh: 0, weightFee: 35, maint10: 8459, ret: 0.5067, ins: 1976, major: "24.8%" }
+  ];
+
+  var state = { mode: "home", withIns: false, view: "buy" };
+
+  function usd(n) {
+    var r = Math.round(n);
+    return (r < 0 ? "-$" : "$") + Math.abs(r).toLocaleString("en-US");
+  }
+
+  function evFee(kind) {
+    if (kind === "ev" || kind === "phev") return 225;
+    if (kind === "hybrid") return 75;
+    return 0;
+  }
+
+  function energyPerYear(c, miles, gas, mode) {
+    if (c.kind === "gas" || c.kind === "hybrid") return (miles / c.mpg) * gas;
+    if (c.kind === "ev") return (miles * c.kwh) / 100 * RATES[mode];
+    if (mode === "home" || mode === "tou") return (miles * c.kwh) / 100 * RATES[mode];
+    return (miles / c.mpg) * gas;
+  }
+
+  function epaLabel(c) {
+    if (c.kind === "ev") return c.kwh + " kWh/100 mi";
+    if (c.kind === "phev") return "40 mpg / 101 MPGe";
+    return c.mpg + " mpg";
+  }
+
+  function calc(c, miles, gas, mode) {
+    var price = c.msrp + c.dest;
+    var tax = (price + c.doc) * TAX;
+    var tab = BASIC + c.weightFee + ADD_WEIGHT + SEATTLE_VLF + evFee(c.kind);
+    var rta10 = c.msrp * RTA_10YR_SHARE;
+    var reg10 = tab * 10 + rta10 + ONE_TIME;
+    var energy = energyPerYear(c, miles, gas, mode);
+    var resale = price * c.ret;
+    var dep = price - resale;
+    var ins10 = c.ins * 10;
+    var totalEx = dep + tax + c.doc + reg10 + c.maint10 + energy * 10;
+    return {
+      car: c,
+      price: price,
+      tax: tax,
+      tab: tab,
+      rta10: rta10,
+      reg10: reg10,
+      energy: energy,
+      resale: resale,
+      dep: dep,
+      ins10: ins10,
+      totalEx: totalEx,
+      totalIn: totalEx + ins10
+    };
+  }
+
+  function inputs() {
+    var miles = Number(document.getElementById("miles").value);
+    var gas = Number(document.getElementById("gas").value);
+    if (!(miles >= 0)) miles = 0;
+    if (!(gas >= 0)) gas = 0;
+    return { miles: miles, gas: gas };
+  }
+
+  function rows() {
+    var inp = inputs();
+    return CARS.map(function (c) {
+      return calc(c, inp.miles, inp.gas, state.mode);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderTable(headers, bodyRows, numFlags) {
+    var thead = "<thead><tr>" + headers.map(function (h, i) {
+      return "<th" + (numFlags[i] ? ' class="num"' : "") + ">" + escapeHtml(h) + "</th>";
+    }).join("") + "</tr></thead>";
+    var tbody = "<tbody>" + bodyRows.map(function (row) {
+      return "<tr>" + row.map(function (cell, i) {
+        return "<td" + (numFlags[i] ? ' class="num"' : "") + ">" + escapeHtml(cell) + "</td>";
+      }).join("") + "</tr>";
+    }).join("") + "</tbody>";
+    return "<table>" + thead + tbody + "</table>";
+  }
+
+  function render() {
+    var data = rows();
+    var withIns = state.withIns;
+    var sorted = data.slice().sort(function (a, b) {
+      var av = withIns ? a.totalIn : a.totalEx;
+      var bv = withIns ? b.totalIn : b.totalEx;
+      return av - bv;
+    });
+    var max = 0;
+    var i;
+    for (i = 0; i < sorted.length; i++) {
+      var v = withIns ? sorted[i].totalIn : sorted[i].totalEx;
+      if (v > max) max = v;
+    }
+    if (max <= 0) max = 1;
+
+    var bars = document.getElementById("bars");
+    var html = "";
+    for (i = 0; i < sorted.length; i++) {
+      var r = sorted[i];
+      var val = withIns ? r.totalIn : r.totalEx;
+      var pct = Math.max(0, Math.min(100, (val / max) * 100));
+      html += '<div class="bar-row' + (i === 0 ? " is-first" : "") + '">';
+      html += '<div class="bar-meta"><span class="bar-name">' + escapeHtml(r.car.name);
+      html += ' <span class="bar-trim">' + escapeHtml(r.car.trim) + "</span></span>";
+      html += "<span>" + usd(val) + "</span></div>";
+      html += '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div>';
+      html += "</div>";
+    }
+    bars.innerHTML = html;
+
+    var buyRows = data.map(function (r) {
+      return [
+        r.car.name,
+        r.car.trim,
+        usd(r.car.msrp),
+        usd(r.car.dest),
+        r.car.doc ? usd(r.car.doc) : "none",
+        usd(r.tax),
+        usd(ONE_TIME),
+        usd(r.price + r.car.doc + r.tax + ONE_TIME)
+      ];
+    });
+    document.getElementById("panel-buy").innerHTML = renderTable(
+      ["Vehicle", "Trim", "MSRP", "Destination", "Doc fee", "Sales tax 11.05%", "Title + plates", "Out the door"],
+      buyRows,
+      [false, false, true, true, true, true, true, true]
+    );
+
+    var runRows = data.map(function (r) {
+      return [
+        r.car.name,
+        epaLabel(r.car),
+        usd(r.energy),
+        usd(r.tab),
+        usd(r.rta10),
+        usd(r.car.maint10),
+        r.car.major,
+        usd(r.car.ins)
+      ];
+    });
+    document.getElementById("panel-run").innerHTML = renderTable(
+      ["Vehicle", "EPA rating", "Fuel or charge per year", "WA tabs per year", "Sound Transit tax, 10 yr", "Maintenance, 10 yr", "Chance of a major repair, 10 yr", "Insurance per year"],
+      runRows,
+      [false, false, true, true, true, true, true, true]
+    );
+
+    var totRows = data.map(function (r) {
+      return [
+        r.car.name,
+        (Math.round(r.car.ret * 1000) / 10) + "%",
+        usd(r.resale),
+        usd(r.dep),
+        usd(r.reg10),
+        usd(r.energy * 10),
+        usd(r.totalEx),
+        usd(r.totalIn)
+      ];
+    });
+    document.getElementById("panel-tot").innerHTML = renderTable(
+      ["Vehicle", "Value kept at 10 yr", "Resale", "Depreciation", "Tabs + tax + title, 10 yr", "Energy, 10 yr", "Total without insurance", "Total with insurance"],
+      totRows,
+      [false, true, true, true, true, true, true, true]
+    );
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    var buttons = document.querySelectorAll("[data-mode]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-mode") === mode ? "true" : "false");
+    }
+    render();
+  }
+
+  function setView(view) {
+    state.view = view;
+    var buttons = document.querySelectorAll("[data-view]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-view") === view ? "true" : "false");
+    }
+    document.getElementById("panel-buy").hidden = view !== "buy";
+    document.getElementById("panel-run").hidden = view !== "run";
+    document.getElementById("panel-tot").hidden = view !== "tot";
+  }
+
+  function bind() {
+    var modeBtns = document.querySelectorAll("[data-mode]");
+    for (var i = 0; i < modeBtns.length; i++) {
+      modeBtns[i].addEventListener("click", function (e) {
+        setMode(e.currentTarget.getAttribute("data-mode"));
+      });
+    }
+    var viewBtns = document.querySelectorAll("[data-view]");
+    for (var j = 0; j < viewBtns.length; j++) {
+      viewBtns[j].addEventListener("click", function (e) {
+        setView(e.currentTarget.getAttribute("data-view"));
+      });
+    }
+    document.getElementById("ins").addEventListener("change", function (e) {
+      state.withIns = e.currentTarget.checked;
+      render();
+    });
+    document.getElementById("miles").addEventListener("input", render);
+    document.getElementById("gas").addEventListener("input", render);
+    render();
+    setView("buy");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bind);
+  } else {
+    bind();
+  }
+})();
+</script>
+</body>
+</html>
