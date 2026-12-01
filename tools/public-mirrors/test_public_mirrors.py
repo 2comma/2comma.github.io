@@ -739,6 +739,8 @@ class CanonicalTests(unittest.TestCase):
         )
         self.assertEqual(map_mirror_url("https://team.twocommanews.com"), "/team/")
         self.assertEqual(map_mirror_url("https://lfc.twocommanews.com/fixtures/"), "/lfc/fixtures/")
+        self.assertEqual(map_mirror_url("https://car.twocommanews.com/"), "/car/")
+        self.assertEqual(map_mirror_url("https://car.twocommanews.com"), "/car/")
         self.assertEqual(map_mirror_url("https://read.twocommanews.com"), "https://read.twocommanews.com")
         self.assertEqual(map_mirror_url("https://trade.twocommanews.com/briefs/1"), "https://trade.twocommanews.com/briefs/1")
         self.assertEqual(map_mirror_url("https://proprulewatch.com"), "https://proprulewatch.com")
@@ -1112,10 +1114,10 @@ def _zip(path: Path, files: dict[str, bytes]) -> None:
 
 
 class SlackIconTests(unittest.TestCase):
-    """Owner 2026-11-11/12: Slack, YouTube, TikTok, X icons to the right of YNWA; /slack must not return."""
+    """Owner 2026-11-11/12 and 2026-12-01: Slack, YouTube, TikTok, X, Car icons to the right of YNWA; /slack must not return."""
 
     def test_icon_is_injected_beside_ynwa_and_is_idempotent(self) -> None:
-        from hub_links import ensure_slack_icon, rewrite_root_hub_links, SLACK_HREF, YOUTUBE_HREF, TIKTOK_HREF, X_HREF
+        from hub_links import ensure_slack_icon, rewrite_root_hub_links, SLACK_HREF, YOUTUBE_HREF, TIKTOK_HREF, X_HREF, CAR_HREF
         html = '<style>h1{margin:0 0 32px}</style><h1>YNWA</h1><div class="grid">'
         once = ensure_slack_icon(html)
         self.assertIn('class="ynwa-title"', once)
@@ -1127,9 +1129,13 @@ class SlackIconTests(unittest.TestCase):
         self.assertIn('aria-label="TwoSnipped on TikTok"', once)
         self.assertIn(f'href="{X_HREF}"', once)
         self.assertIn('aria-label="TwoSnipped on X"', once)
+        self.assertIn(f'href="{CAR_HREF}"', once)
+        self.assertIn('aria-label="Car cost comparison"', once)
+        self.assertIn('title="Car cost comparison"', once)
         self.assertLess(once.find(SLACK_HREF), once.find(YOUTUBE_HREF))
         self.assertLess(once.find(YOUTUBE_HREF), once.find(TIKTOK_HREF))
         self.assertLess(once.find(TIKTOK_HREF), once.find(X_HREF))
+        self.assertLess(once.find(X_HREF), once.find(CAR_HREF))
         self.assertIn('target="_blank"', once)
         self.assertIn('rel="noopener"', once)
         self.assertIn("<svg", once)
@@ -1138,6 +1144,7 @@ class SlackIconTests(unittest.TestCase):
         self.assertEqual(once.count(YOUTUBE_HREF), 1)
         self.assertEqual(once.count(TIKTOK_HREF), 1)
         self.assertEqual(once.count(X_HREF), 1)
+        self.assertEqual(once.count(CAR_HREF), 1)
         src = '<style>h1{margin:0 0 32px}</style><h1>YNWA</h1><a href="https://team.twocommanews.com">t</a>'
         out = rewrite_root_hub_links(src)
         self.assertIn('href="/team/"', out)
@@ -1145,12 +1152,17 @@ class SlackIconTests(unittest.TestCase):
         self.assertIn(f'href="{YOUTUBE_HREF}"', out)
         self.assertIn(f'href="{TIKTOK_HREF}"', out)
         self.assertIn(f'href="{X_HREF}"', out)
+        self.assertIn(f'href="{CAR_HREF}"', out)
         self.assertEqual(out, rewrite_root_hub_links(out))
+        src2 = '<style>h1{margin:0 0 32px}</style><h1>YNWA</h1><a href="https://car.twocommanews.com/">c</a>'
+        out2 = rewrite_root_hub_links(src2)
+        self.assertIn('href="/car/"', out2)
+        self.assertEqual(out2.count('https://car.twocommanews.com'), 0)
 
     def test_prepare_root_hub_keeps_icon_and_refuses_slack_dir(self) -> None:
         from root_ownership import is_owned, is_protected
         from ynwa_prepare import MirrorError, prepare_root_hub
-        from hub_links import rewrite_root_hub_links, SLACK_HREF, YOUTUBE_HREF, TIKTOK_HREF, X_HREF
+        from hub_links import rewrite_root_hub_links, SLACK_HREF, YOUTUBE_HREF, TIKTOK_HREF, X_HREF, CAR_HREF
         self.assertTrue(is_protected("slack/index.html"))
         self.assertFalse(is_owned("slack/index.html"))
         self.assertFalse(is_owned("slack/counts.json"))
@@ -1169,9 +1181,12 @@ class SlackIconTests(unittest.TestCase):
         self.assertIn('aria-label="TwoSnipped on TikTok"', page)
         self.assertIn(f'href="{X_HREF}"', page)
         self.assertIn('aria-label="TwoSnipped on X"', page)
+        self.assertIn(f'href="{CAR_HREF}"', page)
+        self.assertIn('aria-label="Car cost comparison"', page)
         self.assertLess(page.find(SLACK_HREF), page.find(YOUTUBE_HREF))
         self.assertLess(page.find(YOUTUBE_HREF), page.find(TIKTOK_HREF))
         self.assertLess(page.find(TIKTOK_HREF), page.find(X_HREF))
+        self.assertLess(page.find(X_HREF), page.find(CAR_HREF))
         rejected = tmp / "with-slack"
         shutil.copytree(YNWA_FIXTURE, rejected)
         (rejected / "slack").mkdir()
