@@ -174,14 +174,19 @@
       h1 { font-size: 1.4rem; }
       table { font-size: .85rem; }
     }
+    tr.strong td { font-weight: 700; }
+    h3 { margin-top: 1.4em; }
+    .assume { border-left: 4px solid var(--accent-2); padding: 4px 0 4px 12px; margin: 12px 0; }
+    .tag { font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
       <h1>AWD crossover 10-year cost comparison</h1>
-      <p class="lede">What 10 AWD crossovers would cost over 10 years in Seattle at 7,500 miles a year, with tax, WA fees, fuel or charging, upkeep, resale, ratings, paint colors, and buying notes from this research. Prices and offers as of Dec 1, 2026.</p>
+      <p class="lede">What 10 AWD crossovers would cost over 10 years in Seattle at 11,000 miles a year, with tax, WA fees, fuel or charging, upkeep, resale, ratings, paint colors, and buying notes from this research. Prices and offers as of Dec 1, 2026.</p>
       <p class="updated">Last updated Dec 1, 2026</p>
+      <noscript><p>The tables below show the default inputs (11,000 miles a year, $4.70 gas, home flat-rate charging, 70% electric miles for the Plug-in). Turn on JavaScript to change them.</p></noscript>
     </header>
 
     <nav class="toc" aria-label="Contents">
@@ -190,6 +195,20 @@
         <li><a href="#short-answer">Short answer</a></li>
         <li><a href="#total-cost">10-year total cost</a></li>
         <li><a href="#breakdown">Line-by-line breakdown</a></li>
+        <li><a href="#phev">RAV4 Plug-in Hybrid focus</a>
+          <ol>
+            <li><a href="#phev-answer">Short answer</a></li>
+            <li><a href="#phev-scores">Scores, last two model years</a></li>
+            <li><a href="#phev-compare">10-year compare: RAV4 Hybrid, RAV4 Plug-in, Model Y</a></li>
+            <li><a href="#phev-share">How much it runs on electricity</a></li>
+            <li><a href="#phev-trims">Plug-in trims and prices</a></li>
+            <li><a href="#phev-diff">2026 Hybrid vs Plug-in</a></li>
+            <li><a href="#phev-battery">Two different batteries</a></li>
+            <li><a href="#phev-ev">What counts as an EV</a></li>
+            <li><a href="#phev-electric">Running fully electric</a></li>
+            <li><a href="#phev-tips">First-time plug-in owner tips</a></li>
+          </ol>
+        </li>
         <li><a href="#breakeven">Hybrid premium and fuel break-even</a></li>
         <li><a href="#scores">J.D. Power and Consumer Reports scores</a></li>
         <li><a href="#orange">Orange paint</a></li>
@@ -214,9 +233,9 @@
       <h2>Short answer</h2>
       <div class="callout">
         <p class="lead">Hybrids cost $2,500–7,000 more up front, but over 10 years they come out about even.</p>
-        <p>At 7,500 miles a year the fuel savings are small ($260–340 a year), and Washington's $75 yearly hybrid fee takes a chunk of that. The Corolla Cross Hybrid comes out slightly cheaper than the gas Corolla Cross; the CR-V Hybrid and Crosstrek Hybrid cost about $1,400 and $2,600 more than their gas versions. The Model Y costs the most by far, mostly because it loses value fast. None of these models comes in orange this model year.</p>
+        <p>At 11,000 miles a year a hybrid saves roughly $385–$490 a year in fuel, and Washington's $75 yearly hybrid fee plus a higher Sound Transit tax takes back about $90–$130 of that. The Corolla Cross Hybrid comes out about $1,850 cheaper than the gas Corolla Cross over 10 years; the CR-V Hybrid and Crosstrek Hybrid cost about $160 and $1,280 more than their gas versions. The RAV4 Plug-in SE costs about $4,400 more over 10 years than the RAV4 Hybrid LE at home flat-rate charging if 70% of its miles are electric (an assumption), and about $3,000 more at the off-peak rate. The Model Y costs the most by far, mostly because it loses value fast. None of these models comes in orange this model year.</p>
       </div>
-      <p>Without insurance, the Corolla Cross Hybrid, gas Corolla Cross and RAV4 Hybrid are the cheapest, within about $1,400 of each other. With insurance included, the RAV4 Hybrid and gas Crosstrek come out cheapest, but the insurance figures are national averages and not Seattle quotes.</p>
+      <p>Without insurance, the Corolla Cross Hybrid ($43,585) and RAV4 Hybrid ($44,981) are the cheapest. With insurance included, the RAV4 Hybrid ($64,971) is the cheapest, ahead of the gas Crosstrek ($67,026), but the insurance figures are national averages and not Seattle quotes.</p>
     </section>
   </div>
 
@@ -241,15 +260,19 @@
         </div>
         <div class="field">
           <label for="miles">Miles per year</label>
-          <input id="miles" type="number" inputmode="decimal" min="0" step="100" value="7500">
+          <input id="miles" type="number" inputmode="decimal" min="0" step="100" value="11000">
+        </div>
+        <div class="field">
+          <label for="evshare">Plug-in: % of miles on electricity</label>
+          <input id="evshare" type="number" inputmode="decimal" min="0" max="100" step="5" value="70">
         </div>
         <div class="field">
           <label for="gas">Gas price ($/gal)</label>
           <input id="gas" type="number" inputmode="decimal" min="0" step="0.01" value="4.70">
         </div>
       </div>
-      <div id="bars" class="bars" aria-live="polite"></div>
-      <p>Charging choice affects only the Model Y and the RAV4 Plug-in. With home charging, the RAV4 Plug-in is counted as all-electric, its best case, since 7,500 miles a year is about 20 miles a day. With Supercharger options it is counted as a 40 mpg hybrid, because the SE can't use Superchargers. Totals include depreciation, sales tax, the doc fee, title, plates, 10 years of tabs and Sound Transit tax, fuel or electricity, and CarEdge's maintenance and repair estimate. Loan interest isn't included.</p>
+      <div id="bars" class="bars" aria-live="polite"><div class="bar-row is-first"><div class="bar-meta"><span class="bar-name">Corolla Cross Hybrid <span class="bar-trim">2026 S (AWD std)</span></span><span>$43,585</span></div><div class="bar-track"><div class="bar-fill" style="width:69.1%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">RAV4 Hybrid <span class="bar-trim">2026 LE AWD</span></span><span>$44,981</span></div><div class="bar-track"><div class="bar-fill" style="width:71.3%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">Corolla Cross (gas) <span class="bar-trim">2026 L AWD</span></span><span>$45,438</span></div><div class="bar-track"><div class="bar-fill" style="width:72.1%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">Crosstrek (gas) <span class="bar-trim">2027 Base (AWD std)</span></span><span>$47,266</span></div><div class="bar-track"><div class="bar-fill" style="width:75.0%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">HR-V (gas) <span class="bar-trim">2027 LX AWD</span></span><span>$48,511</span></div><div class="bar-track"><div class="bar-fill" style="width:76.9%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">Crosstrek Hybrid <span class="bar-trim">2027 Sport Hybrid (AWD std)</span></span><span>$48,545</span></div><div class="bar-track"><div class="bar-fill" style="width:77.0%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">RAV4 Plug-in Hybrid <span class="bar-trim">2026 SE (AWD std)</span></span><span>$49,355</span></div><div class="bar-track"><div class="bar-fill" style="width:78.3%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">CR-V (gas) <span class="bar-trim">2027 LX AWD</span></span><span>$52,106</span></div><div class="bar-track"><div class="bar-fill" style="width:82.6%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">CR-V Hybrid <span class="bar-trim">2027 Sport Hybrid AWD</span></span><span>$52,262</span></div><div class="bar-track"><div class="bar-fill" style="width:82.9%"></div></div></div><div class="bar-row"><div class="bar-meta"><span class="bar-name">Model Y (EV) <span class="bar-trim">Premium AWD (Juniper)</span></span><span>$63,061</span></div><div class="bar-track"><div class="bar-fill" style="width:100.0%"></div></div></div></div>
+      <p>Charging choice affects only the Model Y and the RAV4 Plug-in. The RAV4 Plug-in is counted as driving the share of miles you set above on electricity (70% by default, my assumption, not a Toyota or EPA figure) and the rest as a 40 mpg hybrid. 11,000 miles a year is about 30 miles a day. With the Supercharger options it is counted as a 40 mpg hybrid with no charging, because the SE can't use Superchargers. Totals include depreciation, sales tax, the doc fee, title, plates, 10 years of tabs and Sound Transit tax, fuel or electricity, and CarEdge's maintenance and repair estimate. Loan interest isn't included.</p>
     </section>
 
     <section id="breakdown">
@@ -259,10 +282,123 @@
         <button type="button" data-view="run" aria-pressed="false">Running costs</button>
         <button type="button" data-view="tot" aria-pressed="false">Resale and totals</button>
       </div>
-      <div id="panel-buy" class="panel table-wrap"></div>
-      <div id="panel-run" class="panel table-wrap" hidden></div>
-      <div id="panel-tot" class="panel table-wrap" hidden></div>
+      <div id="panel-buy" class="panel table-wrap"><table><thead><tr><th>Vehicle</th><th>Trim</th><th class="num">MSRP</th><th class="num">Destination</th><th class="num">Doc fee</th><th class="num">Sales tax 11.05%</th><th class="num">Title + plates</th><th class="num">Out the door</th></tr></thead><tbody><tr><td>RAV4 Hybrid</td><td>2026 LE AWD</td><td class="num">$33,300</td><td class="num">$1,595</td><td class="num">$200</td><td class="num">$3,878</td><td class="num">$159</td><td class="num">$39,132</td></tr><tr><td>RAV4 Plug-in Hybrid</td><td>2026 SE (AWD std)</td><td class="num">$41,500</td><td class="num">$1,595</td><td class="num">$200</td><td class="num">$4,784</td><td class="num">$159</td><td class="num">$48,238</td></tr><tr><td>Corolla Cross (gas)</td><td>2026 L AWD</td><td class="num">$26,635</td><td class="num">$1,595</td><td class="num">$200</td><td class="num">$3,142</td><td class="num">$159</td><td class="num">$31,731</td></tr><tr><td>Corolla Cross Hybrid</td><td>2026 S (AWD std)</td><td class="num">$29,795</td><td class="num">$1,595</td><td class="num">$200</td><td class="num">$3,491</td><td class="num">$159</td><td class="num">$35,240</td></tr><tr><td>CR-V (gas)</td><td>2027 LX AWD</td><td class="num">$33,020</td><td class="num">$1,550</td><td class="num">$200</td><td class="num">$3,842</td><td class="num">$159</td><td class="num">$38,771</td></tr><tr><td>CR-V Hybrid</td><td>2027 Sport Hybrid AWD</td><td class="num">$37,530</td><td class="num">$1,550</td><td class="num">$200</td><td class="num">$4,340</td><td class="num">$159</td><td class="num">$43,779</td></tr><tr><td>HR-V (gas)</td><td>2027 LX AWD</td><td class="num">$28,100</td><td class="num">$1,550</td><td class="num">$200</td><td class="num">$3,298</td><td class="num">$159</td><td class="num">$33,307</td></tr><tr><td>Model Y (EV)</td><td>Premium AWD (Juniper)</td><td class="num">$49,990</td><td class="num">$1,640</td><td class="num">none</td><td class="num">$5,705</td><td class="num">$159</td><td class="num">$57,494</td></tr><tr><td>Crosstrek (gas)</td><td>2027 Base (AWD std)</td><td class="num">$26,995</td><td class="num">$1,475</td><td class="num">$200</td><td class="num">$3,168</td><td class="num">$159</td><td class="num">$31,997</td></tr><tr><td>Crosstrek Hybrid</td><td>2027 Sport Hybrid (AWD std)</td><td class="num">$33,995</td><td class="num">$1,475</td><td class="num">$200</td><td class="num">$3,942</td><td class="num">$159</td><td class="num">$39,771</td></tr></tbody></table></div>
+      <div id="panel-run" class="panel table-wrap" hidden><table><thead><tr><th>Vehicle</th><th>EPA rating</th><th class="num">Fuel or charge per year</th><th class="num">WA tabs per year</th><th class="num">Sound Transit tax, 10 yr</th><th class="num">Maintenance, 10 yr</th><th class="num">Chance of a major repair, 10 yr</th><th class="num">Insurance per year</th></tr></thead><tbody><tr><td>RAV4 Hybrid</td><td>42 mpg</td><td class="num">$1,231</td><td class="num">$213</td><td class="num">$2,498</td><td class="num">$6,004</td><td class="num">16.6%</td><td class="num">$1,999</td></tr><tr><td>RAV4 Plug-in Hybrid</td><td>40 mpg / 101 MPGe</td><td class="num">$732</td><td class="num">$393</td><td class="num">$3,113</td><td class="num">$6,200</td><td class="num">16.6%</td><td class="num">$2,186</td></tr><tr><td>Corolla Cross (gas)</td><td>30 mpg</td><td class="num">$1,723</td><td class="num">$138</td><td class="num">$1,998</td><td class="num">$5,831</td><td class="num">unchecked</td><td class="num">$2,594</td></tr><tr><td>Corolla Cross Hybrid</td><td>42 mpg</td><td class="num">$1,231</td><td class="num">$213</td><td class="num">$2,235</td><td class="num">$5,831</td><td class="num">unchecked</td><td class="num">$2,594</td></tr><tr><td>CR-V (gas)</td><td>29 mpg</td><td class="num">$1,783</td><td class="num">$138</td><td class="num">$2,477</td><td class="num">$7,636</td><td class="num">21.7%</td><td class="num">$1,959</td></tr><tr><td>CR-V Hybrid</td><td>37 mpg</td><td class="num">$1,397</td><td class="num">$213</td><td class="num">$2,816</td><td class="num">$7,636</td><td class="num">21.7%</td><td class="num">$1,959</td></tr><tr><td>HR-V (gas)</td><td>27 mpg</td><td class="num">$1,915</td><td class="num">$138</td><td class="num">$2,108</td><td class="num">$7,479</td><td class="num">21.7%</td><td class="num">$2,014</td></tr><tr><td>Model Y (EV)</td><td>27.5 kWh/100 mi</td><td class="num">$405</td><td class="num">$393</td><td class="num">$3,750</td><td class="num">$3,977</td><td class="num">18.8%</td><td class="num">$4,621</td></tr><tr><td>Crosstrek (gas)</td><td>29 mpg</td><td class="num">$1,783</td><td class="num">$138</td><td class="num">$2,025</td><td class="num">$8,459</td><td class="num">24.8%</td><td class="num">$1,976</td></tr><tr><td>Crosstrek Hybrid</td><td>38 mpg</td><td class="num">$1,361</td><td class="num">$213</td><td class="num">$2,550</td><td class="num">$8,459</td><td class="num">24.8%</td><td class="num">$1,976</td></tr></tbody></table></div>
+      <div id="panel-tot" class="panel table-wrap" hidden><table><thead><tr><th>Vehicle</th><th class="num">Value kept at 10 yr</th><th class="num">Resale</th><th class="num">Depreciation</th><th class="num">Tabs + tax + title, 10 yr</th><th class="num">Energy, 10 yr</th><th class="num">Total without insurance</th><th class="num">Total with insurance</th></tr></thead><tbody><tr><td>RAV4 Hybrid</td><td class="num">49%</td><td class="num">$17,095</td><td class="num">$17,800</td><td class="num">$4,790</td><td class="num">$12,310</td><td class="num">$44,981</td><td class="num">$64,971</td></tr><tr><td>RAV4 Plug-in Hybrid</td><td class="num">45.1%</td><td class="num">$19,444</td><td class="num">$23,651</td><td class="num">$7,205</td><td class="num">$7,315</td><td class="num">$49,355</td><td class="num">$71,215</td></tr><tr><td>Corolla Cross (gas)</td><td class="num">45.1%</td><td class="num">$12,737</td><td class="num">$15,493</td><td class="num">$3,540</td><td class="num">$17,233</td><td class="num">$45,438</td><td class="num">$71,378</td></tr><tr><td>Corolla Cross Hybrid</td><td class="num">45.1%</td><td class="num">$14,163</td><td class="num">$17,227</td><td class="num">$4,527</td><td class="num">$12,310</td><td class="num">$43,585</td><td class="num">$69,525</td></tr><tr><td>CR-V (gas)</td><td class="num">46.3%</td><td class="num">$15,989</td><td class="num">$18,581</td><td class="num">$4,019</td><td class="num">$17,828</td><td class="num">$52,106</td><td class="num">$71,696</td></tr><tr><td>CR-V Hybrid</td><td class="num">46.3%</td><td class="num">$18,075</td><td class="num">$21,006</td><td class="num">$5,107</td><td class="num">$13,973</td><td class="num">$52,262</td><td class="num">$71,852</td></tr><tr><td>HR-V (gas)</td><td class="num">50.3%</td><td class="num">$14,914</td><td class="num">$14,736</td><td class="num">$3,650</td><td class="num">$19,148</td><td class="num">$48,511</td><td class="num">$68,651</td></tr><tr><td>Model Y (EV)</td><td class="num">19.6%</td><td class="num">$10,140</td><td class="num">$41,490</td><td class="num">$7,842</td><td class="num">$4,047</td><td class="num">$63,061</td><td class="num">$109,271</td></tr><tr><td>Crosstrek (gas)</td><td class="num">50.7%</td><td class="num">$14,426</td><td class="num">$14,044</td><td class="num">$3,567</td><td class="num">$17,828</td><td class="num">$47,266</td><td class="num">$67,026</td></tr><tr><td>Crosstrek Hybrid</td><td class="num">50.7%</td><td class="num">$17,973</td><td class="num">$17,497</td><td class="num">$4,842</td><td class="num">$13,605</td><td class="num">$48,545</td><td class="num">$68,305</td></tr></tbody></table></div>
       <p>Sales tax uses the Seattle rate for a car sale: 10.55% plus the state's 0.5% motor vehicle tax, which started Jan 1, 2026. Washington's EV and plug-in sales tax exemption ended July 31, 2025, and the federal EV credit ended for cars bought after Sept 30, 2025, so neither is counted. Tabs include the $43.25 base fee, the weight fee ($35 under 4,000 lb, $65 for 4,001–6,000 lb), a $10 weight surcharge, Seattle's $50 fee, and either the $75 hybrid fee or the $225 EV and plug-in fees. The Sound Transit tax is 1.1% of MSRP on the state's depreciation schedule. Insurance figures are CarEdge national averages, not quotes.</p>
+    </section>
+  </div>
+
+  <div class="wrap wide">
+    <section id="phev">
+      <h2>RAV4 Plug-in Hybrid focus</h2>
+      <p class="assume"><strong>Assumptions in this section:</strong> 11,000 miles a year (about 30 miles a day); $4.70 gas; Seattle City Light 13.38¢ per kWh flat or 8.05¢ off-peak; the Plug-in drives 70% of its miles on electricity, which is my assumption and not a Toyota or EPA figure (change it in the box above); prices and offers as of Dec 1, 2026. The totals below follow the boxes in "10-year total cost" above.</p>
+
+      <h3 id="phev-answer">Short answer</h3>
+      <div class="callout">
+        <p class="lead">The RAV4 Plug-in SE costs about $3,000–$4,400 more over 10 years than the RAV4 Hybrid LE at 70% electric miles, and only catches up if nearly every mile is electric on off-peak power.</p>
+        <p>At the default inputs, 10-year totals without insurance are $44,981 for the RAV4 Hybrid LE AWD, $49,355 for the RAV4 Plug-in SE at home flat-rate charging ($47,985 off-peak), and $63,061 for the Model Y Premium AWD ($61,449 off-peak). With national-average insurance they are $64,971, $71,215 and $109,271 at the flat rate. The Plug-in costs $8,200 more to buy and saves about $500 a year in energy at the flat rate ($640 off-peak), before its $225 yearly EV and plug-in fees against the Hybrid's $75. You get 324 hp instead of 236, and up to 54 miles of electric range.</p>
+      </div>
+      <p>Current offers (Western WA): the Plug-in has 4.99% APR for 60 months and an SE lease at $479 a month for 39 months with $3,999 due and 10,000 miles a year; no cash rebate. The RAV4 Hybrid has 4.99% for 60 months and 5.99% for 72. The Model Y has 2.99% APR up to 72 months. Cash offers and loan interest are not in the totals.</p>
+
+      <h3 id="phev-scores">Scores, last two model years</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vehicle and year</th>
+              <th>J.D. Power overall (of 100)</th>
+              <th>J.D. Power quality &amp; reliability</th>
+              <th>Consumer Reports overall (road test)</th>
+              <th>CR predicted reliability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>RAV4 Hybrid 2026</td><td class="num">85 (unchecked)</td><td class="num">81 (unchecked)</td><td class="num">84 (90) unchecked</td><td>77/100 unchecked; 4/5 in CR's Jan 2026 print issue</td></tr>
+            <tr><td>RAV4 Hybrid 2025</td><td class="num">79 (unchecked)</td><td class="num">77 on J.D. Power's RAV4 page; 80 for the Hybrid per U.S. News and Autoblog (unchecked)</td><td class="num">81 (80)</td><td>5/5 (owner satisfaction 3/5)</td></tr>
+            <tr><td>RAV4 Plug-in 2026</td><td class="num">No score shown (unchecked)</td><td class="num">No score shown (unchecked)</td><td class="num">86 (87) unchecked</td><td>77/100 unchecked (owner satisfaction 80/100); 4/5 in the print issue</td></tr>
+            <tr><td>RAV4 Plug-in 2025</td><td class="num">80 (unchecked)</td><td class="num">80 (unchecked)</td><td class="num">88 (88)</td><td>5/5 (owner satisfaction 5/5)</td></tr>
+            <tr><td>Model Y 2026</td><td class="num">87 (unchecked)</td><td class="num">86 (unchecked)</td><td class="num">87 (87)</td><td>81/100 unchecked; 5/5 in the print issue (owner satisfaction 5/5)</td></tr>
+            <tr><td>Model Y 2025 (Juniper debut)</td><td class="num">81 (unchecked)</td><td class="num">78 (unchecked)</td><td class="num">73 (unchecked)</td><td>3/5 unchecked; one write-up lists a 2025 reliability verdict of 30/100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Where each number came from. J.D. Power: jdpower.com returned "403 Forbidden" to every request from here, including different URL forms, so the J.D. Power figures are as shown in search copies of its pages (<a href="https://www.jdpower.com/cars/2026/toyota/rav4">2026 RAV4</a>, <a href="https://www.jdpower.com/cars/2025/toyota/rav4">2025 RAV4</a>, <a href="https://www.jdpower.com/cars/2025/toyota/rav4-plug-in-hybrid">2025 RAV4 Plug-in</a>, <a href="https://www.jdpower.com/cars/2026/tesla/model-y">2026 Model Y</a>, <a href="https://www.jdpower.com/cars/2025/tesla/model-y">2025 Model Y</a>) and in <a href="https://cars.usnews.com/cars-trucks/toyota/rav4/reliability">U.S. News</a> and Autoblog tables. J.D. Power's page says its scores update each September and reuse the prior year until then, so older write-ups show 79 overall and 77 for the 2026 RAV4 before the September update. Its 2026 RAV4 page lists the Hybrid, since every 2026 RAV4 is a hybrid or plug-in; no separate 2026 Plug-in score appeared. In J.D. Power's 2026 Vehicle Dependability Study the RAV4 was too new to be ranked and Tesla was not eligible for brand rankings (<a href="https://www.jdpower.com/business/press-releases/2026-us-vehicle-dependability-study-vds/">press release</a>, as shown in search results; unchecked).</p>
+      <p>Consumer Reports: its website hides overall, road-test and reliability scores from non-members, so I could not read them there. Checked directly: CR's March–April 2026 auto issue and Top Picks 2026 (Model Y 87 overall, 87 road test, reliability 5/5, owner satisfaction 5/5) and CR's 2025 SUV ratings reprint hosted by Subaru (2025 RAV4 Plug-in 88 overall, 88 road test, reliability 5/5; 2025 RAV4 Hybrid 81 overall, 80 road test, reliability 5/5). Unchecked (from search copies of CR pages and Autoblog): the 2026 RAV4 Hybrid 84 overall, 90 road test, 77 reliability; the 2026 RAV4 Plug-in 86 overall, 87 road test, 77 reliability, 80 owner satisfaction (<a href="https://autos.yahoo.com/deals-and-buying-guides/articles/highest-rated-compact-suvs-2026-171500652.html">Autoblog, May 2026</a>); the 2026 Model Y 81/100 reliability (<a href="https://autos.yahoo.com/ownership/articles/tesla-model-y-finally-reliability-160000241.html">Autoblog, June 2026</a>); the 2025 Model Y 73 overall and 3/5 reliability. CR's 4/5 and 5/5 reliability marks in print are on a 1-to-5 scale. CR's page for the 2026 RAV4 Plug-in also lists an Oct 7, 2026 recall (NHTSA 26V659000, about 30,978 vehicles): a motor generator ECU error can reduce power or shut the plug-in system down at higher speeds; dealers update the software free. I did not confirm it on NHTSA's site (unchecked), so check the VIN before buying.</p>
+
+      <h3 id="phev-compare">10-year compare: RAV4 Hybrid, RAV4 Plug-in, Model Y</h3>
+      <div id="focus-compare" class="table-wrap"><table><thead><tr><th>Line</th><th class="num">RAV4 Hybrid LE AWD</th><th class="num">RAV4 Plug-in SE</th><th class="num">Model Y Premium AWD</th></tr></thead><tbody><tr><td>Trim</td><td class="num">2026 LE AWD</td><td class="num">2026 SE (AWD std)</td><td class="num">Premium AWD (Juniper)</td></tr><tr><td>MSRP</td><td class="num">$33,300</td><td class="num">$41,500</td><td class="num">$49,990</td></tr><tr><td>Destination</td><td class="num">$1,595</td><td class="num">$1,595</td><td class="num">$1,640</td></tr><tr><td>Doc fee</td><td class="num">$200</td><td class="num">$200</td><td class="num">none (Tesla)</td></tr><tr><td>Sales tax, 11.05%</td><td class="num">$3,878</td><td class="num">$4,784</td><td class="num">$5,705</td></tr><tr><td>Title + plates, one time</td><td class="num">$159</td><td class="num">$159</td><td class="num">$159</td></tr><tr class="strong"><td>Out the door</td><td class="num">$39,132</td><td class="num">$48,238</td><td class="num">$57,494</td></tr><tr><td>Tabs per year, total</td><td class="num">$213</td><td class="num">$393</td><td class="num">$393</td></tr><tr><td>Of which: electric or hybrid fee</td><td class="num">$75</td><td class="num">$225</td><td class="num">$225</td></tr><tr><td>Tabs, 10 years</td><td class="num">$2,133</td><td class="num">$3,933</td><td class="num">$3,933</td></tr><tr><td>Sound Transit tax, 10 years</td><td class="num">$2,498</td><td class="num">$3,113</td><td class="num">$3,750</td></tr><tr><td>Maintenance and repairs, 10 years (CarEdge)</td><td class="num">$6,004</td><td class="num">$6,200</td><td class="num">$3,977</td></tr><tr><td>Chance of a major repair, 10 years</td><td class="num">16.6%</td><td class="num">16.6%</td><td class="num">18.8%</td></tr><tr><td>Resale value at 10 years</td><td class="num">$17,095</td><td class="num">$19,444</td><td class="num">$10,140</td></tr><tr><td>Depreciation, 10 years</td><td class="num">$17,800</td><td class="num">$23,651</td><td class="num">$41,490</td></tr><tr><td>Energy per year, home charging, flat rate</td><td class="num">$1,231</td><td class="num">$732</td><td class="num">$405</td></tr><tr><td>Energy per year, home charging, off-peak</td><td class="num">$1,231</td><td class="num">$595</td><td class="num">$244</td></tr><tr><td>Energy per year, Supercharger, night</td><td class="num">$1,231</td><td class="num">$1,293</td><td class="num">$771</td></tr><tr><td>Energy per year, Supercharger, day</td><td class="num">$1,231</td><td class="num">$1,293</td><td class="num">$1,361</td></tr><tr><td>Insurance, 10 years (national average)</td><td class="num">$19,990</td><td class="num">$21,860</td><td class="num">$46,210</td></tr><tr class="strong"><td>10-year total, home charging, flat rate, no insurance</td><td class="num">$44,981</td><td class="num">$49,355</td><td class="num">$63,061</td></tr><tr class="strong"><td>10-year total, home charging, off-peak, no insurance</td><td class="num">$44,981</td><td class="num">$47,985</td><td class="num">$61,449</td></tr><tr class="strong"><td>10-year total, Supercharger, night, no insurance</td><td class="num">$44,981</td><td class="num">$54,964</td><td class="num">$66,727</td></tr><tr class="strong"><td>10-year total, Supercharger, day, no insurance</td><td class="num">$44,981</td><td class="num">$54,964</td><td class="num">$72,626</td></tr><tr><td>10-year total, home charging, flat rate, with insurance</td><td class="num">$64,971</td><td class="num">$71,215</td><td class="num">$109,271</td></tr><tr><td>10-year total, home charging, off-peak, with insurance</td><td class="num">$64,971</td><td class="num">$69,845</td><td class="num">$107,659</td></tr><tr><td>10-year total, Supercharger, night, with insurance</td><td class="num">$64,971</td><td class="num">$76,824</td><td class="num">$112,937</td></tr><tr><td>10-year total, Supercharger, day, with insurance</td><td class="num">$64,971</td><td class="num">$76,824</td><td class="num">$118,836</td></tr></tbody></table></div>
+      <p>The Plug-in shown is the cheapest trim, the SE (AWD is standard); other trims and their prices are in the sections below. The Plug-in's Supercharger rows count it as a 40 mpg hybrid with no charging, because the SE has no DC fast charging. Washington fees: the Plug-in pays $225 a year ($100 + $50 under RCW 46.17.323 plus the $75 transportation electrification fee under RCW 46.17.324); the Hybrid pays $75; the Model Y pays $225. Insurance, maintenance, resale and major-repair odds are CarEdge national figures for the whole model (RAV4 Prime for the Plug-in), not Seattle quotes.</p>
+
+      <h3 id="phev-share">How much it runs on electricity</h3>
+      <div id="focus-share" class="table-wrap"><table><thead><tr><th>Electric share</th><th class="num">Energy per year, flat rate</th><th class="num">Energy per year, off-peak</th><th class="num">10-year total, flat rate</th><th class="num">vs RAV4 Hybrid</th><th class="num">10-year total, off-peak</th><th class="num">vs RAV4 Hybrid</th></tr></thead><tbody><tr><td>0% of miles on electricity</td><td class="num">$1,293</td><td class="num">$1,293</td><td class="num">$54,964</td><td class="num">$9,983</td><td class="num">$54,964</td><td class="num">$9,983</td></tr><tr><td>50% of miles on electricity</td><td class="num">$892</td><td class="num">$794</td><td class="num">$50,958</td><td class="num">$5,977</td><td class="num">$49,979</td><td class="num">$4,998</td></tr><tr><td>70% of miles on electricity</td><td class="num">$732</td><td class="num">$595</td><td class="num">$49,355</td><td class="num">$4,374</td><td class="num">$47,985</td><td class="num">$3,004</td></tr><tr><td>90% of miles on electricity</td><td class="num">$571</td><td class="num">$395</td><td class="num">$47,752</td><td class="num">$2,771</td><td class="num">$45,991</td><td class="num">$1,010</td></tr><tr><td>100% of miles on electricity</td><td class="num">$491</td><td class="num">$295</td><td class="num">$46,951</td><td class="num">$1,970</td><td class="num">$44,994</td><td class="num">$13</td></tr></tbody></table></div>
+      <p>The Plug-in's real cost depends on how many miles run on electricity, which depends on how you drive and charge. At 11,000 miles a year the average is about 30 miles a day, inside the 49–54 miles Toyota quotes, so a car plugged in every night could do most days on electricity. Long trips, days that run past the range, and cold weather push some miles onto gas. I used 70% as a middle case; Toyota and EPA publish a figure for this, but I could not find it for the 2026 car (unchecked). At 70%, the car burns about 83 gallons of gas a year.</p>
+      <p>Per mile, using EPA's 101 MPGe for the SE (33.4 kWh per 100 miles at the wall): electricity costs about 4.5¢ a mile at the flat rate and 2.7¢ off-peak, against 11.8¢ a mile on gas at $4.70 and 40 mpg. A full 54-mile charge is about 18 kWh, so about $2.41 flat or $1.45 off-peak.</p>
+
+      <h3 id="phev-trims">Plug-in trims and prices</h3>
+      <div id="focus-trims" class="table-wrap"><table><thead><tr><th>Trim</th><th class="num">MSRP</th><th class="num">MSRP + destination</th><th>EV range (EPA est.)</th><th>Mileage</th><th>Charging hardware</th><th class="num">Curb weight</th><th class="num">Energy per year, flat rate</th><th class="num">10-year total, flat rate, no insurance</th></tr></thead><tbody><tr><td>SE</td><td class="num">$41,500</td><td class="num">$43,095</td><td>54 mi (Toyota brochure); 52 mi (Toyota press release)</td><td>40 mpg / 101 MPGe</td><td>7 kW AC, J1772; no DC fast charging</td><td class="num">4,435 lb</td><td class="num">$732</td><td class="num">$49,355</td></tr><tr><td>Woodland</td><td class="num">$45,300</td><td class="num">$46,895</td><td>49 mi</td><td>38 mpg / 94 MPGe</td><td>11 kW AC, CCS1 DC fast (10 to 80% in about 30 min)</td><td class="num">4,500 lb</td><td class="num">$778</td><td class="num">$52,606</td></tr><tr><td>XSE</td><td class="num">$47,200</td><td class="num">$48,795</td><td>52 mi</td><td>40 mpg / 96 MPGe</td><td>11 kW AC, CCS1 DC fast (10 to 80% in about 30 min)</td><td class="num">4,540 lb</td><td class="num">$749</td><td class="num">$53,720</td></tr><tr><td>GR SPORT</td><td class="num">$48,500</td><td class="num">$50,095</td><td>49 mi (brochure); 48 mi (press release)</td><td>37 mpg / 86 MPGe</td><td>7 kW AC, J1772; no DC fast charging</td><td class="num">4,430 lb</td><td class="num">$823</td><td class="num">$55,409</td></tr></tbody></table></div>
+      <p>Base MSRPs are from <a href="https://www.buyatoyota.com/home/vehicles/rav4pluginhybrid/2026/">Toyota</a>; all trims have AWD. I assumed the same $1,595 destination fee on every trim. Maintenance, resale and insurance use the same CarEdge RAV4 Prime figures for every trim, so the higher trims' totals understate how much faster a pricier car loses dollars. EV ranges differ between Toyota's brochure (SE 54, XSE 52, Woodland 49, GR SPORT 49) and its Oct 2025 press release (SE 52, XSE 52, Woodland 49, GR SPORT 48); the page uses the brochure. The 2026 Plug-in is not listed on fueleconomy.gov yet, so there is no EPA page to check. For comparison, Hybrid AWD prices run from $33,300 (LE) to $43,300 (XSE and Limited), and the Hybrid Woodland is $39,900 (<a href="https://www.fueleconomy.gov/feg/PowerSearch.do?action=noform&amp;path=1&amp;year1=2026&amp;year2=2026&amp;make=Toyota&amp;baseModel=RAV4&amp;srchtyp=ymm&amp;pageno=1&amp;sortBy=Comb&amp;tabView=0&amp;rowLimit=50">fueleconomy.gov</a>).</p>
+
+      <h3 id="phev-diff">2026 Hybrid vs Plug-in</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>RAV4 Hybrid (AWD)</th><th>RAV4 Plug-in Hybrid</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Power</td><td>236 hp (FWD 226 hp)</td><td>324 hp combined</td></tr>
+            <tr><td>0–60 mph</td><td>Roughly 7.1–7.2 s in magazine tests of AWD RAV4s (unchecked; not the LE)</td><td>5.4 s per Toyota (prototype); 5.8 s measured by Consumer Reports</td></tr>
+            <tr><td>Traction battery</td><td>1.1 kWh lithium-ion, 248 V, under the rear seat (unchecked)</td><td>22.7 kWh lithium-ion, 391 V, under the floor</td></tr>
+            <tr><td>Electric range</td><td>None to speak of; EV Mode is for low speeds and short distances</td><td>49–54 miles (Toyota; trim-dependent); EV driving up to about 84 mph</td></tr>
+            <tr><td>Fuel economy (combined)</td><td>42 mpg (LE and SE AWD, EPA)</td><td>40 mpg on gas (SE, XSE); 101 MPGe SE, 96 XSE, 94 Woodland, 86 GR SPORT</td></tr>
+            <tr><td>Onboard charger</td><td>None</td><td>7 kW (SE, GR SPORT) or 11 kW (XSE, Woodland); dual-voltage 120/240 V cable included</td></tr>
+            <tr><td>Charging port and DC fast charging</td><td>None</td><td>SE and GR SPORT: J1772 only. XSE and Woodland: also CCS1, 10 to 80% in about 30 minutes</td></tr>
+            <tr><td>Towing</td><td>Up to 3,500 lb by trim; 1,750 lb on LE AWD (unchecked)</td><td>3,500 lb</td></tr>
+            <tr><td>Cargo, max with seats folded</td><td>Up to 70.4 cu ft; 37.8 cu ft behind the rear seats on LE AWD (unchecked)</td><td>63.5 cu ft; 33.5 cu ft behind the rear seats (unchecked)</td></tr>
+            <tr><td>Curb weight</td><td>3,715 lb (LE AWD, unchecked)</td><td>4,435 lb (SE) to 4,540 lb (XSE)</td></tr>
+            <tr><td>Trims and base price</td><td>LE $31,900 (FWD) / $33,300 (AWD) up to $43,300; Woodland $39,900</td><td>SE $41,500; Woodland $45,300; XSE $47,200; GR SPORT $48,500</td></tr>
+            <tr><td>120 V / 1,500 W outlet in cargo area</td><td>Woodland only</td><td>XSE and Woodland; not SE or GR SPORT</td></tr>
+            <tr><td>Power to a house or other loads (V2L, V2H)</td><td>No</td><td>Not offered in the U.S.; Japan only (CarBuzz, unchecked). The cargo outlet only works while the car is on</td></tr>
+            <tr><td>My Room Mode (climate and audio from the charger while parked)</td><td>No</td><td>Yes, while plugged in; the air conditioning stops if the battery gets low</td></tr>
+            <tr><td>Warranty</td><td>3 yr / 36,000 mi basic; hybrid battery 10 yr / 150,000 mi</td><td>Same; ToyotaCare scheduled maintenance 2 yr / 25,000 mi; roadside help 3 yr, unlimited miles</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Sources: Toyota's <a href="https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/2026-rav4pluginhybrid-brochure.pdf">Plug-in brochure</a>, <a href="https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/2026_rav4_brochure_20260612_142557.pdf">RAV4 brochure</a> and <a href="https://pressroom.toyota.com/the-next-adventure-begins-2026-rav4-arrives-this-winter/">Oct 2025 press release</a>, Toyota's <a href="https://assets.sia.toyota.com/publications/en/om-s/OM42F96U/pdf/OM42F96U.pdf">2026 Plug-in owner's manual</a>, <a href="https://www.consumerreports.org/cars/toyota/rav4-plug-in-hybrid/">Consumer Reports</a> for the 5.8 s, <a href="https://www.edmunds.com/toyota/rav4-plug-in-hybrid/2026/trims/">Edmunds</a> for weights and cargo, <a href="https://toyotacanada.scene7.com/is/content/toyotacanada/2026%20RAV4%20Hybrid%20Product%20Information%20ENpdf">Toyota Canada's Hybrid product sheet</a> for the Hybrid battery, and <a href="https://ravbuddy.com/owners/rav4-power-outlet">RAV Buddy</a> for outlet trims. Items marked unchecked came from search summaries of those pages rather than a page I could open.</p>
+
+      <h3 id="phev-battery">Two different batteries</h3>
+      <p>Yes. The Hybrid and the Plug-in use separate packs, both lithium-ion. The Hybrid's is about 1.1 kWh at 248 V under the rear seat (Toyota Canada's product sheet, unchecked). The Plug-in's is a sealed 22.7 kWh lithium-ion pack at 391 V, mounted under the floor (Toyota's brochure; the 22.7 kWh size is from Toyota Canada and press reviews). That is about 20 times the energy, and it is why the Plug-in can drive tens of miles on electricity while the Hybrid only assists the engine. Toyota does not give a usable figure in the sources I could open; my arithmetic from EPA's 101 MPGe and the 54-mile rating is about 18 kWh from the wall for a full charge, which includes charging losses (unchecked). Toyota's hybrid-battery warranty covers 10 years or 150,000 miles on hybrids and plug-in hybrids from model year 2020 on (<a href="https://www.toyota.com/electrified-vehicles/warranty/">toyota.com</a>).</p>
+
+      <h3 id="phev-ev">What counts as an EV</h3>
+      <ul>
+        <li>EPA and fueleconomy.gov treat a plug-in hybrid as a vehicle that runs on both gasoline and electricity from a battery you charge from the grid; its "all-electric range" is the distance from a full charge until the gas engine first turns on (<a href="https://www.fueleconomy.gov/feg/phevtech.shtml">fueleconomy.gov</a>, <a href="https://www.epa.gov/greenvehicles/electric-plug-hybrid-electric-vehicles">EPA</a>). I did not find a single definition that calls a PHEV a battery EV.</li>
+        <li>Washington registration treats it as an EV: any vehicle that can be recharged from an outside source and can travel at least 30 miles on battery alone pays $100 plus $50 at each annual renewal, plus the $75 transportation electrification fee, $225 in all (<a href="https://app.leg.wa.gov/rcw/default.aspx?cite=46.17.323">RCW 46.17.323</a>, <a href="https://app.leg.wa.gov/rcw/default.aspx?cite=46.17.324">RCW 46.17.324</a>, <a href="https://dol.wa.gov/vehicles-and-boats/vehicles/vehicle-registration/calculate-vehicle-tab-fees">DOL</a>). The RAV4 Plug-in's 49–54 miles clears the 30-mile line. A plug-in with less than 30 miles, or an ordinary hybrid like the RAV4 Hybrid, pays only the $75 hybrid fee.</li>
+        <li>Washington's sales-tax exemption for EVs and plug-ins ended July 31, 2025 (<a href="https://dol.wa.gov/vehicles-and-boats/vehicles/taxes-and-fees/tax-exemptions-alternative-fuel-vehicles-and-plug-hybrids">DOL</a>), so a Plug-in pays the full Seattle 11.05%.</li>
+        <li>The federal clean-vehicle credit ended for vehicles acquired after Sept 30, 2025 (<a href="https://www.irs.gov/clean-vehicle-tax-credits">IRS</a>), so there is no credit on the Plug-in or the Model Y. The separate car-loan interest deduction still depends on the vehicle's final assembly location.</li>
+        <li>HOV lanes: WSDOT's HOV policy lists no exemption for electric or plug-in vehicles; a solo driver needs a toll lane where one is offered (<a href="https://wsdot.wa.gov/travel/roads-bridges/hov-lanes/hov-policy">WSDOT</a>). I found no Washington decal program for them.</li>
+      </ul>
+
+      <h3 id="phev-electric">Running fully electric</h3>
+      <ul>
+        <li>Yes. The Plug-in has EV, AUTO EV/HV and HV drive modes. In EV mode it drives on the battery alone until the battery is low, up to about 84 mph.</li>
+        <li>Range: Toyota's EPA-estimated figures are 54 miles (SE, brochure) or 52 (press release), 52 XSE, 49 Woodland, 49 or 48 GR SPORT. fueleconomy.gov does not list the 2026 Plug-in yet, only the 2025 one, so these are Toyota's numbers. Consumer Reports' overview page shows 52 miles.</li>
+        <li>The engine can start even in EV mode when you press the accelerator firmly or suddenly, when the car passes about 84 mph, when the heater runs and it is colder than about 14°F, when you press the windshield defogger, or when the hybrid system or battery is very hot or very cold, such as after sitting in the sun or on a long hill. The display then shows "Engine Started to Protect System EV driving unavailable" and returns to EV by itself when it can (2026 owner's manual, pages 80–82).</li>
+        <li>Cold weather cuts the range. A Cars.com test of the previous-generation RAV4 Prime at about 37°F got roughly 30 miles against a 40-mile estimate, about a quarter less (<a href="https://www.cars.com/articles/toyota-rav4-prime-and-hyundai-tucson-plug-in-hybrid-testing-ev-range-efficiency-in-colder-temperatures-462054/">Cars.com</a>). I found no test of the 2026 car (unchecked).</li>
+      </ul>
+
+      <h3 id="phev-tips">First-time plug-in owner tips</h3>
+      <ul>
+        <li>Level 1 vs Level 2: the cable that comes with the car does both. On a 120 V outlet the car charges at 12 amps or less (about 1.4 kW) per the owner's manual. Toyota's published times disagree across its own pages: Toyota Canada lists about 50 hours for 10 to 100% on 120 V, 3.5 hours on the 7 kW charger and 2.5 hours on the 11 kW one; Toyota's U.S. press release lists about 4 hours for 10 to 80% on 7 kW. My arithmetic: a 30-mile day is about 10 kWh, which is roughly 7 hours at the 12 A cap and about 1.5 hours at 7 kW (estimate, unchecked). Test the actual cable before relying on Level 1. A Level 2 outlet needs a licensed electrician; I have not priced that for Seattle (unchecked).</li>
+        <li>Cost per charge: about $2.41 for a full 54-mile charge at Seattle City Light's flat 13.38¢, or about $1.45 at the 8.05¢ off-peak rate (midnight to 6 AM, as found earlier, before utility taxes). The car has a charging-schedule setting so charging can wait for the cheaper hours.</li>
+        <li>Public charging: the SE and GR SPORT use a J1772 port and cannot DC fast charge. The XSE and Woodland add a CCS1 port for DC fast charging, 10 to 80% in about 30 minutes. Whether a Toyota plug-in can use Tesla Superchargers is unchecked; Toyota's charging page lists Supercharger access only for its battery EVs.</li>
+        <li>Keep the gas fresh: Toyota's manual says to add at least 5.3 gallons of new fuel every 12 months, and to refuel immediately if the screen shows "No New Fuel has been Added Recently Please refuel." The 2026 manual I read describes no automatic engine-run mode for stale fuel. At 70% electric miles you burn about 83 gallons a year, so this mainly matters if you almost never use gas.</li>
+        <li>Oil changes are still needed: Toyota's normal schedule for RAV4 hybrids is a service visit every 5,000 miles or 6 months, with engine oil and filter every 10,000 miles or 12 months; hard driving shortens it (dealer and RAV Buddy schedules; I did not open Toyota's maintenance guide, so unchecked). Because the engine runs less, the 12-month limit will usually come first. Toyota says its hybrids follow the same schedule as gas models. ToyotaCare covers scheduled maintenance for 2 years or 25,000 miles on 2026 models.</li>
+        <li>Battery care: the car lets you set an upper limit for charging in its settings (owner's manual, pages 115–116). Toyota backs the battery for 10 years or 150,000 miles, and its battery-EV page says heavy use of DC fast charging can shorten battery life.</li>
+        <li>Regenerative braking recovers energy when you lift off the accelerator or brake, in every drive mode; the manual describes it, but I found no one-pedal mode (unchecked).</li>
+        <li>Insurance: CarEdge's national average for the RAV4 Prime is $2,186 a year, against $1,999 for the RAV4 and $4,621 for the Model Y. Seattle quotes will differ (unchecked), so get one with the VIN.</li>
+        <li>Warranty terms: 36 months or 36,000 miles basic; 10 years or 150,000 miles on the hybrid battery; ToyotaCare maintenance 2 years or 25,000 miles; roadside assistance 3 years with unlimited miles for plug-ins (Toyota brochure and toyota.com). I did not open the powertrain and emissions terms, so they are unchecked.</li>
+        <li>Recall: an Oct 2026 recall covers certain 2026 RAV4 Plug-ins (see the scores notes above), fixed by a free software update. Ask the dealer to confirm the work is done on the exact VIN.</li>
+      </ul>
     </section>
   </div>
 
@@ -281,17 +417,17 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>Corolla Cross L AWD vs Hybrid S</td><td class="num">$3,160</td><td class="num">$336</td><td class="num">$237</td><td class="num">14.8</td></tr>
-            <tr><td>CR-V LX AWD vs Sport Hybrid AWD</td><td class="num">$4,510</td><td class="num">$263</td><td class="num">$154</td><td class="num">32.5</td></tr>
-            <tr><td>CR-V EX AWD vs Sport Hybrid AWD (closer equipment)</td><td class="num">$2,480</td><td class="num">$263</td><td class="num">$169</td><td class="num">16.3</td></tr>
-            <tr><td>Crosstrek Base vs Sport Hybrid</td><td class="num">$7,000</td><td class="num">$288</td><td class="num">$160</td><td class="num">48.5</td></tr>
-            <tr><td>Crosstrek Limited vs Limited Hybrid (same equipment)</td><td class="num">$3,000</td><td class="num">$288</td><td class="num">$190</td><td class="num">17.5</td></tr>
-            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, home flat rate</td><td class="num">$8,200</td><td class="num">$504</td><td class="num">$262</td><td class="num">34.7</td></tr>
-            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, off-peak rate</td><td class="num">$8,200</td><td class="num">$638</td><td class="num">$396</td><td class="num">23.0</td></tr>
+            <tr><td>Corolla Cross L AWD vs Hybrid S</td><td class="num">$3,160</td><td class="num">$492</td><td class="num">$394</td><td class="num">8.9</td></tr>
+            <tr><td>CR-V LX AWD vs Sport Hybrid AWD</td><td class="num">$4,510</td><td class="num">$385</td><td class="num">$277</td><td class="num">18.1</td></tr>
+            <tr><td>CR-V EX AWD vs Sport Hybrid AWD (closer equipment)</td><td class="num">$2,480</td><td class="num">$385</td><td class="num">$292</td><td class="num">9.4</td></tr>
+            <tr><td>Crosstrek Base vs Sport Hybrid</td><td class="num">$7,000</td><td class="num">$422</td><td class="num">$295</td><td class="num">26.4</td></tr>
+            <tr><td>Crosstrek Limited vs Limited Hybrid (same equipment)</td><td class="num">$3,000</td><td class="num">$422</td><td class="num">$325</td><td class="num">10.3</td></tr>
+            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, home flat rate, 70% electric</td><td class="num">$8,200</td><td class="num">$499</td><td class="num">$258</td><td class="num">35.3</td></tr>
+            <tr><td>RAV4 Hybrid LE AWD vs Plug-in SE, off-peak rate, 70% electric</td><td class="num">$8,200</td><td class="num">$636</td><td class="num">$395</td><td class="num">23.1</td></tr>
           </tbody>
         </table>
       </div>
-      <p>The net figure subtracts the $75 yearly hybrid fee (or the extra $150 plus a higher weight fee for the plug-in) and the higher Sound Transit tax. Break-even divides the extra price, with sales tax, by the net savings. It ignores resale, and since a hybrid keeps its extra value at resale, the 10-year totals above are the fairer comparison. There's no gas RAV4 pair because the 2026 RAV4 is hybrid or plug-in only, and the last gas RAV4 was the 2025 model.</p>
+      <p>The net figure subtracts the $75 yearly hybrid fee (or the extra $150 plus a higher weight fee for the plug-in; both figures are at 11,000 miles a year) and the higher Sound Transit tax. Break-even divides the extra price, with sales tax, by the net savings. It ignores resale, and since a hybrid keeps its extra value at resale, the 10-year totals above are the fairer comparison. There's no gas RAV4 pair because the 2026 RAV4 is hybrid or plug-in only, and the last gas RAV4 was the 2025 model.</p>
     </section>
 
     <section id="scores">
@@ -307,20 +443,20 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td>RAV4 Hybrid (2026)</td><td>81/100 (unchecked: from search listings; jdpower.com blocked)</td><td>Not scored yet (new design)</td><td>4/5, better than average</td></tr>
-            <tr><td>RAV4 Plug-in Hybrid (2026)</td><td>No score shown (unchecked)</td><td>Not scored yet</td><td>4/5, new-model prediction</td></tr>
+            <tr><td>RAV4 Hybrid (2026)</td><td>81/100 (2026 J.D. Power consumer rating overall 85; unchecked: search copy of jdpower.com)</td><td>84 (2026, unchecked); 81 (2025)</td><td>77/100 (2026, unchecked); 5/5 (2025)</td></tr>
+            <tr><td>RAV4 Plug-in Hybrid (2026)</td><td>No 2026 score shown; 2025: 80/100 (overall 80; unchecked)</td><td>86 (2026, unchecked); 88 (2025)</td><td>77/100 (2026, unchecked); 5/5 (2025)</td></tr>
             <tr><td>Corolla Cross (gas)</td><td>78/100 (unchecked: from search listings)</td><td>73</td><td>4/5</td></tr>
             <tr><td>Corolla Cross Hybrid</td><td>78/100, shared page (unchecked: from search listings)</td><td>75</td><td>3/5, average</td></tr>
             <tr><td>CR-V (gas)</td><td>81/100, 2027 (unchecked: from search listings)</td><td>80</td><td>4/5</td></tr>
             <tr><td>CR-V Hybrid</td><td>81/100, 2027 (unchecked: from search listings)</td><td>83</td><td>4/5</td></tr>
             <tr><td>HR-V</td><td>81/100, 2027 (unchecked: from search listings)</td><td>71</td><td>3/5, average</td></tr>
-            <tr><td>Model Y</td><td>86/100, 2026 (unchecked: from search listings)</td><td>87</td><td>5/5, much better than average</td></tr>
+            <tr><td>Model Y</td><td>86/100 (2026, overall 87); 78/100 (2025) (unchecked: search copy of jdpower.com)</td><td>87 (2026); 73 (2025, unchecked)</td><td>81/100, 5/5 (2026); 3/5 (2025)</td></tr>
             <tr><td>Crosstrek (gas)</td><td>81/100 (unchecked: from search listings)</td><td>83</td><td>4/5</td></tr>
             <tr><td>Crosstrek Hybrid</td><td>unchecked</td><td>88</td><td>78/100 (CR model page)</td></tr>
           </tbody>
         </table>
       </div>
-      <p>CR scores come from CR's March–April 2026 auto issue, which CR posts as a free PDF, and from CR's Crosstrek Hybrid page dated April 2026, which Subaru hosts. CR's live website may show newer numbers. jdpower.com blocked requests, so the J.D. Power scores come from its pages as they appear in search results and are marked unchecked.</p>
+      <p>CR scores come from CR's March–April 2026 auto issue, which CR posts as a free PDF, from CR's Crosstrek Hybrid page dated April 2026 and CR's 2025 SUV ratings, both of which Subaru hosts. The RAV4 and Model Y two-year detail is in the RAV4 Plug-in Hybrid focus section below. CR's live website may show newer numbers. jdpower.com blocked requests, so the J.D. Power scores come from its pages as they appear in search results and are marked unchecked.</p>
     </section>
 
     <section id="orange">
@@ -391,7 +527,7 @@
     <section id="camp">
       <h2>Camp Mode and alternatives</h2>
       <p>Tesla's Camp Mode keeps climate control on while the car is parked, dims the cabin lights, and leaves the screens and USB power on, so the car can be used to sleep or camp without idling an engine.</p>
-      <p>The closest Toyota equivalent is My Room Mode on the previous RAV4 Prime: plug the car in, turn the power on while it is charging, and confirm My Room Mode. Climate and audio can then run from shore power while parked. Whether the 2026 RAV4 Plug-in Hybrid kept that feature is unchecked; the 2026 brochure does not clearly confirm it.</p>
+      <p>The closest Toyota equivalent is My Room Mode, on the RAV4 Plug-in Hybrid only: connect the charging cable, turn the power on while it is charging, and confirm My Room Mode. Climate and audio then run from the charger while parked. The 2026 RAV4 Plug-in Hybrid owner's manual (page 146) still describes it. If the traction battery gets low, the air conditioning turns itself off until the battery recovers. It is not a battery-only camp mode, and the regular RAV4 Hybrid has nothing like it.</p>
       <p>A regular hybrid or gas model has no close equivalent. Climate usually needs the car in READY, and a non-plug-in hybrid will eventually start the engine to keep the cabin warm or cool. Honda and Subaru do not advertise a Tesla-style Camp Mode on these crossovers.</p>
     </section>
 
@@ -454,14 +590,14 @@
           </tbody>
         </table>
       </div>
-      <p>At 7,500 miles a year, 15 years is about 112,000 miles, which is still inside Tesla's 200,000-mile data and near the end of Toyota's 150,000-mile battery warranty. Age matters as well as miles, especially on a low-mileage car.</p>
+      <p>At 11,000 miles a year, 10 years is about 110,000 miles and 15 years is about 165,000 miles. That is inside Tesla's 200,000-mile data, but past Toyota's 150,000-mile battery warranty, which also ends at 10 years. Age matters as well as miles.</p>
     </section>
 
     <section id="older-teslas">
       <h2>How older Teslas have held up</h2>
       <p>The 2012 Model S is the only Tesla with a real record past 10 years. Recurrent's November 2025 study of battery replacements in its community of more than 30,000 EVs, excluding big recalls, found replacement rates of 8.5% for first-generation EVs from 2011–2016, 2% for 2017–2021, and 0.3% for 2022 and newer. Those generation rates cover all makes in the study, not Teslas alone.</p>
       <p>A separate Recurrent study from March 2023, reported by Autoblog and Business Insider, found that 8.5% of 2013 Model S packs and 7.3% of 2014 Model S packs were replaced, excluding big recalls. That 2023 study used a smaller community of about 15,000 EVs.</p>
-      <p>Recurrent also reports that many older Model S cars still deliver about 80% of their original range. Teslas in its community lose about 1–2% of range a year, which would take roughly 15–30 years to reach the 70% warranty floor. That is a projection from an observed rate, not a 15-year measurement, and no Tesla has been on the road for 15 years yet. At 7,500 miles a year, a newer Tesla would reach about 112,000 miles in 15 years, which is well within the mileage the data already covers.</p>
+      <p>Recurrent also reports that many older Model S cars still deliver about 80% of their original range. Teslas in its community lose about 1–2% of range a year, which would take roughly 15–30 years to reach the 70% warranty floor. That is a projection from an observed rate, not a 15-year measurement, and no Tesla has been on the road for 15 years yet. At 11,000 miles a year, a newer Tesla would reach about 165,000 miles in 15 years, which is still within the mileage the data already covers.</p>
     </section>
 
     <section id="resale">
@@ -505,7 +641,7 @@
           </tbody>
         </table>
       </div>
-      <p>None of the three has a set point where big repairs start. At 7,500 miles a year, the age limits on the warranties arrive long before the mileage limits. Opinion, not a finding from the data: plan on keeping a Toyota or Honda about 12–15 years, and reassess a Tesla around year 8, before its battery warranty ends. Whichever car it is, have the battery checked a year before the warranty runs out so a problem can still be fixed under coverage.</p>
+      <p>None of the three has a set point where big repairs start. At 11,000 miles a year, the warranties' age limits arrive before their mileage limits: the 150,000-mile battery limit (Toyota, and Honda in Washington) would not be reached until about year 14, and the Model Y's 120,000-mile limit until about year 11, against 10-year and 8-year age limits. Opinion, not a finding from the data: plan on keeping a Toyota or Honda about 12–15 years, and reassess a Tesla around year 8, before its battery warranty ends. Whichever car it is, have the battery checked a year before the warranty runs out so a problem can still be fixed under coverage.</p>
     </section>
 
     <section id="tru">
@@ -522,15 +658,24 @@
         <li>Each car is the cheapest AWD trim of its model, at MSRP with no dealer discount. The 2027 RAV4 and Corolla Cross list for $200–600 more than the 2026s used here.</li>
         <li>Seattle-Bellevue-Everett regular gas averaged $4.70 a gallon on Dec 1, 2026 (AAA). That's down from $5.38 a month ago, so use the gas price box to test other prices.</li>
         <li>Home charging uses Seattle City Light's residential rates: 13.38¢/kWh flat or 8.05¢ off-peak (midnight to 6 AM) on the time-of-use plan, before utility taxes. Supercharger rates are Seattle member rates of about 25.5¢ overnight and 45¢ daytime, as checked earlier, and were not re-checked for this file.</li>
-        <li>The 2026 RAV4 Plug-in isn't on fueleconomy.gov yet. Its figures (40 mpg on gas, 101 MPGe) come from Toyota dealer pages; one Toyota page shows 43 mpg. Its kWh per 100 miles is worked out from 101 MPGe.</li>
-        <li>CarEdge's maintenance, repair odds and resale figures cover each model as a whole, not each hybrid version, and assume 13,500 miles a year. At 7,500 miles a year, resale would likely be higher. The RAV4 Plug-in figures use CarEdge's RAV4 Prime page, and the Corolla Cross's major-repair odds didn't load (unchecked).</li>
+        <li>The 2026 RAV4 Plug-in isn't on fueleconomy.gov yet, so there is no EPA page to check; only the 2025 model is listed. Its figures (40 mpg on gas, 101 MPGe for the SE, EV range 49–54 miles by trim) are Toyota's, from its brochure, press release and pricing page, which disagree slightly (SE range 54 in the brochure, 52 in the press release; one Toyota dealer page shows 43 mpg, which is the city figure). Its kWh per 100 miles is worked out from 101 MPGe.</li>
+        <li>CarEdge's maintenance, repair odds and resale figures cover each model as a whole, not each hybrid version, and assume 13,500 miles a year. At 11,000 miles a year, resale and upkeep would likely be a little better than those figures. The RAV4 Plug-in figures use CarEdge's RAV4 Prime page, and the Corolla Cross's major-repair odds didn't load (unchecked).</li>
         <li>CarEdge puts the Model Y's value after 10 years at 19.6% of its price, which accounts for most of its high total. If the plan is to keep the car 15–20 years, resale matters less.</li>
         <li>Insurance figures are CarEdge national averages, unchecked for Seattle. A real quote could change the ranking, especially for the Model Y at $4,621 a year.</li>
-        <li>The weight fee assumes the Corolla Cross, HR-V and Crosstreks weigh under 4,000 lb (unchecked). The RAV4 Plug-in (4,435 lb) and Model Y (4,473 lb) are heavier, so they pay $65.</li>
+        <li>The weight fee assumes the Corolla Cross, HR-V and Crosstreks weigh under 4,000 lb (unchecked); the RAV4 Hybrid LE AWD is listed at 3,715 lb (Edmunds, unchecked). The RAV4 Plug-in (4,435 lb) and Model Y (4,473 lb) are heavier, so they pay $65.</li>
         <li>Not counted: loan interest, the federal car-loan interest deduction, tires, a home charger ($585 Tesla Wall Connector plus installation), and battery replacement after warranty.</li>
         <li>Honda's 10-year / 150,000-mile hybrid battery term in Washington is taken from Honda emissions parts lists (Washington is listed). The PDF opened for this research is the 2025 Accord Hybrid list, not a 2027 CR-V booklet.</li>
-        <li>My Room Mode is documented for the previous RAV4 Prime. Carryover to the 2026 RAV4 Plug-in Hybrid is unchecked.</li>
-        <li>J.D. Power scores are unchecked because jdpower.com blocked requests; the numbers come from search listings of those pages.</li>
+        <li>My Room Mode on the 2026 RAV4 Plug-in is confirmed in Toyota's 2026 owner's manual (page 146). Whether it works on battery alone is not described there; it is documented only while plugged in.</li>
+        <li>The Plug-in's share of miles on electricity is an assumption (70% by default). It is not a Toyota or EPA figure, and EPA's own utility factor for the 2026 car is unchecked. Change it in the box above to see how much the totals move.</li>
+        <li>J.D. Power: every figure, including the 2025 and 2026 RAV4, RAV4 Plug-in and Model Y numbers, comes from search copies of jdpower.com pages, U.S. News and Autoblog. jdpower.com returns 403 to every request from here, so none is confirmed on the site. Some copies conflict (RAV4 2025 Quality &amp; Reliability 77 vs 80; 2026 RAV4 79 and 77 before September's update vs 85 and 81 after). J.D. Power shows no 2026 score for the Plug-in.</li>
+        <li>Consumer Reports: scores are member-only on its website. Checked in CR print or reprints: Model Y 2026 (87), RAV4 and RAV4 Plug-in 2025, and the 1-to-5 reliability marks for the 2026 RAV4 and Plug-in. Unchecked, from search copies or Autoblog: the 2026 RAV4 Hybrid and Plug-in overall, road-test and 77/100 reliability scores, the 2026 Model Y 81/100 reliability, and the 2025 Model Y 73 overall and 3/5 reliability. No 2025 Model Y road-test score was found.</li>
+        <li>The Hybrid-versus-Plug-in specs marked unchecked (Hybrid 0–60, towing on the LE, battery size and voltage, and the cargo and weight figures) come from Edmunds, Toyota Canada and search summaries of them, not from pages I could open.</li>
+        <li>Toyota's charging times conflict between its Canadian page (50 hours at 120 V, 3.5 hours at 7 kW, 10 to 100%) and its U.S. press release (10 to 80% in about 4 hours at 7 kW) and charging page. The 120 V time is unchecked; the owner's manual caps 120 V charging at 12 amps. I did not price a home Level 2 install in Seattle.</li>
+        <li>Plug-in trim totals assume a $1,595 destination fee on every trim and the CarEdge RAV4 Prime maintenance, resale and insurance figures for all of them. The Plug-in's Supercharger rows count it as a 40 mpg hybrid because the SE can't DC fast charge. Tesla Supercharger access for a Toyota plug-in is unchecked.</li>
+        <li>Cold-weather range loss comes from a Cars.com test of the previous-generation RAV4 Prime at about 37°F. No 2026 test was found. The Seattle City Light off-peak hours (midnight to 6 AM) are from earlier research and were not re-checked on this revision.</li>
+        <li>The oil-change schedule (5,000 miles or 6 months for service, 10,000 miles or 12 months for oil) comes from dealer and RAV Buddy schedules, not Toyota's maintenance guide (unchecked). Toyota's powertrain warranty terms were not opened.</li>
+        <li>The Oct 2026 recall on certain 2026 RAV4 Plug-ins (NHTSA 26V659000) is as shown on Consumer Reports' page in search results; unchecked on NHTSA's site.</li>
+        
         <li>Juniper Model Y fitment at TRU is unchecked. Tesla Service pack pricing is unchecked against a current quote.</li>
         <li>Gas Corolla Cross offers and Crosstrek Hybrid offers are unchecked.</li>
       </ul>
@@ -592,6 +737,39 @@
         <li><a href="https://badvin.com/catalog/honda/cr-v/2014">BADVIN: 2014 CR-V prices</a> <span class="site">badvin.com</span></li>
         <li><a href="https://truhev.com/tesla-battery-replacement/">TRU Tesla battery replacement</a> <span class="site">truhev.com</span></li>
         <li><a href="https://carlyle.vin/maintenance/tesla/model-y">Carlyle: Model Y maintenance and common repairs</a> <span class="site">carlyle.vin</span></li>
+        <li><a href="https://www.toyota.com/content/dam/toyota/brochures/pdf/2026/2026-rav4pluginhybrid-brochure.pdf">2026 RAV4 Plug-in Hybrid brochure</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://pressroom.toyota.com/the-next-adventure-begins-2026-rav4-arrives-this-winter/">2026 RAV4 press release (Oct 22, 2025)</a> <span class="site">pressroom.toyota.com</span></li>
+        <li><a href="https://assets.sia.toyota.com/publications/en/om-s/OM42F96U/pdf/OM42F96U.pdf">2026 RAV4 Plug-in Hybrid owner's manual</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://www.toyota.com/electrified-vehicles/charging/">Toyota charging page</a> <span class="site">toyota.com</span></li>
+        <li><a href="https://www.toyota.ca/en/vehicles/rav4-plug-in-hybrid/features-benefits/">Toyota Canada RAV4 Plug-in charging times</a> <span class="site">toyota.ca</span></li>
+        <li><a href="https://toyotacanada.scene7.com/is/content/toyotacanada/2026%20RAV4%20Hybrid%20Product%20Information%20ENpdf">Toyota Canada 2026 RAV4 Hybrid product information</a> <span class="site">toyotacanada.scene7.com</span></li>
+        <li><a href="https://www.fueleconomy.gov/feg/PowerSearch.do?action=noform&amp;path=1&amp;year1=2026&amp;year2=2026&amp;make=Toyota&amp;baseModel=RAV4&amp;srchtyp=ymm&amp;pageno=1&amp;sortBy=Comb&amp;tabView=0&amp;rowLimit=50">fueleconomy.gov: 2026 Toyota RAV4 (no Plug-in listed)</a> <span class="site">fueleconomy.gov</span></li>
+        <li><a href="https://www.fueleconomy.gov/feg/phevtech.shtml">fueleconomy.gov: plug-in hybrids</a> <span class="site">fueleconomy.gov</span></li>
+        <li><a href="https://www.epa.gov/greenvehicles/electric-plug-hybrid-electric-vehicles">EPA: electric and plug-in hybrid vehicles</a> <span class="site">epa.gov</span></li>
+        <li><a href="https://www.edmunds.com/toyota/rav4-plug-in-hybrid/2026/trims/">Edmunds: 2026 RAV4 Plug-in trims</a> <span class="site">edmunds.com</span></li>
+        <li><a href="https://www.edmunds.com/toyota/rav4/2026/st-402096495/features-specs/">Edmunds: 2026 RAV4 LE specs</a> <span class="site">edmunds.com</span></li>
+        <li><a href="https://wsdot.wa.gov/travel/roads-bridges/hov-lanes/hov-policy">WSDOT HOV policy</a> <span class="site">wsdot.wa.gov</span></li>
+        <li><a href="https://www.cars.com/articles/toyota-rav4-prime-and-hyundai-tucson-plug-in-hybrid-testing-ev-range-efficiency-in-colder-temperatures-462054/">Cars.com: RAV4 Prime cold-weather range test</a> <span class="site">cars.com</span></li>
+        <li><a href="https://ravbuddy.com/owners/rav4-maintenance-schedule">RAV Buddy: RAV4 maintenance schedule</a> <span class="site">ravbuddy.com</span></li>
+        <li><a href="https://carbuzz.com/toyota-rav4-phev-vehicle-to-load/">CarBuzz: RAV4 PHEV vehicle-to-load is Japan only</a> <span class="site">carbuzz.com</span></li>
+        <li><a href="https://www.consumerreports.org/cars/toyota/rav4-plug-in-hybrid/2026/overview/">CR 2026 RAV4 Plug-in Hybrid</a> <span class="site">consumerreports.org</span></li>
+        <li><a href="https://www.consumerreports.org/cars/toyota/rav4-hybrid/2026/overview/">CR 2026 RAV4 Hybrid</a> <span class="site">consumerreports.org</span></li>
+        <li><a href="https://www.consumerreports.org/cars/tesla/model-y/2026/overview/">CR 2026 Model Y</a> <span class="site">consumerreports.org</span></li>
+        <li><a href="https://www.subaru.com/content/dam/subaru/downloads/pdf/consumer-reports/2025/SUVs_Ratings_v2.pdf">CR 2025 compact SUV ratings (hosted by Subaru)</a> <span class="site">subaru.com</span></li>
+        <li><a href="https://reprints.theygsgroup.com/cr/reprints/CR_TopPicks_2026.pdf">CR Top Picks 2026</a> <span class="site">reprints.theygsgroup.com</span></li>
+        <li><a href="https://autos.yahoo.com/deals-and-buying-guides/articles/highest-rated-compact-suvs-2026-171500652.html">Autoblog: highest-rated compact SUVs by CR (May 2026)</a> <span class="site">autos.yahoo.com</span></li>
+        <li><a href="https://autos.yahoo.com/ownership/articles/tesla-model-y-finally-reliability-160000241.html">Autoblog: Model Y CR reliability history (June 2026)</a> <span class="site">autos.yahoo.com</span></li>
+        <li><a href="https://www.autoblog.com/features/toyota-cvt-transmission-reliability-are-they-actually-dependable">Autoblog: RAV4 Hybrid J.D. Power 2024–2026</a> <span class="site">autoblog.com</span></li>
+        <li><a href="https://www.autoblog.com/features/toyota-rav4-vs-highlander-is-the-bigger-suv-worth-7175-more">Autoblog: 2026 RAV4 J.D. Power ratings (Aug 2026)</a> <span class="site">autoblog.com</span></li>
+        <li><a href="https://cars.usnews.com/cars-trucks/toyota/rav4/reliability">U.S. News: 2026 RAV4 reliability</a> <span class="site">usnews.com</span></li>
+        <li><a href="https://cars.usnews.com/cars-trucks/toyota/rav4-hybrid/reliability">U.S. News: 2025 RAV4 Hybrid reliability</a> <span class="site">usnews.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2026/toyota/rav4">J.D. Power 2026 RAV4</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2025/toyota/rav4">J.D. Power 2025 RAV4</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2025/toyota/rav4-plug-in-hybrid">J.D. Power 2025 RAV4 Plug-in Hybrid</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/cars/2025/tesla/model-y">J.D. Power 2025 Model Y</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/business/press-releases/2026-us-vehicle-dependability-study-vds/">J.D. Power 2026 Vehicle Dependability Study</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://www.jdpower.com/business/press-releases/2026-us-initial-quality-study-pr/">J.D. Power 2026 Initial Quality Study</a> <span class="site">jdpower.com</span></li>
+        <li><a href="https://carbuzz.com/toyota-rav4-missing-from-jd-powers-2026-dependability-awards/">CarBuzz: RAV4 missing from J.D. Power 2026 dependability</a> <span class="site">carbuzz.com</span></li>
         <li><a href="https://ravbuddy.com/owners/rav4-power-outlet">RAV4 Prime / My Room Mode notes</a> <span class="site">ravbuddy.com</span></li>
         <li><a href="https://www.jdpower.com/cars/2026/toyota/rav4">J.D. Power 2026 RAV4</a> <span class="site">jdpower.com</span></li>
         <li><a href="https://www.jdpower.com/cars/2026/tesla/model-y">J.D. Power 2026 Model Y</a> <span class="site">jdpower.com</span></li>
@@ -621,6 +799,7 @@
   var SEATTLE_VLF = 50;
   var RTA_10YR_SHARE = 6.82 * 0.011;
   var RATES = { home: 0.1338, tou: 0.0805, scn: 0.255, scd: 0.45 };
+  var KWH_PER_GAL = 33.705;
 
   var CARS = [
     { key: "rav4h", name: "RAV4 Hybrid", trim: "2026 LE AWD", msrp: 33300, dest: 1595, doc: 200, kind: "hybrid", mpg: 42, kwh: 0, weightFee: 35, maint10: 6004, ret: 0.4899, ins: 1999, major: "16.6%" },
@@ -633,6 +812,13 @@
     { key: "my", name: "Model Y (EV)", trim: "Premium AWD (Juniper)", msrp: 49990, dest: 1640, doc: 0, kind: "ev", mpg: 0, kwh: 27.5, weightFee: 65, maint10: 3977, ret: 0.1964, ins: 4621, major: "18.8%" },
     { key: "xtg", name: "Crosstrek (gas)", trim: "2027 Base (AWD std)", msrp: 26995, dest: 1475, doc: 200, kind: "gas", mpg: 29, kwh: 0, weightFee: 35, maint10: 8459, ret: 0.5067, ins: 1976, major: "24.8%" },
     { key: "xth", name: "Crosstrek Hybrid", trim: "2027 Sport Hybrid (AWD std)", msrp: 33995, dest: 1475, doc: 200, kind: "hybrid", mpg: 38, kwh: 0, weightFee: 35, maint10: 8459, ret: 0.5067, ins: 1976, major: "24.8%" }
+  ];
+
+  var TRIMS = [
+    { name: "SE", msrp: 41500, mpg: 40, mpge: 101, range: "54 mi (Toyota brochure); 52 mi (Toyota press release)", charger: "7 kW AC, J1772; no DC fast charging", lb: 4435 },
+    { name: "Woodland", msrp: 45300, mpg: 38, mpge: 94, range: "49 mi", charger: "11 kW AC, CCS1 DC fast (10 to 80% in about 30 min)", lb: 4500 },
+    { name: "XSE", msrp: 47200, mpg: 40, mpge: 96, range: "52 mi", charger: "11 kW AC, CCS1 DC fast (10 to 80% in about 30 min)", lb: 4540 },
+    { name: "GR SPORT", msrp: 48500, mpg: 37, mpge: 86, range: "49 mi (brochure); 48 mi (press release)", charger: "7 kW AC, J1772; no DC fast charging", lb: 4430 }
   ];
 
   var state = { mode: "home", withIns: false, view: "buy" };
@@ -648,10 +834,18 @@
     return 0;
   }
 
-  function energyPerYear(c, miles, gas, mode) {
+  function clampShare(s) {
+    if (!(s >= 0)) return 0;
+    if (s > 1) return 1;
+    return s;
+  }
+
+  function energyPerYear(c, miles, gas, mode, share) {
     if (c.kind === "gas" || c.kind === "hybrid") return (miles / c.mpg) * gas;
     if (c.kind === "ev") return (miles * c.kwh) / 100 * RATES[mode];
-    if (mode === "home" || mode === "tou") return (miles * c.kwh) / 100 * RATES[mode];
+    if (mode === "home" || mode === "tou") {
+      return (miles * share * c.kwh) / 100 * RATES[mode] + (miles * (1 - share)) / c.mpg * gas;
+    }
     return (miles / c.mpg) * gas;
   }
 
@@ -661,13 +855,13 @@
     return c.mpg + " mpg";
   }
 
-  function calc(c, miles, gas, mode) {
+  function calc(c, miles, gas, mode, share) {
     var price = c.msrp + c.dest;
     var tax = (price + c.doc) * TAX;
     var tab = BASIC + c.weightFee + ADD_WEIGHT + SEATTLE_VLF + evFee(c.kind);
     var rta10 = c.msrp * RTA_10YR_SHARE;
     var reg10 = tab * 10 + rta10 + ONE_TIME;
-    var energy = energyPerYear(c, miles, gas, mode);
+    var energy = energyPerYear(c, miles, gas, mode, share);
     var resale = price * c.ret;
     var dep = price - resale;
     var ins10 = c.ins * 10;
@@ -688,19 +882,24 @@
     };
   }
 
-  function inputs() {
-    var miles = Number(document.getElementById("miles").value);
-    var gas = Number(document.getElementById("gas").value);
-    if (!(miles >= 0)) miles = 0;
-    if (!(gas >= 0)) gas = 0;
-    return { miles: miles, gas: gas };
+  function el(id) {
+    return document.getElementById(id);
   }
 
-  function rows() {
-    var inp = inputs();
-    return CARS.map(function (c) {
-      return calc(c, inp.miles, inp.gas, state.mode);
-    });
+  function inputs() {
+    var miles = Number(el("miles").value);
+    var gas = Number(el("gas").value);
+    var share = Number(el("evshare").value) / 100;
+    if (!(miles >= 0)) miles = 0;
+    if (!(gas >= 0)) gas = 0;
+    return { miles: miles, gas: gas, share: clampShare(share) };
+  }
+
+  function byKey(key) {
+    for (var i = 0; i < CARS.length; i++) {
+      if (CARS[i].key === key) return CARS[i];
+    }
+    return null;
   }
 
   function escapeHtml(s) {
@@ -716,15 +915,23 @@
       return "<th" + (numFlags[i] ? ' class="num"' : "") + ">" + escapeHtml(h) + "</th>";
     }).join("") + "</tr></thead>";
     var tbody = "<tbody>" + bodyRows.map(function (row) {
-      return "<tr>" + row.map(function (cell, i) {
+      var strong = row.strong ? true : false;
+      return "<tr" + (strong ? ' class="strong"' : "") + ">" + row.map(function (cell, i) {
         return "<td" + (numFlags[i] ? ' class="num"' : "") + ">" + escapeHtml(cell) + "</td>";
       }).join("") + "</tr>";
     }).join("") + "</tbody>";
     return "<table>" + thead + tbody + "</table>";
   }
 
-  function render() {
-    var data = rows();
+  function strongRow(cells) {
+    cells.strong = true;
+    return cells;
+  }
+
+  function renderMain(inp) {
+    var data = CARS.map(function (c) {
+      return calc(c, inp.miles, inp.gas, state.mode, inp.share);
+    });
     var withIns = state.withIns;
     var sorted = data.slice().sort(function (a, b) {
       var av = withIns ? a.totalIn : a.totalEx;
@@ -739,7 +946,6 @@
     }
     if (max <= 0) max = 1;
 
-    var bars = document.getElementById("bars");
     var html = "";
     for (i = 0; i < sorted.length; i++) {
       var r = sorted[i];
@@ -752,61 +958,171 @@
       html += '<div class="bar-track"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div>';
       html += "</div>";
     }
-    bars.innerHTML = html;
+    el("bars").innerHTML = html;
 
-    var buyRows = data.map(function (r) {
-      return [
-        r.car.name,
-        r.car.trim,
-        usd(r.car.msrp),
-        usd(r.car.dest),
-        r.car.doc ? usd(r.car.doc) : "none",
-        usd(r.tax),
-        usd(ONE_TIME),
-        usd(r.price + r.car.doc + r.tax + ONE_TIME)
-      ];
-    });
-    document.getElementById("panel-buy").innerHTML = renderTable(
+    el("panel-buy").innerHTML = renderTable(
       ["Vehicle", "Trim", "MSRP", "Destination", "Doc fee", "Sales tax 11.05%", "Title + plates", "Out the door"],
-      buyRows,
+      data.map(function (r) {
+        return [
+          r.car.name,
+          r.car.trim,
+          usd(r.car.msrp),
+          usd(r.car.dest),
+          r.car.doc ? usd(r.car.doc) : "none",
+          usd(r.tax),
+          usd(ONE_TIME),
+          usd(r.price + r.car.doc + r.tax + ONE_TIME)
+        ];
+      }),
       [false, false, true, true, true, true, true, true]
     );
 
-    var runRows = data.map(function (r) {
-      return [
-        r.car.name,
-        epaLabel(r.car),
-        usd(r.energy),
-        usd(r.tab),
-        usd(r.rta10),
-        usd(r.car.maint10),
-        r.car.major,
-        usd(r.car.ins)
-      ];
-    });
-    document.getElementById("panel-run").innerHTML = renderTable(
+    el("panel-run").innerHTML = renderTable(
       ["Vehicle", "EPA rating", "Fuel or charge per year", "WA tabs per year", "Sound Transit tax, 10 yr", "Maintenance, 10 yr", "Chance of a major repair, 10 yr", "Insurance per year"],
-      runRows,
+      data.map(function (r) {
+        return [
+          r.car.name,
+          epaLabel(r.car),
+          usd(r.energy),
+          usd(r.tab),
+          usd(r.rta10),
+          usd(r.car.maint10),
+          r.car.major,
+          usd(r.car.ins)
+        ];
+      }),
       [false, false, true, true, true, true, true, true]
     );
 
-    var totRows = data.map(function (r) {
-      return [
-        r.car.name,
-        (Math.round(r.car.ret * 1000) / 10) + "%",
-        usd(r.resale),
-        usd(r.dep),
-        usd(r.reg10),
-        usd(r.energy * 10),
-        usd(r.totalEx),
-        usd(r.totalIn)
-      ];
-    });
-    document.getElementById("panel-tot").innerHTML = renderTable(
+    el("panel-tot").innerHTML = renderTable(
       ["Vehicle", "Value kept at 10 yr", "Resale", "Depreciation", "Tabs + tax + title, 10 yr", "Energy, 10 yr", "Total without insurance", "Total with insurance"],
-      totRows,
+      data.map(function (r) {
+        return [
+          r.car.name,
+          (Math.round(r.car.ret * 1000) / 10) + "%",
+          usd(r.resale),
+          usd(r.dep),
+          usd(r.reg10),
+          usd(r.energy * 10),
+          usd(r.totalEx),
+          usd(r.totalIn)
+        ];
+      }),
       [false, true, true, true, true, true, true, true]
     );
+  }
+
+  function renderFocus(inp) {
+    var keys = ["rav4h", "rav4p", "my"];
+    var modes = [
+      { id: "home", label: "home charging, flat rate" },
+      { id: "tou", label: "home charging, off-peak" },
+      { id: "scn", label: "Supercharger, night" },
+      { id: "scd", label: "Supercharger, day" }
+    ];
+    var cars = keys.map(byKey);
+    var base = cars.map(function (c) {
+      return calc(c, inp.miles, inp.gas, "home", inp.share);
+    });
+    var perMode = {};
+    modes.forEach(function (m) {
+      perMode[m.id] = cars.map(function (c) {
+        return calc(c, inp.miles, inp.gas, m.id, inp.share);
+      });
+    });
+
+    function row(label, fn) {
+      var cells = [label];
+      for (var i = 0; i < base.length; i++) cells.push(fn(base[i], i));
+      return cells;
+    }
+
+    var rowsOut = [];
+    rowsOut.push(row("Trim", function (r) { return r.car.trim; }));
+    rowsOut.push(row("MSRP", function (r) { return usd(r.car.msrp); }));
+    rowsOut.push(row("Destination", function (r) { return usd(r.car.dest); }));
+    rowsOut.push(row("Doc fee", function (r) { return r.car.doc ? usd(r.car.doc) : "none (Tesla)"; }));
+    rowsOut.push(row("Sales tax, 11.05%", function (r) { return usd(r.tax); }));
+    rowsOut.push(row("Title + plates, one time", function () { return usd(ONE_TIME); }));
+    rowsOut.push(strongRow(row("Out the door", function (r) { return usd(r.price + r.car.doc + r.tax + ONE_TIME); })));
+    rowsOut.push(row("Tabs per year, total", function (r) { return usd(r.tab); }));
+    rowsOut.push(row("Of which: electric or hybrid fee", function (r) { return usd(evFee(r.car.kind)); }));
+    rowsOut.push(row("Tabs, 10 years", function (r) { return usd(r.tab * 10); }));
+    rowsOut.push(row("Sound Transit tax, 10 years", function (r) { return usd(r.rta10); }));
+    rowsOut.push(row("Maintenance and repairs, 10 years (CarEdge)", function (r) { return usd(r.car.maint10); }));
+    rowsOut.push(row("Chance of a major repair, 10 years", function (r) { return r.car.major; }));
+    rowsOut.push(row("Resale value at 10 years", function (r) { return usd(r.resale); }));
+    rowsOut.push(row("Depreciation, 10 years", function (r) { return usd(r.dep); }));
+    modes.forEach(function (m) {
+      rowsOut.push(row("Energy per year, " + m.label, function (r, i) { return usd(perMode[m.id][i].energy); }));
+    });
+    rowsOut.push(row("Insurance, 10 years (national average)", function (r) { return usd(r.ins10); }));
+    modes.forEach(function (m) {
+      rowsOut.push(strongRow(row("10-year total, " + m.label + ", no insurance", function (r, i) { return usd(perMode[m.id][i].totalEx); })));
+    });
+    modes.forEach(function (m) {
+      rowsOut.push(row("10-year total, " + m.label + ", with insurance", function (r, i) { return usd(perMode[m.id][i].totalIn); }));
+    });
+
+    el("focus-compare").innerHTML = renderTable(
+      ["Line", "RAV4 Hybrid LE AWD", "RAV4 Plug-in SE", "Model Y Premium AWD"],
+      rowsOut,
+      [false, true, true, true]
+    );
+
+    var shares = [0, 0.5, 0.7, 0.9, 1];
+    var hybHome = calc(byKey("rav4h"), inp.miles, inp.gas, "home", inp.share);
+    var hybTou = hybHome;
+    var shareRows = shares.map(function (s) {
+      var h = calc(byKey("rav4p"), inp.miles, inp.gas, "home", s);
+      var t = calc(byKey("rav4p"), inp.miles, inp.gas, "tou", s);
+      var label = Math.round(s * 100) + "% of miles on electricity";
+      return [
+        label,
+        usd(h.energy),
+        usd(t.energy),
+        usd(h.totalEx),
+        usd(h.totalEx - hybHome.totalEx),
+        usd(t.totalEx),
+        usd(t.totalEx - hybTou.totalEx)
+      ];
+    });
+    el("focus-share").innerHTML = renderTable(
+      ["Electric share", "Energy per year, flat rate", "Energy per year, off-peak", "10-year total, flat rate", "vs RAV4 Hybrid", "10-year total, off-peak", "vs RAV4 Hybrid"],
+      shareRows,
+      [false, true, true, true, true, true, true]
+    );
+
+    var phev = byKey("rav4p");
+    var trimRows = TRIMS.map(function (t) {
+      var c = {
+        key: "t", name: t.name, trim: t.name, msrp: t.msrp, dest: phev.dest, doc: phev.doc, kind: "phev",
+        mpg: t.mpg, kwh: KWH_PER_GAL / t.mpge * 100, weightFee: 65, maint10: phev.maint10, ret: phev.ret, ins: phev.ins, major: phev.major
+      };
+      var r = calc(c, inp.miles, inp.gas, "home", inp.share);
+      return [
+        t.name,
+        usd(t.msrp),
+        usd(t.msrp + phev.dest),
+        t.range,
+        t.mpg + " mpg / " + t.mpge + " MPGe",
+        t.charger,
+        t.lb.toLocaleString("en-US") + " lb",
+        usd(r.energy),
+        usd(r.totalEx)
+      ];
+    });
+    el("focus-trims").innerHTML = renderTable(
+      ["Trim", "MSRP", "MSRP + destination", "EV range (EPA est.)", "Mileage", "Charging hardware", "Curb weight", "Energy per year, flat rate", "10-year total, flat rate, no insurance"],
+      trimRows,
+      [false, true, true, false, false, false, true, true, true]
+    );
+  }
+
+  function render() {
+    var inp = inputs();
+    renderMain(inp);
+    renderFocus(inp);
   }
 
   function setMode(mode) {
@@ -824,9 +1140,9 @@
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", buttons[i].getAttribute("data-view") === view ? "true" : "false");
     }
-    document.getElementById("panel-buy").hidden = view !== "buy";
-    document.getElementById("panel-run").hidden = view !== "run";
-    document.getElementById("panel-tot").hidden = view !== "tot";
+    el("panel-buy").hidden = view !== "buy";
+    el("panel-run").hidden = view !== "run";
+    el("panel-tot").hidden = view !== "tot";
   }
 
   function bind() {
@@ -842,14 +1158,15 @@
         setView(e.currentTarget.getAttribute("data-view"));
       });
     }
-    document.getElementById("ins").addEventListener("change", function (e) {
+    el("ins").addEventListener("change", function (e) {
       state.withIns = e.currentTarget.checked;
       render();
     });
-    document.getElementById("miles").addEventListener("input", render);
-    document.getElementById("gas").addEventListener("input", render);
+    el("miles").addEventListener("input", render);
+    el("gas").addEventListener("input", render);
+    el("evshare").addEventListener("input", render);
     render();
-    setView("buy");
+    setView(state.view);
   }
 
   if (document.readyState === "loading") {
