@@ -40,8 +40,8 @@ def map_mirror_url(url: str) -> str:
 
 
 # Owner 2026-11-11/12: Slack, YouTube, TikTok, and X icons to the right of the YNWA
-# title, and a Car icon after X (owner 2026-12-01; order: Slack, YouTube, TikTok,
-# X, Car). Applied on every root-hub prepare so a later ZIP sync cannot drop them.
+# title, and a Car icon right after TikTok (owner 2026-12-01 12:36 PM PT; order: Slack,
+# YouTube, TikTok, Car, X). Applied on every root-hub prepare so a later ZIP sync cannot drop them.
 SLACK_HREF = "https://twocomma.slack.com"
 YOUTUBE_HREF = "https://www.youtube.com/@TwoSnipped"
 TIKTOK_HREF = "https://www.tiktok.com/@twosnipped"
@@ -103,25 +103,33 @@ _X_A = (
     '<path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.995-9.17L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>'
     "</svg></a>"
 )
-CAR_HREF = "/car/"
-_CAR_A = (
-    f'<a class="car-icon" href="{CAR_HREF}" aria-label="Car cost comparison" title="Car cost comparison">'
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">'
-    '<path fill="currentColor" d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>'
-    "</svg></a>"
-)
+CAR_HREF = "/car/"  # GitHub Pages root hub
+CAR_HREF_CF = "https://car.twocommanews.com"  # Cloudflare hub (ynwa.twocommanews.com)
+
+
+def car_anchor(href: str = CAR_HREF) -> str:
+    return (
+        f'<a class="car-icon" href="{href}" aria-label="Car cost comparison" title="Car cost comparison">'
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true">'
+        '<path fill="currentColor" d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>'
+        "</svg></a>"
+    )
+
+
+_CAR_A = car_anchor()
 SLACK_ICON_MARKUP = (
-    f'<div class="ynwa-title"><h1>YNWA</h1>{_SLACK_A}{_YOUTUBE_A}{_TIKTOK_A}{_X_A}{_CAR_A}</div>'
+    f'<div class="ynwa-title"><h1>YNWA</h1>{_SLACK_A}{_YOUTUBE_A}{_TIKTOK_A}{_CAR_A}{_X_A}</div>'
 )
 _H1_YNWA = re.compile(r"<h1>\s*YNWA\s*</h1>")
 _SLACK_ANCHOR = re.compile(r'<a class="slack-icon"[^>]*>.*?</a>', re.S)
 _YOUTUBE_ANCHOR = re.compile(r'<a class="youtube-icon"[^>]*>.*?</a>', re.S)
 _TIKTOK_ANCHOR = re.compile(r'<a class="tiktok-icon"[^>]*>.*?</a>', re.S)
+_CAR_ANCHOR = re.compile(r'<a class="car-icon"[^>]*>.*?</a>', re.S)
 _X_ANCHOR = re.compile(r'<a class="x-icon"[^>]*>.*?</a>', re.S)
 
 
-def ensure_slack_icon(text: str) -> str:
-    """Place Slack, YouTube, TikTok, X, and Car icons to the right of the YNWA title. Idempotent."""
+def ensure_slack_icon(text: str, car_href: str = CAR_HREF) -> str:
+    """Place Slack, YouTube, TikTok, Car, and X icons to the right of the YNWA title. Idempotent."""
     if _H1_YNWA.search(text) and 'class="ynwa-title"' not in text and "class='ynwa-title'" not in text:
         text = _H1_YNWA.sub(SLACK_ICON_MARKUP, text, count=1)
     if 'class="ynwa-title"' in text or "class='ynwa-title'" in text:
@@ -133,18 +141,18 @@ def ensure_slack_icon(text: str) -> str:
             text = text.replace(_OLD_FOUR_ICON_CSS, SLACK_ICON_CSS, 1)
         if "ynwa-title{" not in text and "</style>" in text:
             text = text.replace("</style>", SLACK_ICON_CSS + "</style>", 1)
-        if 'class="youtube-icon"' not in text and "class='youtube-icon'" not in text:
-            if _SLACK_ANCHOR.search(text):
-                text = _SLACK_ANCHOR.sub(lambda m: m.group(0) + _YOUTUBE_A + _TIKTOK_A + _X_A + _CAR_A, text, count=1)
-        elif 'class="tiktok-icon"' not in text and "class='tiktok-icon'" not in text:
-            if _YOUTUBE_ANCHOR.search(text):
-                text = _YOUTUBE_ANCHOR.sub(lambda m: m.group(0) + _TIKTOK_A + _X_A + _CAR_A, text, count=1)
-        elif 'class="x-icon"' not in text and "class='x-icon'" not in text:
-            if _TIKTOK_ANCHOR.search(text):
-                text = _TIKTOK_ANCHOR.sub(lambda m: m.group(0) + _X_A + _CAR_A, text, count=1)
-        elif 'class="car-icon"' not in text and "class='car-icon'" not in text:
-            if _X_ANCHOR.search(text):
-                text = _X_ANCHOR.sub(lambda m: m.group(0) + _CAR_A, text, count=1)
+        for cls, anchor, prev in (
+            ("youtube-icon", _YOUTUBE_A, _SLACK_ANCHOR),
+            ("tiktok-icon", _TIKTOK_A, _YOUTUBE_ANCHOR),
+            ("car-icon", car_anchor(car_href), _TIKTOK_ANCHOR),
+            ("x-icon", _X_A, _CAR_ANCHOR),
+        ):
+            if f'class="{cls}"' not in text and f"class='{cls}'" not in text and prev.search(text):
+                text = prev.sub(lambda m, a=anchor: m.group(0) + a, text, count=1)
+        car, x = _CAR_ANCHOR.search(text), _X_ANCHOR.search(text)
+        if car and x and x.start() < car.start():
+            text = text[: car.start()] + text[car.end():]
+            text = _TIKTOK_ANCHOR.sub(lambda m: m.group(0) + car.group(0), text, count=1)
     return text
 
 
