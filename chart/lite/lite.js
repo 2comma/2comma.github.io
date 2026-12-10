@@ -108,6 +108,26 @@
     eachCard(function (el) { if (el._chart) { el._chart.applyOptions(o); el._series.applyOptions(s); } });
   }
 
+  /* ---------- info icon (ⓘ) + tooltip: "Wiz macro framework" notes (owner, 2026-12-10) ---------- */
+  // Only these built-in cards get an icon. Keyed by the built-in id; a card the visitor adds that is not one of
+  // the built-ins (full view: cat 'custom') gets none. A built-in removed and re-added gets its icon back.
+  var INFO = {
+    VIX: 'The S&P "fear gauge," priced from options. Up means traders are paying for protection; down means calm. Above 25 is stress, and under 15 is complacency.',
+    QQQ: 'Tracks the Nasdaq-100 (same index as NQ futures). Shows risk appetite; tech-heavy and moves most like BTC.',
+    US02Y: 'Tracks where the market thinks the Fed is heading. Up means more hikes are priced in; down means the market expects cuts or a growth scare.',
+    US10Y: 'Long-term borrowing costs: mortgages, company debt, and the discount rate on growth stocks. Up is a headwind for stocks and crypto; down is usually relief. 5% on the 10-year is a big psychological line.',
+    US30Y: 'Long-term borrowing costs: mortgages, company debt, and the discount rate on growth stocks. Up is a headwind for stocks and crypto; down is usually relief. 5% on the 10-year is a big psychological line.',
+    DXY: 'The dollar against major currencies. A strong dollar drains global liquidity and is bad for BTC; a weak dollar is a tailwind. A broad dollar above about 104 is flagged as tight.',
+    BTC: "The high-beta end of the chain. Watch whether it's leading or lagging Nasdaq.",
+    GOLD: 'The hedges. Up while stocks fall means real fear and rotation into havens. Down along with stocks means liquidation: people are selling everything for cash.',
+    SILVER: 'The hedges. Up while stocks fall means real fear and rotation into havens. Down along with stocks means liquidation: people are selling everything for cash.'
+  };
+  function addInfo(el, t) {
+    var text = t.cat === 'custom' ? null : INFO[t.id]; if (!text) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'inf'; b.textContent = '\u24d8';
+    b.setAttribute('aria-label', 'About ' + t.id); b._info = text;
+    el.querySelector('.tk').insertAdjacentElement('afterend', b);
+  }
   /* ---------- cards ---------- */
   function eachCard(fn) { [].forEach.call(board.querySelectorAll('.grid-stack-item'), fn); }
   function cardEl(t, pos) {
@@ -123,6 +143,7 @@
     el.firstChild.setAttribute('data-cat', t.cat || 'crypto');
     el.querySelector('.tk').textContent = t.id;
     el.querySelector('.nm').textContent = t.name || '';
+    addInfo(el, t);
     el.querySelector('.src').textContent = t.kind === 'bn' ? 'Binance ' + t.sym.replace(/USDT$/, '/USDT') + (t.tz ? ' (tokenized, 24/7)' : '') : 'Snapshot';
     var rm = el.querySelector('.rm'); rm.title = 'Remove ' + t.id; rm.setAttribute('aria-label', 'Remove ' + t.id);
     return el;
@@ -352,5 +373,79 @@
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { bnPoll(); eachCard(function (el) { if (el._t.kind === 'snap') snapRender(el); }); }
   });
+  var tipBtn = null, tipPinned = false, tipEl = null;
+  function tipNode() {
+    if (tipEl) return tipEl;
+    tipEl = document.createElement('div'); tipEl.className = 'tk-tip'; tipEl.id = 'tk-tip';
+    tipEl.setAttribute('role', 'tooltip'); tipEl.hidden = true;
+    document.body.appendChild(tipEl);
+    return tipEl;
+  }
+  function placeTip(b) {
+    var tip = tipNode(), r = b.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight, m = 8;
+    tip.style.maxWidth = Math.min(320, vw - 2 * m) + 'px';
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, vw - m - w));
+    var top = r.bottom + 6;
+    if (top + h > vh - m && r.top - 6 - h >= m) top = r.top - 6 - h; // flip above if it would run off the bottom
+    tip.style.left = Math.round(left) + 'px'; tip.style.top = Math.round(top) + 'px';
+  }
+  function showTip(b, pin) {
+    var tip = tipNode();
+    if (tipBtn && tipBtn !== b) tipBtn.removeAttribute('aria-describedby');
+    tipBtn = b; if (pin) tipPinned = true;
+    tip.textContent = b._info; tip.hidden = false;
+    b.setAttribute('aria-describedby', tip.id);
+    placeTip(b);
+  }
+  function hideTip() {
+    if (tipBtn) tipBtn.removeAttribute('aria-describedby');
+    tipBtn = null; tipPinned = false;
+    if (tipEl) tipEl.hidden = true;
+  }
+  // Mouse hover shows it; a tap/click pins it open (tap again closes); a tap/click elsewhere or Escape closes it.
+  // Keyboard focus shows it. The icon is a <button>, so gridstack's drag ignores presses on it (no drag starts).
+  board.addEventListener('pointerover', function (e) {
+    var b = e.target.closest('.inf'); if (!b || e.pointerType !== 'mouse' || b.contains(e.relatedTarget)) return;
+    if (!tipPinned) showTip(b, false);
+  });
+  board.addEventListener('pointerout', function (e) {
+    var b = e.target.closest('.inf'); if (!b || e.pointerType !== 'mouse' || b.contains(e.relatedTarget)) return;
+    if (!tipPinned && tipBtn === b && document.activeElement !== b) hideTip();
+  });
+  function toggleTip(b) { if (tipBtn === b && tipPinned) hideTip(); else showTip(b, true); }
+  board.addEventListener('click', function (e) {
+    var b = e.target.closest('.inf'); if (!b) return;
+    e.preventDefault();
+    if (b._touchTap) { b._touchTap = false; return; } // already toggled on pointerup
+    toggleTip(b);
+  });
+  // Touch: gridstack calls preventDefault() on touchstart anywhere on a card (drag), which stops the browser
+  // from firing a click for the tap. So a touch tap on the icon is handled on pointerup instead.
+  var tDown = null;
+  board.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest('.inf'); if (b) b._touchTap = false; // stale flag from a tap that produced no click
+    tDown = b && e.pointerType !== 'mouse' ? { b: b, x: e.clientX, y: e.clientY } : null;
+  });
+  board.addEventListener('pointerup', function (e) {
+    var d = tDown; tDown = null;
+    if (!d || e.pointerType === 'mouse' || e.target.closest('.inf') !== d.b) return;
+    if (Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10) return;
+    d.b._touchTap = true; toggleTip(d.b);
+  });
+  board.addEventListener('pointercancel', function () { tDown = null; });
+  board.addEventListener('focusin', function (e) {
+    var b = e.target.closest('.inf'); if (b && b.matches(':focus-visible') && tipBtn !== b) showTip(b, false);
+  });
+  board.addEventListener('focusout', function (e) {
+    var b = e.target.closest('.inf'); if (b && tipBtn === b && !tipPinned) hideTip();
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (tipBtn && !e.target.closest('.inf') && !(tipEl && tipEl.contains(e.target))) hideTip();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tipBtn) hideTip(); });
+  window.addEventListener('scroll', function () { if (tipBtn) placeTip(tipBtn); }, true); // follow the icon (keyboard focus / Tab can scroll the page)
+  window.addEventListener('resize', function () { if (tipBtn) placeTip(tipBtn); });
+  grid.on('dragstart resizestart', hideTip);
   window.__chart = { grid: grid, tickers: function () { return tickers; } };
 })();

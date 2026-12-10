@@ -77,3 +77,9 @@ main{padding:var(--s3) 0 var(--s6)}
   .hdr-link{font-size:var(--fs-xs)}
   .nm{display:none}
 }
+
+/* ===== info icon (ⓘ) + tooltip on the macro-framework cards ===== */
+.inf{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin:0 -4px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:400 15px/1 var(--font-body);cursor:pointer;touch-action:manipulation}
+.inf:hover,.inf[aria-describedby]{color:var(--text)}
+.tk-tip{position:fixed;z-index:10001;margin:0;padding:8px 10px;max-width:320px;background:var(--bg);color:var(--text);border:1px solid var(--muted);border-radius:var(--r-sm);box-shadow:0 6px 20px rgba(0,0,0,.35);font:400 13px/1.45 var(--font-body);text-align:left;pointer-events:none}
+.tk-tip[hidden]{display:none}
