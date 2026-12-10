@@ -741,6 +741,8 @@ class CanonicalTests(unittest.TestCase):
         self.assertEqual(map_mirror_url("https://lfc.twocommanews.com/fixtures/"), "/lfc/fixtures/")
         self.assertEqual(map_mirror_url("https://car.twocommanews.com/"), "/car/")
         self.assertEqual(map_mirror_url("https://car.twocommanews.com"), "/car/")
+        self.assertEqual(map_mirror_url("https://chart.twocommanews.com"), "/chart/")
+        self.assertEqual(map_mirror_url("https://chart.twocommanews.com/"), "/chart/")
         self.assertEqual(map_mirror_url("https://read.twocommanews.com"), "https://read.twocommanews.com")
         self.assertEqual(map_mirror_url("https://trade.twocommanews.com/briefs/1"), "https://trade.twocommanews.com/briefs/1")
         self.assertEqual(map_mirror_url("https://proprulewatch.com"), "https://proprulewatch.com")

@@ -123,3 +123,11 @@ footer .nfa{background:color-mix(in srgb,var(--amber) 6%,var(--bg));border:1px s
   .logo{font-size:16px}
   .hdr-tools{gap:6px}
 }
+
+/* --- logo lockup (variant C, owner-approved 2026-12-10): dark lockup on dark, light lockup on light --- */
+.logo img.lk{height:40px;width:auto}
+.logo img.lk-dark{display:block}.logo img.lk-light{display:none}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]) .logo img.lk-dark{display:none}:root:not([data-theme=dark]) .logo img.lk-light{display:block}}
+:root[data-theme=light] .logo img.lk-dark{display:none}:root[data-theme=light] .logo img.lk-light{display:block}
+:root[data-theme=dark] .logo img.lk-dark{display:block}:root[data-theme=dark] .logo img.lk-light{display:none}
+@media (max-width:430px){.logo img.lk{height:32px}}
