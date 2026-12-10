@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-site="chart">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TwoComma Chart · Work-friendly view</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="Ticker charts on movable cards, loaded only from this site and Binance.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230B0F14'/%3E%3Cpath d='M5 22l7-8 5 4 10-11' fill='none' stroke='%2300E08A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- pre-paint theme (REQUIRED): follow the OS until the visitor picks a mode (shared with /chart) -->
+<script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('chart-theme')}catch(e){}
+if(t==='light'||t==='dark')r.setAttribute('data-theme',t);r.classList.add('js')})()</script>
+<!-- Everything is self-hosted: work networks may block font, chart and widget CDNs. -->
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="vendor/gridstack.min.css">
+<link rel="stylesheet" href="lite.css">
+<script src="vendor/gridstack-all.js" defer></script>
+<script src="vendor/lightweight-charts.standalone.production.js" defer></script>
+<script src="app.js" defer></script>
+<script src="lite.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="wrap wide">
+  <a class="logo" href="./"><span>Two<b class="commas">,,</b>Comma <em>Chart</em></span></a>
+  <div class="hdr-tools">
+    <a class="hdr-link small" href="../">Full view</a>
+    <button class="theme-tg" type="button" aria-label="Toggle light/dark theme"><span class="i-sun" aria-hidden="true">☀</span><span class="i-moon" aria-hidden="true">☾</span></button>
+  </div>
+</div></header>
+
+<div class="toolbar"><div class="wrap wide tb-row">
+  <form id="add-form" class="add-form" autocomplete="off">
+    <label class="sr" for="add-in">Add a ticker</label>
+    <input id="add-in" name="t" type="text" list="known" placeholder="Add ticker, e.g. TSLA or a coin like DOGE" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+    <datalist id="known"></datalist>
+    <button class="btn" type="submit">Add</button>
+  </form>
+  <div class="tb-right">
+    <label class="tf"><span class="sr">Timeframe</span>
+      <select id="tf" aria-label="Chart timeframe">
+        <option value="5">5m</option><option value="15">15m</option><option value="60">1h</option><option value="240">4h</option><option value="D">1D</option><option value="W">1W</option>
+      </select>
+    </label>
+    <button class="btn" id="reset" type="button">Reset layout</button>
+  </div>
+  <p id="status" class="status small" role="status" aria-live="polite"></p>
+</div></div>
+
+<main><div class="wrap wide">
+  <div class="grid-stack" id="board"></div>
+  <p id="empty" class="small empty" hidden>No tickers yet. Add one above.</p>
+</div></main>
+
+<footer><div class="wrap wide">
+  <p class="small">Work-friendly view: this page loads only from 2comma.github.io and Binance's public market-data API, so it works where TradingView is blocked. Crypto (BTC, HYPE, SOL, XRP and any coin you add) is live from Binance spot USDT pairs, refreshed every 5 seconds; % change is over 24 hours. Everything else is a snapshot fetched by our GitHub Action from Yahoo Finance (CNBC for the 2-year yield) every 10 minutes during US market hours and hourly otherwise; % change is against the previous close. Each card shows when its data was last updated. Not investment advice. Layout and tickers are saved in this browser only. <a href="../"><u>Full TradingView view</u></a></p>
+</div></footer>
+</body>
+</html>
