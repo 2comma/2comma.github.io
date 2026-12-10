@@ -38,7 +38,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);r.classList.add('js')}
 <main><div class="wrap">
   <p class="kicker">/chart · network test</p>
   <h1>Which chart sources can this network reach?</h1>
-  <p class="lede small">The tests run automatically when the page opens. <b>Reachable</b> means the browser got any response from that host (fetched without CORS, or loaded as a script, image or iframe). <b>Data (CORS)</b> means our own code could read the response, which a replacement chart would need. A host can be reachable but still refuse CORS.</p>
+  <p class="lede small">The tests run automatically when the page opens. <b>Reachable</b> means the browser got any response from that host (fetched without CORS, or loaded as a script, image or iframe). <b>Data (CORS)</b> means our own code could read the response, which a replacement chart would need. A host can be reachable but still refuse CORS. Rows marked <b>Candidate</b> are possible live sources for the tickers that still use snapshots (STRK, STRC, PURR, DXY, silver, VIX, yields); the WebSocket rows are OK only if the socket opens and a live message arrives.</p>
 
   <div class="actions">
     <button class="btn primary" id="copy" type="button">Copy results</button>

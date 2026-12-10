@@ -74,6 +74,25 @@
   function htmlOk(text, res) {
     return { ok: res.ok && /<html/i.test(text), detail: /<html/i.test(text) ? 'page HTML' : 'not HTML' };
   }
+  /* WebSocket: reach = the socket opens; data = a message arrives after we send `sub`. */
+  function wsTest(url, sub, validate) {
+    return withTimeout(function () {
+      var t0 = performance.now();
+      return new Promise(function (res) {
+        var opened = false, ws;
+        try { ws = new WebSocket(url); } catch (e) { return res({ ok: false, t: ms(t0), detail: 'WebSocket blocked' }); }
+        ws.onopen = function () { opened = true; if (sub) ws.send(sub); };
+        ws.onmessage = function (ev) {
+          var v = validate ? validate(String(ev.data)) : { ok: true, detail: 'message received' };
+          if (!v.ok) return;
+          res({ ok: true, t: ms(t0), detail: v.detail }); try { ws.close(); } catch (e) {}
+        };
+        ws.onerror = function () { res({ ok: false, t: ms(t0), detail: opened ? 'socket error' : 'WebSocket blocked or refused' }); };
+        ws.onclose = function () { res({ ok: false, t: ms(t0), detail: opened ? 'closed before data' : 'WebSocket blocked or refused' }); };
+      });
+    }).then(function (r) { return r.timeout ? { ok: false, t: TIMEOUT, detail: 'timeout' } : r; });
+  }
+  function px(label, get) { return jsonCheck(function (j) { var v = get(j); return v != null && isFinite(+v) ? label + ' ' + v : null; }); }
   var now = Date.now();
   var hlBody = JSON.stringify({ type: 'candleSnapshot', req: { coin: 'HYPE', interval: '1h', startTime: now - 48 * 3600e3, endTime: now } });
 
@@ -125,7 +144,29 @@
     { id: 'tvwww', name: 'TradingView www (favicon image)', url: 'https://www.tradingview.com/favicon.ico',
       reach: function () { return loadTag('img', { src: bust('https://www.tradingview.com/favicon.ico'), alt: '' }, 'image'); }, data: null },
     { id: 'tvs', name: 'TradingView s. (favicon image)', url: 'https://s.tradingview.com/favicon.ico', note: 'Host that serves the chart iframe inside /chart widgets',
-      reach: function () { return loadTag('img', { src: bust('https://s.tradingview.com/favicon.ico'), alt: '' }, 'image'); }, data: null }
+      reach: function () { return loadTag('img', { src: bust('https://s.tradingview.com/favicon.ico'), alt: '' }, 'image'); }, data: null },
+    { id: 'hlp', name: 'Candidate: Hyperliquid HIP-3 yields (POST allMids, para dex)', url: 'https://api.hyperliquid.xyz/info', note: 'Would cover US02Y, US10Y, US30Y (also STRC, PURR and silver on the xyz dex). Same host as the Hyperliquid row above.',
+      reach: function () { return reachFetch('https://api.hyperliquid.xyz/info', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ type: 'allMids', dex: 'para' }) }); },
+      data: function () { return dataFetch('https://api.hyperliquid.xyz/info', { fetch: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'allMids', dex: 'para' }) }, validate: px('10Y yield', function (j) { return j['para:10Y']; }) }); } },
+    { id: 'bgf', name: 'Candidate: Bitget futures ticker (DXYUSDT)', url: 'https://api.bitget.com/api/v2/mix/market/ticker?productType=USDT-FUTURES&symbol=DXYUSDT', note: 'Would cover DXY; the same host also lists XAGUSDT (silver), STRCUSDT and PURRUSDT.',
+      reach: function () { return reachFetch('https://api.bitget.com/api/v2/mix/market/ticker?productType=USDT-FUTURES&symbol=DXYUSDT'); },
+      data: function () { return dataFetch('https://api.bitget.com/api/v2/mix/market/ticker?productType=USDT-FUTURES&symbol=DXYUSDT', { validate: px('DXY', function (j) { return j.data && j.data[0] && j.data[0].lastPr; }) }); } },
+    { id: 'bgs', name: 'Candidate: Bitget spot ticker (RSTRKUSDT)', url: 'https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSTRKUSDT', note: 'Would cover STRK (Strategy preferred); thin market, wide spread.',
+      reach: function () { return reachFetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSTRKUSDT'); },
+      data: function () { return dataFetch('https://api.bitget.com/api/v2/spot/market/tickers?symbol=RSTRKUSDT', { validate: px('STRK', function (j) { return j.data && j.data[0] && j.data[0].lastPr; }) }); } },
+    { id: 'okx', name: 'Candidate: OKX swap ticker (STRC-USDT-SWAP)', url: 'https://www.okx.com/api/v5/market/ticker?instId=STRC-USDT-SWAP', note: 'Would cover STRC; the same host lists PURR-USDT-SWAP and XAG-USDT-SWAP.',
+      reach: function () { return reachFetch('https://www.okx.com/api/v5/market/ticker?instId=STRC-USDT-SWAP'); },
+      data: function () { return dataFetch('https://www.okx.com/api/v5/market/ticker?instId=STRC-USDT-SWAP', { validate: px('STRC', function (j) { return j.data && j.data[0] && j.data[0].last; }) }); } },
+    { id: 'gate', name: 'Candidate: Gate futures ticker (XAG_USDT)', url: 'https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=XAG_USDT', note: 'Would cover silver; the same host lists STRC_USDT and PURR_USDT.',
+      reach: function () { return reachFetch('https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=XAG_USDT'); },
+      data: function () { return dataFetch('https://api.gateio.ws/api/v4/futures/usdt/tickers?contract=XAG_USDT', { validate: px('silver', function (j) { return j[0] && j[0].last; }) }); } },
+    { id: 'aster', name: 'Candidate: Aster futures ticker (XAGUSDT)', url: 'https://fapi.asterdex.com/fapi/v1/ticker/24hr?symbol=XAGUSDT', note: 'Would cover silver; the same host lists STRCUSDT.',
+      reach: function () { return reachFetch('https://fapi.asterdex.com/fapi/v1/ticker/24hr?symbol=XAGUSDT'); },
+      data: function () { return dataFetch('https://fapi.asterdex.com/fapi/v1/ticker/24hr?symbol=XAGUSDT', { validate: px('silver', function (j) { return j.lastPrice; }) }); } },
+    { id: 'hlws', name: 'Candidate: Hyperliquid WebSocket (live HIP-3 prices)', url: 'wss://api.hyperliquid.xyz/ws', note: 'Live push instead of polling; some filters treat WebSockets differently from fetch.',
+      reach: function () { return wsTest('wss://api.hyperliquid.xyz/ws', JSON.stringify({ method: 'subscribe', subscription: { type: 'allMids', dex: 'xyz' } }), function (t) { return { ok: true, detail: 'socket opened, message received' }; }); }, data: null },
+    { id: 'bgws', name: 'Candidate: Bitget WebSocket (DXYUSDT ticker)', url: 'wss://ws.bitget.com/v2/ws/public', note: 'Same idea over a second host.',
+      reach: function () { return wsTest('wss://ws.bitget.com/v2/ws/public', JSON.stringify({ op: 'subscribe', args: [{ instType: 'USDT-FUTURES', channel: 'ticker', instId: 'DXYUSDT' }] }), function (t) { var m = /"lastPr":"([^"]+)"/.exec(t); return m ? { ok: true, detail: 'live DXY ' + m[1] } : { ok: false }; }); }, data: null }
   ];
 
   /* ---------- rendering ---------- */
