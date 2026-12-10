@@ -166,7 +166,17 @@
     { id: 'hlws', name: 'Candidate: Hyperliquid WebSocket (live HIP-3 prices)', url: 'wss://api.hyperliquid.xyz/ws', note: 'Live push instead of polling; some filters treat WebSockets differently from fetch.',
       reach: function () { return wsTest('wss://api.hyperliquid.xyz/ws', JSON.stringify({ method: 'subscribe', subscription: { type: 'allMids', dex: 'xyz' } }), function (t) { return { ok: true, detail: 'socket opened, message received' }; }); }, data: null },
     { id: 'bgws', name: 'Candidate: Bitget WebSocket (DXYUSDT ticker)', url: 'wss://ws.bitget.com/v2/ws/public', note: 'Same idea over a second host.',
-      reach: function () { return wsTest('wss://ws.bitget.com/v2/ws/public', JSON.stringify({ op: 'subscribe', args: [{ instType: 'USDT-FUTURES', channel: 'ticker', instId: 'DXYUSDT' }] }), function (t) { var m = /"lastPr":"([^"]+)"/.exec(t); return m ? { ok: true, detail: 'live DXY ' + m[1] } : { ok: false }; }); }, data: null }
+      reach: function () { return wsTest('wss://ws.bitget.com/v2/ws/public', JSON.stringify({ op: 'subscribe', args: [{ instType: 'USDT-FUTURES', channel: 'ticker', instId: 'DXYUSDT' }] }), function (t) { var m = /"lastPr":"([^"]+)"/.exec(t); return m ? { ok: true, detail: 'live DXY ' + m[1] } : { ok: false }; }); }, data: null },
+    { id: 'blofr', name: 'Candidate: BloFin REST ticker (XAG-USDT)', url: 'https://openapi.blofin.com/api/v1/market/tickers?instId=XAG-USDT', note: 'Would cover silver.',
+      reach: function () { return reachFetch('https://openapi.blofin.com/api/v1/market/tickers?instId=XAG-USDT'); },
+      data: function () { return dataFetch('https://openapi.blofin.com/api/v1/market/tickers?instId=XAG-USDT', { validate: px('silver', function (j) { return j.data && j.data[0] && j.data[0].last; }) }); } },
+    { id: 'blofws', name: 'Candidate: BloFin WebSocket (XAG-USDT ticker)', url: 'wss://openapi.blofin.com/ws/public', note: 'Live push for silver; the subscribe confirmation arrives before the first price message and is ignored.',
+      reach: function () { return wsTest('wss://openapi.blofin.com/ws/public', JSON.stringify({ op: 'subscribe', args: [{ channel: 'tickers', instId: 'XAG-USDT' }] }), function (t) { var m = /"last":"([^"]+)"/.exec(t); return m ? { ok: true, detail: 'live silver ' + m[1] } : { ok: false }; }); }, data: null },
+    { id: 'bybitr', name: 'Candidate: Bybit REST ticker (linear BTCUSDT)', url: 'https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT', note: 'Connectivity check for Bybit; Bybit blocks some countries (HTTP 403 from a region block), which this row reports as returned.',
+      reach: function () { return reachFetch('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT'); },
+      data: function () { return dataFetch('https://api.bybit.com/v5/market/tickers?category=linear&symbol=BTCUSDT', { validate: px('BTC', function (j) { return j.result && j.result.list && j.result.list[0] && j.result.list[0].lastPrice; }) }); } },
+    { id: 'bybitws', name: 'Candidate: Bybit WebSocket', url: 'wss://stream.bybit.com/v5/public/linear', note: 'Connectivity check for Bybit over WebSocket.',
+      reach: function () { return wsTest('wss://stream.bybit.com/v5/public/linear', JSON.stringify({ op: 'subscribe', args: ['tickers.BTCUSDT'] }), function (t) { var m = /"lastPrice":"([^"]+)"/.exec(t); return m ? { ok: true, detail: 'live BTC ' + m[1] } : { ok: false }; }); }, data: null }
   ];
 
   /* ---------- rendering ---------- */
