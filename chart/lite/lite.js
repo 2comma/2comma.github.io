@@ -112,7 +112,12 @@
   // Only these built-in cards get an icon. Keyed by the built-in id; a card the visitor adds that is not one of
   // the built-ins (full view: cat 'custom') gets none. A built-in removed and re-added gets its icon back.
   var INFO = {
-    VIX: 'The S&P "fear gauge," priced from options. Up means traders are paying for protection; down means calm. Above 25 is stress, and under 15 is complacency.',
+    VIX: 'The S&P "fear gauge," priced from options. Up means traders are paying for protection; down means calm. Above 25 is stress, and under 15 is complacency.\n\n' +
+      'AskLivermore VIX bands:\n' +
+      '35+ buy aggressively (high-beta tech, growth, small caps).\n' +
+      '25\u201335 scale in gradually (quality tech, financials, industrials, cyclicals).\n' +
+      '15\u201325 hold, stay positioned and don\'t chase or panic.\n' +
+      'Under 15 reduce exposure and rotate into utilities, healthcare, staples and bonds.',
     QQQ: 'Tracks the Nasdaq-100 (same index as NQ futures). Shows risk appetite; tech-heavy and moves most like BTC.',
     US02Y: 'Tracks where the market thinks the Fed is heading. Up means more hikes are priced in; down means the market expects cuts or a growth scare.',
     US10Y: 'Long-term borrowing costs: mortgages, company debt, and the discount rate on growth stocks. Up is a headwind for stocks and crypto; down is usually relief. 5% on the 10-year is a big psychological line.',
@@ -388,6 +393,7 @@
     var left = Math.max(m, Math.min(r.left + r.width / 2 - w / 2, vw - m - w));
     var top = r.bottom + 6;
     if (top + h > vh - m && r.top - 6 - h >= m) top = r.top - 6 - h; // flip above if it would run off the bottom
+    top = Math.max(m, Math.min(top, vh - m - h)); // a tall tooltip stays fully on screen
     tip.style.left = Math.round(left) + 'px'; tip.style.top = Math.round(top) + 'px';
   }
   function showTip(b, pin) {
