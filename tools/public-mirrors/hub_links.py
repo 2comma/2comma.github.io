@@ -15,6 +15,8 @@ MIRROR_ORIGINS = (
     ("http://team.twocommanews.com", "/team/"),
     ("https://car.twocommanews.com", "/car/"),
     ("http://car.twocommanews.com", "/car/"),
+    ("https://chart.twocommanews.com", "/chart/"),
+    ("http://chart.twocommanews.com", "/chart/"),
     ("https://lfc.twocommanews.com", "/lfc/"),
     ("http://lfc.twocommanews.com", "/lfc/"),
     ("https://twocommanews.com", "/news/"),
