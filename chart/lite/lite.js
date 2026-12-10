@@ -12,22 +12,22 @@
   var LIVE_MS = 5000, SNAP_MS = 120000, STALE_S = 25 * 60, BARS = 400;
   var PT = 'America/Los_Angeles';
 
-  // kind: 'bn' = Binance live (sym = USDT pair); 'snap' = snapshot JSON. fmt: 'y' = yield in %.
+  // kind: 'bn' = Binance live (sym = USDT pair; tz = tokenized stock/gold, trades 24/7 and can drift from the real market); 'snap' = snapshot JSON. fmt: 'y' = yield in %.
   var DEFAULTS = [
     { id: 'BTC', name: 'Bitcoin', kind: 'bn', sym: 'BTCUSDT', cat: 'crypto' },
     { id: 'HYPE', name: 'Hyperliquid', kind: 'bn', sym: 'HYPEUSDT', cat: 'crypto' },
-    { id: 'MSTR', name: 'Strategy', kind: 'snap', cat: 'stock' },
+    { id: 'MSTR', name: 'Strategy', kind: 'bn', sym: 'MSTRBUSDT', tz: 1, cat: 'stock' },
     { id: 'STRK', name: 'Strategy Strike preferred', kind: 'snap', cat: 'stock' },
-    { id: 'SPCX', name: 'SpaceX', kind: 'snap', cat: 'stock' },
-    { id: 'TSLA', name: 'Tesla', kind: 'snap', cat: 'stock' },
-    { id: 'AMZN', name: 'Amazon', kind: 'snap', cat: 'stock' },
+    { id: 'SPCX', name: 'SpaceX', kind: 'bn', sym: 'SPCXBUSDT', tz: 1, cat: 'stock' },
+    { id: 'TSLA', name: 'Tesla', kind: 'bn', sym: 'TSLABUSDT', tz: 1, cat: 'stock' },
+    { id: 'AMZN', name: 'Amazon', kind: 'bn', sym: 'AMZNBUSDT', tz: 1, cat: 'stock' },
     { id: 'STRC', name: 'Strategy Stretch preferred', kind: 'snap', cat: 'stock' },
     { id: 'PURR', name: 'Hyperliquid Strategies', kind: 'snap', cat: 'stock' },
     { id: 'DXY', name: 'US Dollar Index', kind: 'snap', cat: 'macro' },
     { id: 'XRP', name: 'XRP', kind: 'bn', sym: 'XRPUSDT', cat: 'crypto' },
     { id: 'SOL', name: 'Solana', kind: 'bn', sym: 'SOLUSDT', cat: 'crypto' },
-    { id: 'QQQ', name: 'Invesco QQQ', kind: 'snap', cat: 'stock' },
-    { id: 'GOLD', name: 'Gold futures', kind: 'snap', cat: 'macro' },
+    { id: 'QQQ', name: 'Invesco QQQ', kind: 'bn', sym: 'QQQBUSDT', tz: 1, cat: 'stock' },
+    { id: 'GOLD', name: 'Gold (XAUT token)', kind: 'bn', sym: 'XAUTUSDT', tz: 1, cat: 'macro' },
     { id: 'SILVER', name: 'Silver futures', kind: 'snap', cat: 'macro' },
     { id: 'VIX', name: 'Volatility Index', kind: 'snap', cat: 'macro' },
     { id: 'US02Y', name: 'US 2Y yield', kind: 'snap', fmt: 'y', cat: 'macro' },
@@ -43,6 +43,11 @@
   function valid(t) { return t && typeof t.id === 'string' && (t.kind === 'snap' ? !!byId(t.id) : t.kind === 'bn' && /^[A-Z0-9]{2,20}USDT$/.test(t.sym || '')); }
 
   var tickers = load(KT, null);
+  // Migrate saved boards: any built-in ticker takes its current definition (e.g. TSLA moved from snapshot to live Binance token).
+  if (Array.isArray(tickers)) tickers = tickers.map(function (t) {
+    var d = t && typeof t.id === 'string' ? byId(t.id) : null;
+    return d && (t.kind !== d.kind || t.sym !== d.sym || !!t.tz !== !!d.tz || t.name !== d.name) ? Object.assign({}, d) : t;
+  });
   if (!Array.isArray(tickers) || !tickers.every(valid)) tickers = DEFAULTS.map(function (d) { return Object.assign({}, d); });
   var layout = load(KL, {}); if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
   var interval = load(KI, '60');
@@ -118,7 +123,7 @@
     el.firstChild.setAttribute('data-cat', t.cat || 'crypto');
     el.querySelector('.tk').textContent = t.id;
     el.querySelector('.nm').textContent = t.name || '';
-    el.querySelector('.src').textContent = t.kind === 'bn' ? 'Binance ' + t.sym.replace(/USDT$/, '/USDT') : 'Snapshot';
+    el.querySelector('.src').textContent = t.kind === 'bn' ? 'Binance ' + t.sym.replace(/USDT$/, '/USDT') + (t.tz ? ' (tokenized, 24/7)' : '') : 'Snapshot';
     var rm = el.querySelector('.rm'); rm.title = 'Remove ' + t.id; rm.setAttribute('aria-label', 'Remove ' + t.id);
     return el;
   }
@@ -170,7 +175,7 @@
   }
   function bnBadge(el) {
     var age = Date.now() - (el._okAt || 0);
-    if (el._okAt && age < LIVE_MS * 4) badge(el, 'live', 'live', 'Live from Binance spot, refreshed every 5 seconds');
+    if (el._okAt && age < LIVE_MS * 4) badge(el, 'live', 'live', el._t.tz ? 'Live from Binance spot, refreshed every 5 seconds. This is a tokenized version that trades 24/7, so it can differ from the real market price, especially outside US market hours.' : 'Live from Binance spot, refreshed every 5 seconds');
     else if (el._okAt) badge(el, 'stale', 'updated ' + hm(el._okAt / 1000), 'Live updates paused or failing; last update shown');
   }
   var polling = false;

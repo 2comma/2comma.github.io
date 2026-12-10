@@ -26,7 +26,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);r.classList.add('js')}
 <script src="vendor/gridstack-all.js" defer></script>
 <script src="vendor/lightweight-charts.standalone.production.js" defer></script>
 <script src="app.js" defer></script>
-<script src="lite.js" defer></script>
+<script src="lite.js?v=20261210b" defer></script>
 </head>
 <body>
 <header class="top"><div class="wrap wide">
@@ -61,7 +61,7 @@ if(t==='light'||t==='dark')r.setAttribute('data-theme',t);r.classList.add('js')}
 </div></main>
 
 <footer><div class="wrap wide">
-  <p class="small">Work-friendly view: this page loads only from 2comma.github.io and Binance's public market-data API, so it works where TradingView is blocked. Crypto (BTC, HYPE, SOL, XRP and any coin you add) is live from Binance spot USDT pairs, refreshed every 5 seconds; % change is over 24 hours. Everything else is a snapshot fetched by our GitHub Action from Yahoo Finance (CNBC for the 2-year yield) every 10 minutes during US market hours and hourly otherwise; % change is against the previous close. Each card shows when its data was last updated. Not investment advice. Layout and tickers are saved in this browser only. <a href="../"><u>Full TradingView view</u></a></p>
+  <p class="small">Work-friendly view: this page loads only from 2comma.github.io and Binance's public market-data API, so it works where TradingView is blocked. Cards marked LIVE come from Binance spot and refresh every 5 seconds: crypto (BTC, HYPE, SOL, XRP and any coin you add) plus tokenized versions of TSLA, MSTR, AMZN, QQQ and SPCX and a gold token (XAUT). The tokenized cards trade around the clock and can drift from the real stock or gold price, especially outside US market hours. % change on live cards is over 24 hours. STRK, STRC, PURR, the dollar index, silver, VIX and the Treasury yields are snapshots fetched by our GitHub Action from Yahoo Finance (CNBC for the 2-year yield) every 10 minutes during US market hours and hourly otherwise; their % change is against the previous close. Each card shows its source and when its data was last updated. Not investment advice. Layout and tickers are saved in this browser only. <a href="../"><u>Full TradingView view</u></a></p>
 </div></footer>
 </body>
 </html>
