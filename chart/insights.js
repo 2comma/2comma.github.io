@@ -32,32 +32,9 @@
     if (s < 90) return 'just now'; if (s < 5400) return Math.round(s / 60) + ' min ago'; if (s < 129600) return Math.round(s / 3600) + ' h ago'; return Math.round(s / 86400) + ' days ago';
   }
   function daysTo(iso) { return Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000); }
-  /* L's notes */
-  function lState(n) {
-    if (!n || n.status === 'awaiting' || !n.status) return 'awaiting';
-    return n.status;
-  }
-  function lNote(n, key, field) {
-    var st = lState(n), v = st !== 'awaiting' && n.indicators && n.indicators[key] ? n.indicators[key][field || 'note'] : null;
-    return v || null;
-  }
-  function lBox(n, text, label) {
-    var st = lState(n);
-    if (st === 'awaiting' || !text) return h('div', { cls: 'lnote wait' }, [h('b', { text: label || "L's note" }), h('p', { text: st === 'awaiting' ? "Awaiting L's first daily read." : 'No note from L for this today.' })]);
-    return h('div', { cls: 'lnote' }, [h('b', { text: (label || "L's note") + (st === 'sample' ? ' (SAMPLE, not real)' : '') + (n.date ? ' · ' + n.date : '') }), h('p', { text: text })]);
-  }
-  function lBanner(n, mount) {
-    var st = lState(n);
-    if (st === 'sample') mount.appendChild(h('div', { cls: 'sample', role: 'note', text: 'SAMPLE TEST DATA: the notes and expected values from L on this page are a test upload, not real analysis.' }));
-    var box = h('section', { cls: 'lread', 'aria-label': "L's daily read" }, [h('h2', { text: "L's daily read" })]);
-    if (st === 'awaiting') box.appendChild(h('p', { cls: 'mut', text: "Awaiting L's first daily read. L posts after 00:01 UTC each day (4:01 PM PT)." }));
-    else {
-      box.appendChild(h('p', { text: n.summary || 'No summary today; see the notes on each card.' }));
-      var age = (Date.now() - new Date(n.published_at).getTime()) / 3600000;
-      box.appendChild(h('p', { cls: 'when', text: 'For ' + (n.date || '?') + ' (UTC) · posted ' + when(n.published_at) + (age > 36 ? ' · older than a day, a newer read is due' : '') }));
-    }
-    mount.appendChild(box);
-  }
+  /* L's published file (events' expected values + optional explanations + posts): notes may be null */
+  function expl(n, key) { return n && n.explanations && n.explanations[key] ? n.explanations[key] : null; }
+  function evNote(n, type) { return n && n.events && n.events[type] ? n.events[type] : {}; }
   /* ⓘ tooltip: hover shows, click/tap pins, click elsewhere or Escape closes. */
   var tipBtn = null, tipPinned = false, tipEl = null;
   function tipNode() {
@@ -103,5 +80,5 @@
     return dl;
   }
   function meta(src, asOf, extra) { return h('p', { cls: 'meta2', text: 'Source: ' + src + (asOf ? ' · as of ' + when(asOf) : '') + (extra ? ' · ' + extra : '') }); }
-  window.CI = { load: load, h: h, na: na, num: num, sgn: sgn, usd: usd, when: when, day: day, ago: ago, daysTo: daysTo, lState: lState, lNote: lNote, lBox: lBox, lBanner: lBanner, infoBtn: infoBtn, card: card, kv: kv, meta: meta, TZ: TZ };
+  window.CI = { load: load, h: h, na: na, num: num, sgn: sgn, usd: usd, when: when, day: day, ago: ago, daysTo: daysTo, expl: expl, evNote: evNote, infoBtn: infoBtn, card: card, kv: kv, meta: meta, TZ: TZ };
 })();

@@ -19,9 +19,9 @@ var INFO = (function () {
 })();
 /* /chart/trend/: reads /chart-data/data/trend.json (built by 2comma/chart-data scripts/macro.py) and l-notes.json. */
 (function () {
-  var C = window.CI, h = C.h, root = document.getElementById('cards'), lmount = document.getElementById('lread'), stat = document.getElementById('status');
+  var C = window.CI, h = C.h, root = document.getElementById('cards'), stat = document.getElementById('status');
   var PH = '\n\n(Placeholder explanation, L to confirm.)';
-  function explain(n, key, fallback) { var t = C.lNote(n, key, 'explain'); return t ? t : fallback + PH; }
+  function explain(n, key, fallback) { var t = C.expl(n, key); return t ? t : fallback + PH; }
   function errCard(title, cat, r) { return C.card({ title: title, cat: cat }, [h('p', { cls: 'err', text: 'Unavailable right now' + (r && r.reason ? ': ' + r.reason : '') + '. Shown as unknown rather than guessed.' })]); }
   function staleNote(x) { return x && x.stale ? h('p', { cls: 'meta2 warn', text: 'Showing the last good data: ' + (x.stale_reason || 'latest fetch failed') }) : null; }
 
@@ -65,8 +65,8 @@ var INFO = (function () {
       return h('li', { text: (g.kind === 'bull' ? 'Bullish' : 'Bearish') + (g.developing ? ' (developing, unconfirmed)' : '') + ': ' + g.from + ' \u2192 ' + g.to + ', price $' + C.num(g.price_from) + ' \u2192 $' + C.num(g.price_to) + ', RSI ' + g.rsi_from + ' \u2192 ' + g.rsi_to + ' (strength ' + g.strength + ')' });
     })));
     else body.push(h('p', { cls: 'meta2', text: 'No divergence between recent swing points (last 20 days). Chart: amber = price, blue = RSI (dashed lines at 30/70).' }));
-    body.push(staleNote(d), C.meta(d.source, d.as_of), C.lBox(n, C.lNote(n, 'divergence')));
-    var x = C.lNote(n, 'divergence', 'explain'); if (x) info += "\n\nL: " + x;
+    body.push(staleNote(d), C.meta(d.source, d.as_of));
+    var x = C.expl(n, 'divergence'); if (x) info += "\n\nL: " + x;
     return C.card({ title: 'Divergence · BTC', tag: '1D', cat: 'crypto', info: info }, body);
   }
 
@@ -89,7 +89,7 @@ var INFO = (function () {
       bar, h('div', { cls: 'bar-l' }, [h('span', { text: '0 Extreme Fear' }), h('span', { text: 'Extreme Greed 100' })]),
       h('p', { cls: 'mut', style: 'font-size:14px', text: act[d['class']] ? 'What it can mean: ' + act[d['class']] + ' (placeholder, L to confirm)' : '' }),
       C.kv([['Yesterday', C.num(d.prev_day)], ['7-day average', C.num(d.avg_7d, 1)], ['30-day average', C.num(d.avg_30d, 1)], ['1-year range', d.min_1y + '\u2013' + d.max_1y]]),
-      staleNote(d), C.meta(d.source, d.as_of), C.lBox(n, C.lNote(n, 'fear_greed'))]);
+      staleNote(d), C.meta(d.source, d.as_of)]);
   }
 
   function halving(d, n) {
@@ -124,18 +124,18 @@ var INFO = (function () {
         cur ? ['This cycle', 'new ATH day ' + cur.days_to_new_ath + '; high so far $' + C.num(cur.top_price) + ' (day ' + cur.days_to_top + '); low since $' + C.num(cur.low_price) + ' (day ' + cur.days_to_low + ', ' + cur.drawdown_pct + '%)'] : null]),
       h('div', { cls: 'tblw' }, [t]),
       h('p', { cls: 'meta2', text: '* Current cycle: top and bear low are "so far" and not confirmed. Days are counted from each halving; prices are daily averages.' }),
-      staleNote(d), C.meta(d.source, d.as_of), C.lBox(n, C.lNote(n, 'halving'))]);
+      staleNote(d), C.meta(d.source, d.as_of)]);
   }
 
   function vix(d, n) {
     if (!d || d.ok === false || d.value == null) return errCard('VIX', 'macro', d);
     var v = d.value, ch = d.prev_close ? (v / d.prev_close - 1) * 100 : null;
     var band = v >= 35 ? '35+: buy aggressively (high-beta tech, growth, small caps).' : v >= 25 ? '25\u201335: scale in gradually (quality tech, financials, industrials, cyclicals).' : v >= 15 ? '15\u201325: hold, stay positioned; don\'t chase or panic.' : 'Under 15: reduce exposure; rotate into utilities, healthcare, staples and bonds.';
-    var info = INFO.VIX; var x = C.lNote(n, 'vix', 'explain'); if (x) info += '\n\nL: ' + x;
+    var info = INFO.VIX; var x = C.expl(n, 'vix'); if (x) info += '\n\nL: ' + x;
     return C.card({ title: 'VIX', cat: 'macro', info: info }, [
       h('div', { cls: 'big' }, [h('span', { cls: 'v ' + (v >= 25 ? 'dn' : v < 15 ? 'warn' : ''), text: C.num(v, 2) }), h('span', { cls: 'd ' + (ch > 0 ? 'dn' : ch < 0 ? 'up' : ''), text: ch == null ? '' : C.sgn(ch, 1, '%') + ' vs previous close' })]),
       C.kv([['AskLivermore band', band], ['Previous close', C.num(d.prev_close, 2)], ['Quote time', d.mtime ? C.when(new Date(d.mtime * 1000).toISOString()) : null]]),
-      staleNote(d), C.meta(d.source, d.as_of, 'refreshed every 10 min in US market hours, hourly otherwise'), C.lBox(n, C.lNote(n, 'vix'))]);
+      staleNote(d), C.meta(d.source, d.as_of, 'refreshed every 10 min in US market hours, hourly otherwise')]);
   }
 
   function yields(d, n) {
@@ -156,7 +156,7 @@ var INFO = (function () {
       h('div', { cls: 'tblw' }, [t]),
       C.kv([['10Y \u2212 2Y', sp == null ? null : C.sgn(sp * 100, 0, ' bp') + (sp < 0 ? ' (inverted)' : ' (normal, upward-sloping)')], ['10Y \u2212 3M', d.spread_10y_3m == null ? null : C.sgn(d.spread_10y_3m * 100, 0, ' bp')]]),
       h('p', { cls: 'meta2', text: 'Yield up (red) is a headwind for stocks and crypto; down (green) is usually relief.' }),
-      staleNote(d), C.meta(d.source, d.as_of, 'end-of-day par yields'), C.lBox(n, C.lNote(n, 'yields'))]);
+      staleNote(d), C.meta(d.source, d.as_of, 'end-of-day par yields')]);
   }
 
   function liquidity(d, n) {
@@ -171,7 +171,7 @@ var INFO = (function () {
     return C.card({ title: 'Liquidity · stablecoins + Fed', cat: 'macro', info: info }, [
       h('div', { cls: 'big' }, [h('span', { cls: 'v', text: s.ok ? C.usd(s.total_usd) : '—' }), h('span', { cls: 'd ' + (s.ch_30d_usd > 0 ? 'up' : s.ch_30d_usd < 0 ? 'dn' : ''), text: s.ok ? 'stablecoins, ' + C.sgn(s.ch_30d_pct, 2, '%') + ' in 30 days' : '' })]),
       C.kv(rows), staleNote(d),
-      C.meta((s.source || 'DefiLlama') + '; ' + (f.source || 'FRED WALCL'), d.as_of), C.lBox(n, C.lNote(n, 'liquidity'))]);
+      C.meta((s.source || 'DefiLlama') + '; ' + (f.source || 'FRED WALCL'), d.as_of)]);
   }
 
   function flows(d, n) {
@@ -186,17 +186,16 @@ var INFO = (function () {
         ['Net, last 7 days', C.sgn(d.net_7d_btc, 0, ' BTC') + ' (' + C.usd(d.net_7d_usd) + ')'], ['On exchanges', d.exch_supply_btc == null ? null : C.num(d.exch_supply_btc) + ' BTC (' + C.sgn(d.exch_supply_ch_30d_btc, 0) + ' in 30 days)'],
         ['Data status', L.status ? L.status + ' (preliminary)' : null]]),
       h('p', { cls: 'meta2', text: 'Positive net (red) = more BTC moving onto exchanges; negative (green) = more leaving.' }),
-      staleNote(d), C.meta(d.source, d.as_of), C.lBox(n, C.lNote(n, 'flows'))]);
+      staleNote(d), C.meta(d.source, d.as_of)]);
   }
 
   function render(t, n) {
-    lmount.textContent = ''; C.lBanner(n, lmount);
-    root.textContent = '';
+        root.textContent = '';
     [divergence(t.divergence, n), fng(t.fear_greed, n), halving(t.halving, n), vix(t.vix, n), yields(t.yields, n), liquidity(t.liquidity, n), flows(t.flows, n)].forEach(function (c) { root.appendChild(c); });
     stat.textContent = 'Data built ' + C.when(t.generated) + ' (' + C.ago(t.generated) + '). Refreshed every 10 min in US market hours, hourly otherwise.';
   }
   function go() {
-    Promise.all([C.load('trend.json'), C.load('l-notes.json').catch(function () { return null; })])
+    Promise.all([C.load('trend.json'), C.load('l-analysis.json').catch(function () { return null; })])
       .then(function (r) { render(r[0], r[1]); })
       .catch(function (e) { stat.textContent = 'Could not load the trend data (' + e.message + '). Retrying in 5 minutes.'; });
   }
