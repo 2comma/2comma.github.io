@@ -97,3 +97,10 @@ html.aim-open,html.aim-open body{overflow:hidden}
   .aim-lw,.aim-ph{height:260px}
   .aim-br{grid-template-columns:64px minmax(0,1fr) auto}
 }
+
+/* ===== confidence badge on card headers: between ticker info and price ===== */
+.aicb{flex:none;align-self:center;display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid currentColor;border-radius:var(--pill);background:none;font:800 10px/1 var(--font-head);letter-spacing:.4px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.aicb.bullish{color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent)}
+.aicb.bearish{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}
+.aicb.neutral{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
+.aicb:hover{filter:brightness(1.15)}
