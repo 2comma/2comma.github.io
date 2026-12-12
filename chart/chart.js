@@ -162,11 +162,13 @@
   board.addEventListener('click', function (e) {
     var b = e.target.closest('.rm'); if (!b) return;
     var el = b.closest('.grid-stack-item'), t = el._t;
-    if (io) io.unobserve(el);
-    grid.removeWidget(el);
-    tickers = tickers.filter(function (x) { return x.id !== t.id; });
-    delete layout[t.id]; save(KL, layout); saveTickers();
-    say('Removed ' + t.id + '. Type it in the box to add it back.');
+    (window.TCConfirmRemove || function (id, yes) { if (window.confirm('Remove ' + id + '?')) yes(); })(t.id, function () {
+      if (io) io.unobserve(el);
+      grid.removeWidget(el);
+      tickers = tickers.filter(function (x) { return x.id !== t.id; });
+      delete layout[t.id]; save(KL, layout); saveTickers();
+      say('Removed ' + t.id + '. Type it in the box to add it back.');
+    }, b);
   });
 
   /* ---------- add ---------- */
@@ -192,15 +194,7 @@
     input.value = ''; say('Added ' + t.id + '. If the card says the symbol doesn’t exist, use EXCHANGE:SYMBOL.');
   });
 
-  /* ---------- reset, timeframe, theme ---------- */
-  document.getElementById('reset').addEventListener('click', function () {
-    layout = {}; save(KL, layout);
-    var els = [].slice.call(board.querySelectorAll('.grid-stack-item'));
-    grid.batchUpdate();
-    els.forEach(function (el, i) { grid.update(el, { x: (i % (COLS / DEF_W)) * DEF_W, y: Math.floor(i / (COLS / DEF_W)) * DEF_H, w: DEF_W, h: DEF_H }); });
-    grid.batchUpdate(false);
-    saveLayout(); say('Layout reset.');
-  });
+  /* ---------- timeframe, theme ---------- */
   tfSel.addEventListener('change', function () { interval = tfSel.value; save(KI, interval); refreshLoaded(); });
   new MutationObserver(refreshLoaded).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', refreshLoaded);
