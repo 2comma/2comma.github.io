@@ -31,15 +31,47 @@
     var ut = d.toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC';
     return h('time', { datetime: iso, cls: 'stamp' }, [h('span', { text: pt }), ' · ', h('span', { text: ut })]);
   }
+  function titleOf(p) { return p.title || (p.for_date ? 'Macro read for ' + C.day(p.for_date) : 'Macro read'); }
+  function titleEl(p, tag) {
+    var t = h(tag, { text: titleOf(p) }); if (p.sample) t.appendChild(h('span', { cls: 'smp', text: 'SAMPLE, not real' }));
+    return t;
+  }
+  /* One-line headline for an older post: its opening **bold lead-in** if it starts with one, else its first sentence/line; markup removed. */
+  function headline(src) {
+    var t = String(src || '').replace(/\r/g, '').trim(), m = /^\*\*([\s\S]+?)\*\*/.exec(t), s;
+    if (m) s = m[1];
+    else {
+      s = (t.split(/\n/)[0] || '').replace(/^\s*[-*•]\s+/, '');
+      var e = /^[\s\S]*?[.!?](?=\s|$)/.exec(s); if (e) s = e[0];
+    }
+    return s.replace(/\*\*|==/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function keyOf(p) { return String(p.id || p.posted_at || p.for_date || ''); }
+  var openKeys = {}; /* older posts the visitor expanded; kept across the 5-minute refresh */
+  function mini(p) {
+    var k = keyOf(p), d = h('details', { cls: 'mini' });
+    if (openKeys[k]) d.open = true;
+    d.addEventListener('toggle', function () { if (d.open) openKeys[k] = true; else delete openKeys[k]; });
+    var sum = h('summary', { cls: 'mini-h' }, [
+      h('span', { cls: 'mini-top' }, [titleEl(p, 'span'), h('span', { cls: 'chev', 'aria-hidden': 'true' })]),
+      stamp(p.posted_at),
+      h('span', { cls: 'mini-lead', text: headline(p.body) })
+    ]);
+    d.appendChild(sum); d.appendChild(body(p.body));
+    return d;
+  }
   function render(d) {
     root.textContent = '';
     var posts = (d && d.posts || []).slice().sort(function (a, b) { return new Date(b.posted_at) - new Date(a.posted_at); });
     if (!posts.length) { root.appendChild(h('p', { cls: 'empty-s', text: 'No analysis posted yet.' })); stat.textContent = ''; return; }
-    posts.forEach(function (p) {
-      var title = p.title || (p.for_date ? 'Macro read for ' + C.day(p.for_date) : 'Macro read');
-      var t = h('h2', { text: title }); if (p.sample) t.appendChild(h('span', { cls: 'smp', text: 'SAMPLE, not real' }));
-      root.appendChild(h('article', { cls: 'post' }, [t, stamp(p.posted_at), body(p.body)]));
-    });
+    var cur = posts[0], older = posts.slice(1);
+    var main = h('article', { cls: 'post cur' }, [titleEl(cur, 'h2'), stamp(cur.posted_at), body(cur.body)]);
+    if (!older.length) { root.appendChild(main); }
+    else {
+      var rail = h('aside', { cls: 'earlier', 'aria-label': 'Earlier analysis' }, [h('h2', { cls: 'earlier-h', text: 'Earlier' })]);
+      older.forEach(function (p) { rail.appendChild(mini(p)); });
+      root.appendChild(h('div', { cls: 'an-cols' }, [main, rail]));
+    }
     stat.textContent = posts.length + ' post' + (posts.length === 1 ? '' : 's') + '. Times shown in Pacific Time and UTC.';
   }
   function go() {
