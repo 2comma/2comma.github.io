@@ -46,7 +46,7 @@
   }
   function render(d, n) {
     root.textContent = '';
-    var order = ['FOMC', 'CPI', 'PPI', 'NFP'];
+    var order = ['FOMC', 'CPI', 'NFP', 'PPI'];
     (d.events || []).slice().sort(function (a, b) { return order.indexOf(a.type) - order.indexOf(b.type); }).forEach(function (e) { root.appendChild(evCard(e, n)); });
     stat.textContent = 'Data built ' + C.when(d.generated) + ' (' + C.ago(d.generated) + '). Times shown in your time zone' + (C.TZ ? ' (' + C.TZ + ')' : '') + '.';
   }
