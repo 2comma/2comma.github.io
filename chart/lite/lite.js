@@ -313,10 +313,12 @@
   board.addEventListener('click', function (e) {
     var b = e.target.closest('.rm'); if (!b) return;
     var el = b.closest('.grid-stack-item'), t = el._t;
-    destroy(el); grid.removeWidget(el);
-    tickers = tickers.filter(function (x) { return x.id !== t.id; });
-    delete layout[t.id]; save(KL, layout); saveTickers();
-    say('Removed ' + t.id + '. Type it in the box to add it back.');
+    (window.TCConfirmRemove || function (id, yes) { if (window.confirm('Remove ' + id + '?')) yes(); })(t.id, function () {
+      destroy(el); grid.removeWidget(el);
+      tickers = tickers.filter(function (x) { return x.id !== t.id; });
+      delete layout[t.id]; save(KL, layout); saveTickers();
+      say('Removed ' + t.id + '. Type it in the box to add it back.');
+    }, b);
   });
 
   /* ---------- add: the 19 built-ins, or any coin with a Binance spot USDT pair ---------- */
@@ -356,15 +358,7 @@
     return bnSymP;
   }
 
-  /* ---------- reset, timeframe, theme, polling ---------- */
-  document.getElementById('reset').addEventListener('click', function () {
-    layout = {}; save(KL, layout);
-    var els = [].slice.call(board.querySelectorAll('.grid-stack-item'));
-    grid.batchUpdate();
-    els.forEach(function (el, i) { grid.update(el, { x: (i % (COLS / DEF_W)) * DEF_W, y: Math.floor(i / (COLS / DEF_W)) * DEF_H, w: DEF_W, h: DEF_H }); });
-    grid.batchUpdate(false);
-    saveLayout(); say('Layout reset.');
-  });
+  /* ---------- timeframe, theme, polling ---------- */
   tfSel.addEventListener('change', function () {
     interval = tfSel.value; save(KI, interval);
     eachCard(function (el) { el._fitKey = null; placeholder(el, el._series ? '' : 'Loading…'); loadCard(el); });
