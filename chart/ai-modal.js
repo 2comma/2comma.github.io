@@ -290,10 +290,37 @@
     b.addEventListener('pointerup', function (e) { var d0 = dn; dn = null; if (!d0 || Math.abs(e.clientX - d0.x) > 10 || Math.abs(e.clientY - d0.y) > 10) return; b._tap = true; open(id, b); setTimeout(function () { b._tap = false; }, 600); });
     b.addEventListener('mousedown', function (e) { e.stopPropagation(); });
   }
-  function scan() { var bdn = document.getElementById('board'); if (bdn) [].forEach.call(bdn.querySelectorAll('.grid-stack-item'), addBtn); }
+  /* ---------- confidence badge on card headers (owner, 2026-12-12 1:05 AM) ----------
+     "57% Bearish" between the ticker info (.card-t) and the price (.px on /chart/lite/, the action buttons on /chart/).
+     Same colours as the modal's bias pill. Clicking it opens the AI window. Refreshed every 10 minutes. */
+  var panelT = null;
+  function badges() {
+    panel().then(function (p) { panelT = (p && p.tickers) || {}; scan(); }, function () {});
+  }
+  function addBadge(item) {
+    if (!panelT) return;
+    var id = item.getAttribute('gs-id'), card = item.querySelector('.card'), d = panelT[id];
+    if (!card || IDS.indexOf(id) < 0 || card.getAttribute('data-cat') === 'custom' || !d || !d.bias || d.confidence == null) return;
+    var bias = String(d.bias).toLowerCase(), word = bias.charAt(0).toUpperCase() + bias.slice(1);
+    var txt = d.confidence + '% ' + word;
+    var b = item.querySelector('.aicb');
+    if (b) { if (b.textContent !== txt || !b.classList.contains(bias)) { b.textContent = txt; b.className = 'aicb ' + bias; b.title = id + ' AI confidence: ' + txt; b.setAttribute('aria-label', id + ' AI confidence: ' + txt + '. Open AI analysis'); } return; }
+    var ct = item.querySelector('.card-t'); if (!ct) return;
+    b = h('button', 'aicb ' + bias, txt); b.type = 'button'; b.title = id + ' AI confidence: ' + txt;
+    b.setAttribute('aria-label', id + ' AI confidence: ' + txt + '. Open AI analysis'); b.setAttribute('aria-haspopup', 'dialog');
+    ct.insertAdjacentElement('afterend', b);
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (b._tap) { b._tap = false; return; } open(id, b); });
+    var dn = null;
+    b.addEventListener('pointerdown', function (e) { b._tap = false; dn = e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; });
+    b.addEventListener('pointerup', function (e) { var d0 = dn; dn = null; if (!d0 || Math.abs(e.clientX - d0.x) > 10 || Math.abs(e.clientY - d0.y) > 10) return; b._tap = true; open(id, b); setTimeout(function () { b._tap = false; }, 600); });
+    b.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+  }
+  function scan() { var bdn = document.getElementById('board'); if (bdn) [].forEach.call(bdn.querySelectorAll('.grid-stack-item'), function (el) { addBtn(el); addBadge(el); }); }
   function init() {
     scan(); var bdn = document.getElementById('board');
     if (bdn) new MutationObserver(scan).observe(bdn, { childList: true, subtree: false });
+    badges(); setInterval(function () { if (!document.hidden) badges(); }, 600000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && panelAt && Date.now() - panelAt > 600000) badges(); });
     new MutationObserver(function () { if (bd && cur) { var d = cur; if (chart) { chart.remove(); chart = series = null; } render(d, lastP || {}); } }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); }); else setTimeout(init, 0);
