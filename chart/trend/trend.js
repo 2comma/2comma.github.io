@@ -191,8 +191,16 @@ var INFO = (function () {
 
   function render(t, n) {
         root.textContent = '';
-    [divergence(t.divergence, n), fng(t.fear_greed, n), halving(t.halving, n), vix(t.vix, n), yields(t.yields, n), liquidity(t.liquidity, n), flows(t.flows, n)].forEach(function (c) { root.appendChild(c); });
+    [divergence(t.divergence, n), window.SAI.card(t, refresh), halving(t.halving, n), vix(t.vix, n), yields(t.yields, n), liquidity(t.liquidity, n), flows(t.flows, n)].forEach(function (c) { root.appendChild(c); });
     stat.textContent = 'Data built ' + C.when(t.generated) + ' (' + C.ago(t.generated) + '). Refreshed every 10 min in US market hours, hourly otherwise.';
+  }
+  /* Market Sentiment AI Refresh: re-fetch trend.json with a cache-buster and swap only that card in place. */
+  function refresh(btn) {
+    btn.disabled = true; btn.textContent = 'Refreshing…';
+    fetch('/chart-data/data/trend.json?r=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (t) { var old = document.getElementById('sentiment'); if (old) old.replaceWith(window.SAI.card(t, refresh)); })
+      .catch(function (e) { btn.disabled = false; btn.textContent = 'Retry'; btn.title = 'Refresh failed: ' + e.message; });
   }
   function go() {
     Promise.all([C.load('trend.json'), C.load('l-analysis.json').catch(function () { return null; })])
