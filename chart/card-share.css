@@ -23,4 +23,15 @@
 .csh-src{flex:none;padding:4px var(--s3);font-size:11px;color:var(--dim);border-bottom:1px solid var(--line)}
 .csh-cb{position:absolute;inset:0}
 .csh-note{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;color:var(--muted);font-size:14px}
-@media (max-width:600px){.card-a .csh{min-width:30px;width:30px}}
+/* narrow cards (phones, small desktop cards): tighten the header so ticker + AI + badge + price + actions fit without overlap */
+.grid-stack-item-content.card{container-type:inline-size}
+@container (max-width:520px){
+  .card-h{gap:4px;padding-left:10px}
+  .card-t{gap:5px}
+  .card-a{gap:0}
+  .card-a .rm,.card-a .tvl{min-width:30px}
+  .card-a .csh{width:26px;min-width:26px}
+  .aicb{padding:0 5px;letter-spacing:0}
+  .px{gap:4px;font-size:12px}
+  .px .ch{font-size:11px}
+}
