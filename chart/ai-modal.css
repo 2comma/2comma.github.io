@@ -104,3 +104,15 @@ html.aim-open,html.aim-open body{overflow:hidden}
 .aicb.bearish{color:var(--down);background:color-mix(in srgb,var(--down) 12%,transparent)}
 .aicb.neutral{color:var(--amber);background:color-mix(in srgb,var(--amber) 12%,transparent)}
 .aicb:hover{filter:brightness(1.15)}
+
+/* ===== Share / export (button after the bias pill, menu, toast) ===== */
+.aim-sh{flex:none;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border:1px solid var(--line);border-radius:var(--pill);background:none;color:var(--muted);font:700 11px/1 var(--font-head);letter-spacing:.5px;cursor:pointer;touch-action:manipulation}
+.aim-sh svg{flex:none;display:block}
+.aim-sh:hover,.aim-sh[aria-expanded="true"]{color:var(--text);border-color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.aim-menu{position:fixed;z-index:10003;min-width:172px;padding:4px;background:var(--surface);color:var(--text);border:1px solid var(--muted);border-radius:var(--r-md);box-shadow:0 10px 28px rgba(0,0,0,.4)}
+.aim-mi{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:6px 10px;border:0;border-radius:var(--r-sm);background:none;color:var(--text);font:600 13px var(--font-body);text-align:left;cursor:pointer;touch-action:manipulation}
+.aim-mi svg{flex:none;color:var(--muted)}
+.aim-mi:hover,.aim-mi:focus-visible{background:var(--line)}
+.aim-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10004;max-width:calc(100vw - 24px);padding:9px 16px;border-radius:var(--pill);background:var(--text);color:var(--bg);font:700 13px/1.3 var(--font-head);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+.aim-toast[hidden]{display:none}
+@media (max-width:600px){.aim-sh{height:30px}}
