@@ -152,3 +152,29 @@ textarea{width:100%;max-width:100%;min-height:96px;border:1px solid var(--line);
 .hero{margin-bottom:var(--s5)}
 .soon-card{opacity:.8}
 .soon-card h3{display:flex;justify-content:space-between;gap:8px}
+
+/* Large screens: bigger pictures, so a lesson fills a desktop or tablet instead of looking small. */
+@media (min-width:900px){
+  .activity{max-width:840px;gap:16px}
+  .sz-sm svg{width:48px;height:48px}
+  .sz-md svg{width:72px;height:72px}
+  .sz-lg svg{width:104px;height:104px}
+  .pip svg{width:84px;height:84px}
+  .promptrow h2{font-size:38px}
+  .stage{min-height:200px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .counter{width:40px;height:40px}
+  .token{min-width:64px;min-height:64px}
+  .choice,.tapc{min-height:88px;font-size:40px}
+  .tapc.sz-lg{min-height:128px}
+  .tapc.sz-sm{min-height:96px}
+  .sides>.tapc{min-height:168px}
+  .frame{max-width:540px}
+  .cell{min-height:84px}
+  .bank{min-height:88px}
+  .bin{min-height:160px}
+  .bondpart{width:200px;min-height:170px}
+  .bondwhole{min-width:112px;min-height:112px}
+  .pattern .pat{min-width:84px;min-height:84px}
+  .ord .tapc{min-height:80px}
+  .go{min-height:64px;font-size:26px}
+}
