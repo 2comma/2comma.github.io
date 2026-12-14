@@ -1,7 +1,7 @@
 /* Shared by /chart/trend/ and /chart/events/: same-origin JSON loader, small DOM helpers, L's notes and the ⓘ tooltip.
-   Everything is read from /chart-data/data/ on this origin (work networks block other hosts). */
+   Data is read from /chart-data/data/ on this origin (work networks block other hosts); on chart.twocommanews.com it is read from the same files on 2comma.github.io (CORS *), so the daily posts need no second deploy. */
 (function () {
-  var D = '/chart-data/data/';
+  var D = location.hostname === '2comma.github.io' ? '/chart-data/data/' : 'https://2comma.github.io/chart-data/data/';
   function load(name) {
     return fetch(D + name + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error(name + ': HTTP ' + r.status); return r.json();
