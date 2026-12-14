@@ -99,6 +99,11 @@ button,.go,.choice,.tapc,.face,.node{touch-action:manipulation}
 .node{position:relative;display:flex;align-items:center;gap:10px;min-height:72px;margin:8px 0 8px 48px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface);max-width:calc(100% - 48px)}
 .node .mark{width:48px;height:48px;flex:none;color:var(--brand)}
 .node .mark svg{width:48px;height:48px}
+/* The map mark is not wrapped in .icon, so give its art the same fills: coloured body, card-coloured cut-outs. */
+.mark svg{fill:currentColor}
+.mark .cut{fill:var(--surface)}
+.mark .cl{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.mark .ink{fill:none}
 .node .ntitle{font:700 18px var(--font-head);flex:1;min-width:0}
 .node.locked{opacity:.72}
 .node .lock{width:28px;flex:none;color:var(--dim)}
