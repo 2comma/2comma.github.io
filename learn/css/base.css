@@ -58,7 +58,7 @@ code{font-family:ui-monospace,monospace;font-size:.9em;background:var(--surface2
 
 .top{border-bottom:1px solid var(--line)}
 .top>.wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
-.logo{font:800 var(--fs-lg) var(--font-head);display:flex;align-items:center;white-space:nowrap}
+.logo{font:800 var(--fs-lg) var(--font-head);display:flex;align-items:center;min-height:48px;white-space:nowrap}
 .logo .commas{color:var(--brand);font-weight:800}
 .logo em{font-style:normal;font-weight:400;color:var(--amber);margin-left:.35em}
 .hdr-tools{display:flex;align-items:center;gap:var(--s2);margin-left:auto}
