@@ -48,14 +48,17 @@
 
 
   /* ---------- card model: a news card (section pages) or a story row (landing lists, day / week pages) ---------- */
-  var CARD = 'article.ncard, .list li';
+  var CARD = 'article.item, article.ncard, .list li';
   function cardOf(btn) { return btn._card; }
-  function isCard(c) { return !c.closest('.ecard, .modal') && c.querySelector('a.hl[data-id]'); }
-  function info(card) { // { id, title, url, slug }
-    var a = card.querySelector('a.hl[data-id]'), id = a.getAttribute('data-id'), day = card.getAttribute('data-day') || id.slice(0, 10);
-    var base = (a.getAttribute('href') || '').replace(/item\/[^\/]*$/, '');
-    if (base.charAt(0) !== '/') base = '/';
-    return { id: id, title: a.textContent.trim(), url: location.origin + base + 'day/' + day + '.html#' + encodeURIComponent(id), slug: slug(id) };
+  function isCard(c) { return !c.closest('.ecard, .csh-x') && (c.matches('article.item') ? c.getAttribute('data-id') : c.querySelector('a.hl[data-id]')); }
+  function pageBase() { // site prefix of item pages: '/', '/zh-hans/', '/news/' on the GitHub mirror ...
+    var a = document.querySelector('a.hl[href*="item/"]'), href = a ? a.getAttribute('href') : '', m = /^(.*\/)item\/[^\/]*$/.exec(href || location.pathname);
+    return m ? m[1] : (root.getAttribute('data-lp') || '') + '/';
+  }
+  function info(card) { // { id, title, url (the story's own permalink page), slug }
+    var it = card.matches('article.item'), a = it ? null : card.querySelector('a.hl[data-id]');
+    var id = it ? card.getAttribute('data-id') : a.getAttribute('data-id'), t = it ? card.querySelector('h1,h2') : a;
+    return { id: id, title: (t ? t.textContent : id).trim(), url: location.origin + pageBase() + 'item/' + encodeURIComponent(id) + '.html', slug: slug(id) };
   }
   function shareBtn(card) {
     var b = h('button', 'csh'); b.type = 'button'; b.innerHTML = ICO(P_SHARE, 16); b.title = L('share');
@@ -66,8 +69,8 @@
   function scan() {
     [].forEach.call(document.querySelectorAll(CARD), function (c) {
       if (c.querySelector(':scope .csh') || !isCard(c)) return;
-      var b = shareBtn(c), meta = c.querySelector('.meta');
-      if (meta) { b.classList.add('csh-m'); meta.appendChild(b); } else { b.classList.add('csh-r'); c.appendChild(b); }
+      var b = shareBtn(c), meta = c.querySelector('.meta'), kick = c.matches('article.item') && c.querySelector('.kicker');
+      if (kick) { b.classList.add('csh-k'); kick.appendChild(b); } else if (meta) { b.classList.add('csh-m'); meta.appendChild(b); } else { b.classList.add('csh-r'); c.appendChild(b); }
     });
   }
 
@@ -163,6 +166,7 @@
       }
       ctx.globalAlpha = 1;
     }
+    if (el._wm && !hidden) drawWm(ctx, el._wm, x, y, r, a);
     if (tag === 'svg') { var im = imgs.get(el); if (im && !hidden) { ctx.globalAlpha = a; ctx.drawImage(im, x, y, r.width, r.height); ctx.globalAlpha = 1; } return; }
     if (el._shot) { if (el._shot.img) ctx.drawImage(el._shot.img, x, y, r.width, r.height); return; }
     if (tag === 'canvas' || tag === 'iframe' || tag === 'script' || tag === 'style') return;
@@ -181,7 +185,7 @@
     if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
     var m = ctx.measureText('Hg'), A = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * 0.8, D = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * 0.2;
     var under = /underline/.test(cs.textDecorationLine || cs.textDecoration || ''), tr = cs.textTransform;
-    var re = /\S+/g, mt;
+    var re = /\S+/g, mt, lastU = null;
     while ((mt = re.exec(txt))) {
       rng.setStart(node, mt.index); rng.setEnd(node, mt.index + mt[0].length);
       var rects = rng.getClientRects();
@@ -192,48 +196,74 @@
       if (!q.width) return;
       var by = q.top - O.y + A + (q.height - A - D) / 2;
       ctx.fillText(w, q.left - O.x, by);
-      if (under) ctx.fillRect(q.left - O.x, by + 2, q.width, 1);
+      if (under) { // one continuous line across the words of a link (bridge the space between words on the same line)
+        var ux = q.left - O.x, ue = ux + q.width;
+        if (lastU && Math.abs(lastU.y - by) < 1 && ux - lastU.e >= 0 && ux - lastU.e < parseFloat(cs.fontSize) * 0.8) ux = lastU.e;
+        ctx.fillRect(ux, by + 2, ue - ux, 1); lastU = { y: by, e: ue };
+      }
     }
     ctx.globalAlpha = 1; if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   }
 
+  function wmPrep(el) { // the section watermark is a CSS mask on ::after, which the painter can't see: tint the glyph on a canvas instead
+    var a = getComputedStyle(el, '::after'); if (a.display !== 'block') return Promise.resolve();
+    var m = /url\(["']?([^"')]+)/.exec(getComputedStyle(el).getPropertyValue('--sec-glyph')); if (!m) return Promise.resolve();
+    var w = parseFloat(a.width), hh = parseFloat(a.height), rt = parseFloat(a.right) || 0, bt = parseFloat(a.bottom) || 0, op = parseFloat(a.opacity), col = a.backgroundColor;
+    return new Promise(function (ok) {
+      var im = new Image(); im.onload = function () {
+        var nw = im.naturalWidth || 1, nh = im.naturalHeight || 1, k = Math.min(w / nw, hh / nh), dw = nw * k, dh = nh * k;
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * S); cv.height = Math.round(hh * S); var g = cv.getContext('2d');
+        g.drawImage(im, (w - dw) / 2 * S, (hh - dh) / 2 * S, dw * S, dh * S); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height);
+        el._wm = { cv: cv, w: w, h: hh, rt: rt, bt: bt, op: isNaN(op) ? 0.1 : op }; ok();
+      }; im.onerror = function () { ok(); }; im.src = m[1];
+    });
+  }
+  function drawWm(ctx, wm, x, y, r, a) { ctx.globalAlpha = a * wm.op; ctx.drawImage(wm.cv, x + r.width - wm.rt - wm.w, y + r.height - wm.bt - wm.h, wm.w, wm.h); ctx.globalAlpha = 1; }
+  /* The export is always the full detail card (kicker, headline, body, Why it matters, References, watermark) in the modal's own box styling.
+     From a detail view it clones that article; from a list card it fetches the story's item page and uses its article. */
+  function detailNode(card, inf) {
+    if (card.matches('article.item')) return Promise.resolve(card.cloneNode(true));
+    return fetch(inf.url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function (t) {
+      var a = new DOMParser().parseFromString(t, 'text/html').querySelector('article.item'); if (!a) throw new Error('no article');
+      return document.importNode(a, true);
+    });
+  }
   function buildPng(card, inf) {
-    var W = 560, wrap = h('div', 'csh-x'); wrap.setAttribute('aria-hidden', 'true');
-    wrap.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + W + 'px;pointer-events:none;z-index:-1;background:var(--bg)';
-    var c = card.cloneNode(true); c.removeAttribute('id'); c.style.margin = '0';
-    [].forEach.call(c.querySelectorAll('.csh'), function (e) { e.remove(); });
-    // rebuild the minimal ancestors the page CSS needs (.ngrid / .top10 / ol.list) so the clone styles exactly like the live card
-    var inner = c, isLi = card.tagName === 'LI';
-    if (isLi) {
-      var ol = card.parentElement, pre = getComputedStyle(card, '::before'), n = [].indexOf.call(ol.children, card) + 1;
-      var rk = h('b', 'csh-rk', (n < 10 ? '0' : '') + n); // the list number is a CSS counter pseudo-element, which the painter can't see
-      rk.style.cssText = 'flex:none;font-family:' + pre.fontFamily + ';font-size:' + pre.fontSize + ';font-weight:' + pre.fontWeight + ';line-height:' + pre.lineHeight + ';color:' + pre.color;
-      c.insertBefore(rk, c.firstChild);
-      var o = h('ol', ol.className); o.style.cssText = 'list-style:none;margin:0;padding:0'; o.appendChild(c); inner = o;
-      var t10 = card.closest('.top10'); if (t10) { var d = h('div', t10.className); d.appendChild(o); inner = d; }
-    } else {
-      var g = card.closest('.ngrid'); if (g) { var gd = h('div', g.className); gd.style.display = 'block'; gd.appendChild(c); inner = gd; }
-    }
-    wrap.appendChild(inner); document.body.appendChild(wrap);
-    return Promise.resolve((document.fonts && document.fonts.ready) || null).then(function () {
-      var cr = c.getBoundingClientRect(), imgs = new Map(), jobs = [];
-      [].forEach.call(c.querySelectorAll('svg'), function (s) { var r = s.getBoundingClientRect(); if (r.width && r.height && !s.parentElement.closest('svg')) jobs.push(svgImage(s, r).then(function (im) { if (im) imgs.set(s, im); })); });
-      return Promise.all(jobs).then(function () {
-        var FH = css('--font-head') || 'monospace', CW = cr.width + 2 * PAD, footH = 44, CH = cr.height + 2 * PAD + footH;
-        var cv = document.createElement('canvas'); cv.width = Math.round(CW * S); cv.height = Math.round(CH * S);
-        var ctx = cv.getContext('2d'); ctx.scale(S, S);
-        ctx.fillStyle = css('--bg') || '#0B0F14'; ctx.fillRect(0, 0, CW, CH);
-        paintNode(ctx, c, { x: cr.left - PAD, y: cr.top - PAD }, imgs, 1);
-        var fy = PAD + cr.height + 18;
-        ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD, fy + 0.5); ctx.lineTo(CW - PAD, fy + 0.5); ctx.stroke();
-        ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.font = '600 12px ' + FH; ctx.fillStyle = css('--muted');
-        var url = inf.url.replace(/^https?:\/\//, ''), maxW = CW - 2 * PAD - 150; while (ctx.measureText(url).width > maxW && url.length > 20) url = url.slice(0, -2); if (url !== inf.url.replace(/^https?:\/\//, '')) url += '\u2026';
-        ctx.fillText(url, PAD, fy + 24);
-        ctx.textAlign = 'right'; ctx.font = '800 12px ' + FH; ctx.fillStyle = css('--brand'); ctx.fillText('TwoComma News', CW - PAD, fy + 24);
-        wrap.remove();
-        return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('PNG encode failed')); }, 'image/png'); });
+    return detailNode(card, inf).then(function (art) {
+      var W = 720, wrap = h('div', 'csh-x'); wrap.setAttribute('aria-hidden', 'true');
+      wrap.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + W + 'px;pointer-events:none;z-index:-1;background:var(--bg)';
+      art.removeAttribute('id'); [].forEach.call(art.querySelectorAll('[id]'), function (e) { e.removeAttribute('id'); });
+      [].forEach.call(art.querySelectorAll('.csh,.x,.perma'), function (e) { e.remove(); });
+      var dm = /\b(mon|tue|wed|thu|fri|sat|sun)\b/.exec(art.className), shell = h('div', 'modal open ' + (dm ? dm[1] : ''));
+      shell.style.cssText = 'position:static;display:block;inset:auto;background:none;padding:0;z-index:auto;width:' + W + 'px';
+      var box = h('div', 'box'); box.style.cssText = 'max-height:none;overflow:visible;width:100%;max-width:none;border-radius:var(--r-lg);padding:var(--s7)';
+      box.appendChild(art); shell.appendChild(box); wrap.appendChild(shell); document.body.appendChild(wrap);
+      [].forEach.call(art.querySelectorAll('.refs li'), function (li, i) { // "[1]" markers are CSS counters
+        var pre = getComputedStyle(li, '::before'), rk = h('b', 'csh-rk', '[' + (i + 1) + ']');
+        rk.style.cssText = 'font-family:' + pre.fontFamily + ';font-size:' + pre.fontSize + ';font-weight:' + pre.fontWeight + ';line-height:' + pre.lineHeight + ';color:' + pre.color;
+        li.insertBefore(rk, li.firstChild);
       });
-    }).catch(function (e) { wrap.remove(); throw e; });
+      var wms = [art].concat([].slice.call(art.querySelectorAll('.ncard'))).map(wmPrep);
+      return Promise.all(wms.concat([(document.fonts && document.fonts.ready) || null])).then(function () {
+        var cr = box.getBoundingClientRect(), imgs = new Map(), jobs = [];
+        [].forEach.call(box.querySelectorAll('svg'), function (s) { var r = s.getBoundingClientRect(); if (r.width && r.height && !s.parentElement.closest('svg')) jobs.push(svgImage(s, r).then(function (im) { if (im) imgs.set(s, im); })); });
+        return Promise.all(jobs).then(function () {
+          var FH = css('--font-head') || 'monospace', CW = cr.width + 2 * PAD, footH = 44, CH = cr.height + 2 * PAD + footH;
+          var cv = document.createElement('canvas'); cv.width = Math.round(CW * S); cv.height = Math.round(CH * S);
+          var ctx = cv.getContext('2d'); ctx.scale(S, S);
+          ctx.fillStyle = css('--bg') || '#0B0F14'; ctx.fillRect(0, 0, CW, CH);
+          paintNode(ctx, box, { x: cr.left - PAD, y: cr.top - PAD }, imgs, 1);
+          var fy = PAD + cr.height + 18, plain = inf.url.replace(/^https?:\/\//, '');
+          ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD, fy + 0.5); ctx.lineTo(CW - PAD, fy + 0.5); ctx.stroke();
+          ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.font = '600 12px ' + FH; ctx.fillStyle = css('--muted');
+          var url = plain, maxW = CW - 2 * PAD - 150; while (ctx.measureText(url).width > maxW && url.length > 20) url = url.slice(0, -2); if (url !== plain) url += '\u2026';
+          ctx.fillText(url, PAD, fy + 24);
+          ctx.textAlign = 'right'; ctx.font = '800 12px ' + FH; ctx.fillStyle = css('--brand'); ctx.fillText('TwoComma News', CW - PAD, fy + 24);
+          wrap.remove();
+          return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('PNG encode failed')); }, 'image/png'); });
+        });
+      }).catch(function (e) { wrap.remove(); throw e; });
+    });
   }
 
   /* ---------- deep link: <day page>#<item id> scrolls to the story and highlights it ---------- */
@@ -268,8 +298,7 @@
   function queueScan() { if (scanQ) return; scanQ = true; requestAnimationFrame(function () { scanQ = false; scan(); }); }
   function init() {
     scan();
-    var v = document.getElementById('view') || document.body;
-    new MutationObserver(queueScan).observe(v, { childList: true, subtree: true });
+    new MutationObserver(queueScan).observe(document.body, { childList: true, subtree: true });
     deepLink(15000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); }); else setTimeout(init, 0);
