@@ -8,7 +8,7 @@ Open it at [/learn/](./index.html). The course is at [/learn/math/k/](./math/k/i
 
 - Pick a picture name. Several children can share one device. There is no account.
 - Walk a level path. Lessons unlock in order. The next land opens when the unit check is passed (at least 8 of 10 without being shown the answer).
-- Hear every prompt. A speaker button repeats it. A mute button silences auto-speech and sounds. The speaker button still reads the line.
+- Hear every prompt in a recorded voice. A speaker button repeats it. A mute button silences auto-speech and sounds. The speaker button still reads the line.
 - Pause, leave, and come back. The same question is restored, including a hint already earned. Stars and stickers are kept.
 - A grown-up holds the Grown-ups button, then answers an adult arithmetic question. That page shows skill bars, time played, erase, and a JSON code to move progress to another device.
 
@@ -29,6 +29,10 @@ Questions are generated, so a replay is not the same set. A run of first-try ans
 | `js/main.js` | Map, play, pause, profiles, grown-up page. |
 | `js/store.js` | Profiles, autosave, export and import. |
 | `js/progress.js` | Stars, mastery gate, difficulty. |
+| `js/speech.js` | Plays the recorded line for a text, one at a time. Device voice only if a line has no clip. |
+| `js/voice-clips.js` | Generated list of recorded line ids. |
+| `audio/*.mp3` | One clip per spoken line, named by `hashString(text)` as 8 hex digits. |
+| `tests/voice.test.mjs` | Every line the lessons can say has a clip, and every clip is listed. |
 | `tests/generators.test.mjs` | Node tests. No browser. |
 | `tests/e2e.mjs` | Browser tests. Needs Playwright and a local static server. |
 
@@ -116,7 +120,7 @@ The approach in the trial is CPA: objects first, then frames, bonds, and the num
 Generators, answer keys, scaffolds, the mastery gate, and export:
 
 ```bash
-node --test learn/tests/generators.test.mjs
+node --test learn/tests/generators.test.mjs learn/tests/voice.test.mjs
 ```
 
 Each playable lesson is generated 40 times at each of 3 difficulties. The check requires: the answer matches the objects, exactly one choice is right, a distractor never equals the answer, a sort is a real partition, a bond's parts add up, a pattern has one legal next step, and the spoken line does not give away a hidden answer. A first miss must leave a wrong choice on the screen.
@@ -134,5 +138,5 @@ That test creates a player, misses once without being shown the answer, pauses, 
 - Units after Ten Orchard are on the map and not playable.
 - Ordinals are practiced from the top so a phone can show a column without sideways scrolling. The books usually show a left-to-right line.
 - Money, when it is built, should follow Dimensions Math KB's US coins. A Singapore-coin variant is not in this trial.
-- Speech uses the device voice. If the browser has no speech engine, the speaker button does nothing and the pictures still work.
+- Speech is pre-recorded (voice created with Grok): 400 clips, one per line the trial can say, about 6.4 MB, fetched from this site only, lesson by lesson. A changed or new spoken line needs a new clip. `tests/voice.test.mjs` fails until it has one, and until then the device voice reads it.
 - There is no service worker. After the page has loaded it does not call the network. A refresh while offline needs the browser cache.
