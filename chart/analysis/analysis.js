@@ -31,9 +31,15 @@
     var ut = d.toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) + ' UTC';
     return h('time', { datetime: iso, cls: 'stamp' }, [h('span', { text: pt }), ' · ', h('span', { text: ut })]);
   }
-  function titleOf(p) { return p.title || (p.for_date ? 'Macro read for ' + C.day(p.for_date) : 'Macro read'); }
+  /* Title: always 'Macro read for <Ddd>, <Mon> <D>, <YYYY>' from the post's market day (for_date), whatever title text was stored. */
+  var FD = /^\d{4}-\d{2}-\d{2}$/;
+  function titleOf(p) { return p.for_date && FD.test(p.for_date) ? 'Macro read for ' + C.day(p.for_date) : (p.title || 'Macro read'); }
+  var DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  function dayCls(p) { if (!(p.for_date && FD.test(p.for_date))) return ''; var d = new Date(p.for_date + 'T12:00:00Z'); return isNaN(d) ? '' : ' ' + DOW[d.getUTCDay()]; }
   function titleEl(p, tag) {
-    var t = h(tag, { text: titleOf(p) }); if (p.sample) t.appendChild(h('span', { cls: 'smp', text: 'SAMPLE, not real' }));
+    var t = h(tag), s = titleOf(p), m = /^(Macro read for) (.+)$/.exec(s);
+    /* narrow screens: keep the date together so a wrapped title breaks after "Macro read for", not before the year */
+    if (m) { t.appendChild(document.createTextNode(m[1] + ' ')); t.appendChild(h('span', { cls: 'nw', text: m[2] })); } else t.textContent = s; if (p.sample) t.appendChild(h('span', { cls: 'smp', text: 'SAMPLE, not real' }));
     return t;
   }
   /* One-line headline for an older post: its opening **bold lead-in** if it starts with one, else its first sentence/line; markup removed. */
@@ -49,7 +55,7 @@
   function keyOf(p) { return String(p.id || p.posted_at || p.for_date || ''); }
   var openKeys = {}; /* older posts the visitor expanded; kept across the 5-minute refresh */
   function mini(p) {
-    var k = keyOf(p), d = h('details', { cls: 'mini' });
+    var k = keyOf(p), d = h('details', { cls: 'mini' + dayCls(p) });
     if (openKeys[k]) d.open = true;
     d.addEventListener('toggle', function () { if (d.open) openKeys[k] = true; else delete openKeys[k]; });
     var sum = h('summary', { cls: 'mini-h' }, [
@@ -65,7 +71,7 @@
     var posts = (d && d.posts || []).slice().sort(function (a, b) { return new Date(b.posted_at) - new Date(a.posted_at); });
     if (!posts.length) { root.appendChild(h('p', { cls: 'empty-s', text: 'No analysis posted yet.' })); stat.textContent = ''; return; }
     var cur = posts[0], older = posts.slice(1);
-    var main = h('article', { cls: 'post cur' }, [titleEl(cur, 'h2'), stamp(cur.posted_at), body(cur.body)]);
+    var main = h('article', { cls: 'post cur' + dayCls(cur) }, [titleEl(cur, 'h2'), stamp(cur.posted_at), body(cur.body)]);
     if (!older.length) { root.appendChild(main); }
     else {
       var rail = h('aside', { cls: 'earlier', 'aria-label': 'Earlier analysis' }, [h('h2', { cls: 'earlier-h', text: 'Earlier' })]);

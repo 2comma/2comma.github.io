@@ -19,3 +19,18 @@
 .mini[open] .mini-lead{display:none}
 .mini .post-b{padding:0 12px 4px;border-top:1px solid var(--line);padding-top:10px}
 .mini .post-b p,.mini .post-b ul{font-size:var(--fs-sm)}
+/* Day-of-week colours, same scheme as TwoComma News: class mon..sun from the post's market day sets --day.
+   Main card: TCN news-card style (6px top bar in the day colour, fill tinted 6% with the day colour).
+   Earlier mini-cards: TCN earlier-card style (5px left bar, fill tinted 10%, border 35% day colour). Titles take the day colour (--day-ink).
+   Light mode: bars keep TCN's exact colours; title text uses a slightly darker shade of the same hue where TCN's colour is under WCAG AA 4.5:1 on the tinted card. */
+.mon{--day:var(--d-mon)}.tue{--day:var(--d-tue)}.wed{--day:var(--d-wed)}.thu{--day:var(--d-thu)}.fri{--day:var(--d-fri)}.sat{--day:var(--d-sat)}.sun{--day:var(--d-sun)}
+:root[data-theme=light] .sun{--day:#00905A}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]) .sun{--day:#00905A}}
+.mon,.tue,.wed,.thu,.fri,.sat,.sun{--day-ink:var(--day)}
+:root[data-theme=light] .mon{--day-ink:#1D69C7}:root[data-theme=light] .thu{--day-ink:#C1343A}:root[data-theme=light] .fri{--day-ink:#AA5011}:root[data-theme=light] .sat{--day-ink:#836900}:root[data-theme=light] .sun{--day-ink:#007A4C}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]) .mon{--day-ink:#1D69C7}:root:not([data-theme=dark]) .thu{--day-ink:#C1343A}:root:not([data-theme=dark]) .fri{--day-ink:#AA5011}:root:not([data-theme=dark]) .sat{--day-ink:#836900}:root:not([data-theme=dark]) .sun{--day-ink:#007A4C}}
+.post.cur:is(.mon,.tue,.wed,.thu,.fri,.sat,.sun){border-top:6px solid var(--day);background:color-mix(in srgb,var(--day) 6%,var(--surface))}
+.post.cur:is(.mon,.tue,.wed,.thu,.fri,.sat,.sun) h2{color:var(--day-ink)}
+.mini:is(.mon,.tue,.wed,.thu,.fri,.sat,.sun){background:color-mix(in srgb,var(--day) 10%,var(--surface));border-color:color-mix(in srgb,var(--day) 35%,var(--line));border-left:5px solid var(--day)}
+.mini:is(.mon,.tue,.wed,.thu,.fri,.sat,.sun) .mini-top>span:first-child{color:var(--day-ink)}
+.nw{white-space:nowrap}
