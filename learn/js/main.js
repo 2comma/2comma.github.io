@@ -5,7 +5,7 @@ import { loadState, saveState, createProfile, exportText, importText } from "./s
 import { renderActivity, setFeedback, teachSpeech, answerSpeech } from "./activities.js";
 import { svg, mascot, uiIcon, avatarSvg, AVATARS } from "./icons.js";
 import { createClock } from "./clock.js";
-import { speak, cancelSpeech, setSpeechMuted } from "./speech.js";
+import { speak, cancelSpeech, setSpeechMuted, preloadSpeech } from "./speech.js";
 import { playOk, playAgain, playWin, setSfxMuted, unlockSfx } from "./sfx.js";
 import { hashString } from "./rng.js";
 
@@ -119,8 +119,29 @@ function renderPlay() {
   if (session && session.clock) session.clock.clear();
   hideOverlay();
   renderActivity(screen, view());
+  preloadLines();
   if (session.phase === "demo") speak(teachSpeech(session.item));
   else if (!session.misses) speak(session.item.speak);
+}
+
+const FIXED_LINES = ["Yes!", "This one.", "Look again.", "You did it!", "Nice try. You can play it again."];
+
+function itemLines(item) {
+  if (!item) return [];
+  return [item.speak, teachSpeech(item), item.hint1, item.hint2];
+}
+
+/** Fetch this item's clips and the next item's, so the voice starts without a wait. */
+function preloadLines() {
+  const lines = FIXED_LINES.concat(itemLines(session.item));
+  try {
+    const nextIndex = session.phase === "demo" ? 0 : (session.index | 0) + 1;
+    if (nextIndex < session.lesson.practice) {
+      const seed = hashString(session.attemptId + ":" + session.lesson.id + ":" + nextIndex);
+      lines.push.apply(lines, itemLines(generate(specFor(session.lesson), seed >>> 0, session.difficulty)));
+    }
+  } catch (e) { /* preload is best effort */ }
+  preloadSpeech(lines);
 }
 
 function hideOverlay() {
