@@ -82,11 +82,13 @@ assert((await page.getByTestId("prompt").innerText()).trim() === prompt, "reload
 assert((await page.getByTestId("hint").innerText()).trim().length > 0, "reload lost the hint");
 assert(await page.locator(".is-yes").count() === 0, "reload revealed the answer");
 
-for (let i = 0; i < 4; i++) {
+const TOTAL = await page.locator(".dot").count();
+assert(TOTAL === 10, "expected 10 practice dots, got " + TOTAL);
+for (let i = 0; i < TOTAL; i++) {
   const text = (await page.getByTestId("prompt").innerText()).trim();
   const pick = text.indexOf("left") >= 0 ? "left" : "right";
   await page.locator('button[data-side="' + pick + '"]').click();
-  if (i < 3) {
+  if (i < TOTAL - 1) {
     await page.waitForFunction(() => {
       const f = document.querySelector('[data-testid="feedback"]');
       return f && f.textContent.indexOf("Yes") >= 0;

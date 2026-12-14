@@ -1,13 +1,13 @@
 # TwoComma Learn
 
-Kindergarten math, in the browser. The first course follows **Singapore Math** kindergarten and is a trial of about **98 minutes** of play. Nothing is loaded from another site. Progress stays in `localStorage` on the device.
+Kindergarten math, in the browser. The first course follows **Singapore Math** kindergarten and is a trial of about **80 minutes** of play. Nothing is loaded from another site. Progress stays in `localStorage` on the device.
 
 Open it at [/learn/](./index.html). The course is at [/learn/math/k/](./math/k/index.html).
 
 ## What a child can do
 
 - Pick a picture name. Several children can share one device. There is no account.
-- Walk a level path. Lessons unlock in order. The next land opens when the unit check is passed (at least 5 of 6 without being shown the answer).
+- Walk a level path. Lessons unlock in order. The next land opens when the unit check is passed (at least 8 of 10 without being shown the answer).
 - Hear every prompt. A speaker button repeats it. A mute button silences auto-speech and sounds. The speaker button still reads the line.
 - Pause, leave, and come back. The same question is restored, including a hint already earned. Stars and stickers are kept.
 - A grown-up holds the Grown-ups button, then answers an adult arithmetic question. That page shows skill bars, time played, erase, and a JSON code to move progress to another device.
@@ -42,49 +42,49 @@ Questions are generated, so a replay is not the same set. A run of first-try ans
 
 Do not add a CDN, a font host, analytics, or a backend. The work network this site is used on blocks most other domains.
 
-## Trial, about 98 minutes
+## Trial, about 80 minutes
 
-Estimates are a first play with the voice on. A retry makes it longer. Drag lessons are counted a little longer than tap lessons.
+Every lesson is a short demo, then 10 fresh questions (the unit checks are 10 too), then a sticker. Estimates are a first play at a 5 to 6 year old pace with the voice on: about 14 to 20 seconds for a tap question and 30 to 40 seconds for a drag or fill question, plus 15% for misses and pauses. They are computed in js/curriculum.js (estimateMinutes), not guessed. A retry makes it longer.
 
-### Unit 1. Sort Garden — Match, Sort, and Classify (33 min)
+### Unit 1. Sort Garden — Match, Sort, and Classify (27 min)
 
 Dimensions Math KA, Chapter 1. Earlybird Kindergarten Mathematics Standards Edition, Book A Unit 1.
 
 | Lesson | Minutes | What the child does |
 |---|---|---|
-| Left and right | 5 | Tap the picture on the left or the right. |
-| Which is different? | 5 | Tap the one that does not match. |
-| Sort | 6 | Drag by color, shape, or size. |
-| What repeats? | 5 | Finish an AB, ABC, or AABB pattern. Earlybird teaches patterns as Book A Unit 6. This is the first slice. The rest of that unit is still locked. |
-| What goes together? | 5 | Pick the partner (sock and shoe, and so on). |
-| Garden check | 7 | Mix of the five. Pass to open Five Pond. |
+| Left and right | 3 | Tap the picture on the left or the right. |
+| Which is different? | 4 | Tap the one that does not match. |
+| Sort | 8 | Drag by color, shape, or size. |
+| What repeats? | 4 | Finish an AB, ABC, or AABB pattern. Earlybird teaches patterns as Book A Unit 6. This is the first slice. The rest of that unit is still locked. |
+| What goes together? | 3 | Pick the partner (sock and shoe, and so on). |
+| Garden check | 5 | Mix of the five. Pass to open Five Pond. |
 
-### Unit 2. Five Pond — Numbers to 5 (35 min)
+### Unit 2. Five Pond — Numbers to 5 (30 min)
 
 Dimensions Math KA, Chapter 2. Earlybird Book A Unit 2.
 
 | Lesson | Minutes | What the child does |
 |---|---|---|
-| Count to 5 | 6 | Count a set, including zero, or match a numeral to a group. |
-| See it fast | 5 | A short flash, then say how many (subitizing to 5). |
+| Count to 5 | 4 | Count a set, including zero, or match a numeral to a group. |
+| See it fast | 4 | A short flash, then say how many (subitizing to 5). |
 | Five-frame | 6 | Fill a five-frame, or read one. |
-| More or fewer | 5 | Picture graph: more, fewer, or the same. |
-| Two parts | 6 | A number bond to 5. Concrete preview of Dimensions Math KB Chapter 8. Bonds through 10 stay locked. |
-| Pond check | 7 | Pass to open Ten Orchard. |
+| More or fewer | 4 | Picture graph: more, fewer, or the same. |
+| Two parts | 7 | A number bond to 5. Concrete preview of Dimensions Math KB Chapter 8. Bonds through 10 stay locked. |
+| Pond check | 5 | Pass to open Ten Orchard. |
 
-### Unit 3. Ten Orchard — Numbers to 10 (30 min)
+### Unit 3. Ten Orchard — Numbers to 10 (25 min)
 
 Dimensions Math KA, Chapter 3. Earlybird Book A Unit 3. Ordinals here are the start of Earlybird Book A Unit 4 (Order).
 
 | Lesson | Minutes | What the child does |
 |---|---|---|
-| Count to 10 | 6 | Count and match numerals through 10. |
+| Count to 10 | 4 | Count and match numerals through 10. |
 | Ten-frame | 6 | Fill a ten-frame, or read one. |
 | First, next, last | 5 | Ordinal places from the top, through 10th on harder items. |
-| One more | 6 | A picture story, then a hop on a number line. |
-| Orchard check | 7 | Mix of the four. |
+| One more | 5 | A picture story, then a hop on a number line. |
+| Orchard check | 5 | Mix of the four. |
 
-**98 minutes** in all (33 + 35 + 30).
+**82 minutes** in all (27 + 30 + 25).
 
 ## The rest of the year
 

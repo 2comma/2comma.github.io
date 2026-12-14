@@ -2,8 +2,28 @@
  * Kindergarten map.
  * Spine: Dimensions Math KA/KB (Singapore Math Inc.).
  * Crosswalk: Earlybird Kindergarten Mathematics Standards Edition.
- * Trial lessons are the opening of KA (chapters 1–3), about 90–120 minutes.
+ * Trial lessons are the opening of KA (chapters 1–3). See estimateMinutes() for the length.
  */
+
+/**
+ * Honest first-play estimate for a 5 to 6 year old with the voice on.
+ * Seconds per practice item by generator: reading the prompt aloud, thinking, tapping or dragging.
+ * Misses, pauses, and the Done button add a 15% allowance. A demo and a celebration are added once.
+ */
+const SECONDS_PER_ITEM = {
+  position: 14, odd: 16, sort: 40, pattern: 18, match: 14,
+  count: 16, subitize: 16, frame: 27, compare: 18, bond: 32,
+  ordinal: 20, "one-more": 20,
+};
+const DEMO_SECONDS = 25;
+const CELEBRATE_SECONDS = 15;
+const ALLOWANCE = 1.15;
+export const PRACTICE_ITEMS = 10;
+
+export function estimateMinutes(gens, practice) {
+  const per = gens.reduce((sum, g) => sum + SECONDS_PER_ITEM[g], 0) / gens.length;
+  return Math.round(((DEMO_SECONDS + practice * per) * ALLOWANCE + CELEBRATE_SECONDS) / 60);
+}
 
 const position = { gen: "position", params: { skill: "position-left-right" } };
 const odd = { gen: "odd", params: { skill: "same-different" } };
@@ -54,12 +74,12 @@ export const course = {
       earlybird: "Earlybird A, Unit 1",
       objective: "Left and right, same and different, sorting, partners, and a first repeating pattern.",
       lessons: [
-        lesson("u1-left", "Left and right", 5, "leaf", "Concrete", position),
-        lesson("u1-odd", "Which is different?", 5, "bug", "Concrete", odd),
-        lesson("u1-sort", "Sort", 6, "flower", "Concrete", sort),
-        lesson("u1-pattern", "What repeats?", 5, "rainbow", "Pictorial", pattern, "First AB patterns. Earlybird teaches patterns fully in Book A Unit 6; that land is still ahead."),
-        lesson("u1-match", "What goes together?", 5, "bee", "Concrete", match),
-        boss("u1-boss", "Garden check", 7, "crown", [position, odd, sort, pattern, match]),
+        lesson("u1-left", "Left and right", "leaf", "Concrete", position),
+        lesson("u1-odd", "Which is different?", "bug", "Concrete", odd),
+        lesson("u1-sort", "Sort", "flower", "Concrete", sort),
+        lesson("u1-pattern", "What repeats?", "rainbow", "Pictorial", pattern, "First AB patterns. Earlybird teaches patterns fully in Book A Unit 6; that land is still ahead."),
+        lesson("u1-match", "What goes together?", "bee", "Concrete", match),
+        boss("u1-boss", "Garden check", "crown", [position, odd, sort, pattern, match]),
       ],
     },
     {
@@ -72,12 +92,12 @@ export const course = {
       earlybird: "Earlybird A, Unit 2",
       objective: "Count, read, and show 0 to 5, including zero, five-frames, picture graphs, and parts.",
       lessons: [
-        lesson("u2-count", "Count to 5", 6, "apple", "Concrete", count5),
-        lesson("u2-flash", "See it fast", 5, "star", "Concrete", flash),
-        lesson("u2-frame", "Five-frame", 6, "ball", "Pictorial", frame5),
-        lesson("u2-graph", "More or fewer", 5, "fish", "Pictorial", graph),
-        lesson("u2-parts", "Two parts", 6, "heart", "Pictorial", bond, "Concrete number bonds to 5. The full bonds chapter is Dimensions Math KB Chapter 8."),
-        boss("u2-boss", "Pond check", 7, "moon", [count5, flash, frame5, graph, bond]),
+        lesson("u2-count", "Count to 5", "apple", "Concrete", count5),
+        lesson("u2-flash", "See it fast", "star", "Concrete", flash),
+        lesson("u2-frame", "Five-frame", "ball", "Pictorial", frame5),
+        lesson("u2-graph", "More or fewer", "fish", "Pictorial", graph),
+        lesson("u2-parts", "Two parts", "heart", "Pictorial", bond, "Concrete number bonds to 5. The full bonds chapter is Dimensions Math KB Chapter 8."),
+        boss("u2-boss", "Pond check", "moon", [count5, flash, frame5, graph, bond]),
       ],
     },
     {
@@ -90,11 +110,11 @@ export const course = {
       earlybird: "Earlybird A, Unit 3 (ordinals begin Earlybird A Unit 4)",
       objective: "Count and read to 10, ten-frames, ordinals from the top, and one more with stories and a number line.",
       lessons: [
-        lesson("u3-count", "Count to 10", 6, "cat", "Concrete", count10),
-        lesson("u3-frame", "Ten-frame", 6, "frog", "Pictorial", frame10),
-        lesson("u3-order", "First, next, last", 5, "bird", "Concrete", ordinal),
-        lesson("u3-more", "One more", 6, "sun", "Abstract", more),
-        boss("u3-boss", "Orchard check", 7, "crown", [count10, frame10, ordinal, more]),
+        lesson("u3-count", "Count to 10", "cat", "Concrete", count10),
+        lesson("u3-frame", "Ten-frame", "frog", "Pictorial", frame10),
+        lesson("u3-order", "First, next, last", "bird", "Concrete", ordinal),
+        lesson("u3-more", "One more", "sun", "Abstract", more),
+        boss("u3-boss", "Orchard check", "crown", [count10, frame10, ordinal, more]),
       ],
     },
     soon("u4", "Shapes and Solids", "Shape Lake", "thu",
@@ -144,18 +164,18 @@ export const course = {
     soon("u15", "Money", "Coin Cove", "mon",
       "Dimensions Math KB, Chapter 14",
       "Earlybird B, Unit 20",
-      "Name coins and know that a penny is 1, a nickel is 5, and a dime is 10."),
+      "Name coins and know that a penny is 1, a nickel is 5, a dime is 10, and meet the quarter."),
   ],
 };
 
-function lesson(id, title, minutes, sticker, cpa, spec, note) {
+function lesson(id, title, sticker, cpa, spec, note) {
   return {
     id,
     title,
-    minutes,
+    minutes: estimateMinutes([spec.gen], PRACTICE_ITEMS),
     sticker,
     cpa,
-    practice: 4,
+    practice: PRACTICE_ITEMS,
     gen: spec.gen,
     params: spec.params,
     skill: spec.params.skill,
@@ -163,17 +183,17 @@ function lesson(id, title, minutes, sticker, cpa, spec, note) {
   };
 }
 
-function boss(id, title, minutes, sticker, mix) {
+function boss(id, title, sticker, mix) {
   return {
     id,
     title,
-    minutes,
+    minutes: estimateMinutes(mix.map((m) => m.gen), PRACTICE_ITEMS),
     sticker,
     cpa: "Review",
-    practice: 6,
+    practice: PRACTICE_ITEMS,
     boss: true,
     mix,
-    note: "Pass with at least 5 of 6 to open the next land. You can try again.",
+    note: "Pass with at least 8 of 10 to open the next land. You can try again.",
   };
 }
 
