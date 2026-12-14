@@ -30,6 +30,15 @@ export const PAIRS = [
   ["cloud", "umbrella"],
   ["bowl", "spoon"],
 ];
+// Things a child could reasonably pair with the picture even though the book does not.
+const BLOCKED_WITH = {
+  bee: ["nest", "bird"],
+  bird: ["flower", "bee"],
+  flower: ["bird", "nest", "cloud"],
+  nest: ["bee", "flower", "cloud"],
+  cloud: ["flower", "bird", "bee", "nest"],
+  umbrella: ["bird", "bee"],
+};
 const ORDINAL = [
   "",
   "first",
@@ -215,11 +224,13 @@ function genFrame(rng, difficulty, params) {
       secretNumber: n,
     });
   }
-  const speak = n === 1 ? "Put 1 counter in the frame." : "Put " + n + " counters in the frame.";
-  return Object.assign(base(params.skill, "Fill the frame", speak, [
-    "One counter in each box.",
-    "Count the boxes you filled.",
-  ]), {
+  const speak = n === 0
+    ? "Put 0 counters in the frame. Zero means none, so leave it empty and tap Done."
+    : n === 1 ? "Put 1 counter in the frame." : "Put " + n + " counters in the frame.";
+  const hints = n === 0
+    ? ["Zero means none.", "Leave every box empty, then tap Done."]
+    : ["One counter in each box.", "Count the boxes you filled."];
+  return Object.assign(base(params.skill, "Fill the frame", speak, hints), {
     type: "frame",
     frameSize: size,
     target: n,
@@ -419,7 +430,8 @@ function genMatch(rng, difficulty, params) {
   const flip = rng() < 0.5;
   const anchor = flip ? pair[1] : pair[0];
   const partner = flip ? pair[0] : pair[1];
-  const pool = shuffle(rng, PAIRS.flat().filter((id) => id !== anchor && id !== partner));
+  const blocked = BLOCKED_WITH[anchor] || [];
+  const pool = shuffle(rng, PAIRS.flat().filter((id) => id !== anchor && id !== partner && blocked.indexOf(id) < 0));
   const want = difficulty <= 1 ? 1 : difficulty === 2 ? 2 : 3;
   const others = pool.slice(0, want);
   const choiceIds = shuffle(rng, [partner].concat(others));
@@ -717,6 +729,7 @@ function checkPick(item, p) {
     const icons = (item.choices || []).map((c) => c.icon);
     if (icons.filter((id) => id === item.partner).length !== 1) p.push("partner choices");
     if (icons.indexOf(item.anchor) >= 0) p.push("anchor is a choice");
+    if ((BLOCKED_WITH[item.anchor] || []).some((id) => icons.indexOf(id) >= 0)) p.push("confusable distractor");
     if (!knownIcon(item.anchor) || !knownIcon(item.partner)) p.push("pair icon");
     const low = (item.speak || "").toLowerCase();
     if (low.indexOf(item.partner) >= 0) p.push("speak names partner");

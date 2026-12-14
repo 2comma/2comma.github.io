@@ -74,28 +74,44 @@ function attachToken(tokenNode, view, place) {
       tokenNode.style.width = "";
       tokenNode.style.height = "";
       tokenNode.style.zIndex = "";
+      ev.__handled = true;
       if (moved) {
         tokenNode.style.pointerEvents = "none";
         const hit = document.elementFromPoint(ev.clientX, ev.clientY);
         tokenNode.style.pointerEvents = "";
         const zone = hit && hit.closest("[data-drop]");
         if (zone) place(tokenNode, zone);
-      } else {
-        const root = tokenNode.closest(".activity");
-        if (root) {
-          root.querySelectorAll(".token.is-pick").forEach((n) => n.classList.remove("is-pick"));
-          tokenNode.classList.add("is-pick");
-          root._picked = tokenNode;
-        }
-      }
+      } else togglePick(tokenNode);
     }
     tokenNode.addEventListener("pointermove", move);
     tokenNode.addEventListener("pointerup", up);
   });
+  tokenNode.setAttribute("tabindex", "0");
+  tokenNode.setAttribute("role", "button");
+  tokenNode.setAttribute("aria-label", "Piece. Press Enter, then choose where it goes.");
+  tokenNode.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (blocked(view)) return;
+    togglePick(tokenNode);
+  });
+}
+
+function togglePick(tokenNode) {
+  const root = tokenNode.closest(".activity");
+  if (!root) return;
+  const was = root._picked === tokenNode;
+  root.querySelectorAll(".token.is-pick").forEach((n) => n.classList.remove("is-pick"));
+  root._picked = null;
+  if (!was) {
+    tokenNode.classList.add("is-pick");
+    root._picked = tokenNode;
+  }
 }
 
 function zoneTap(zone, view, place) {
-  zone.addEventListener("pointerup", () => {
+  function drop() {
     if (blocked(view)) return;
     const root = zone.closest(".activity");
     const picked = root && root._picked;
@@ -103,6 +119,17 @@ function zoneTap(zone, view, place) {
     place(picked, zone);
     picked.classList.remove("is-pick");
     if (root) root._picked = null;
+  }
+  zone.addEventListener("pointerup", (e) => {
+    if (e.__handled) return;
+    drop();
+  });
+  zone.setAttribute("tabindex", "0");
+  zone.setAttribute("role", "group");
+  zone.addEventListener("keydown", (e) => {
+    if (e.target !== zone || (e.key !== "Enter" && e.key !== " ")) return;
+    e.preventDefault();
+    drop();
   });
 }
 
@@ -139,7 +166,9 @@ function mark(el, on) {
 
 export function teachSpeech(item) {
   if (!item) return "Watch Pip.";
-  if (item.type === "frame") return "Put " + item.target + " counters in the frame, like this.";
+  if (item.type === "frame") return item.target === 0
+    ? "Zero means none. Leave the frame empty, like this."
+    : "Put " + item.target + " counters in the frame, like this.";
   if (item.type === "bond") return "The other part is " + item.answer + ".";
   if (item.type === "sort") return "Each one goes in the matching box.";
   if (item.type === "pattern") return "The pattern comes next, like this.";

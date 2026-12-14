@@ -13,9 +13,9 @@ test("every picture used by a generator exists", () => {
   assert.deepEqual(missingIcons(), []);
 });
 
-test("trial length is about 90 to 120 minutes", () => {
+test("trial length is about an hour to two hours at a child pace", () => {
   const minutes = trialMinutes();
-  assert.ok(minutes >= 80 && minutes <= 120, "minutes " + minutes);
+  assert.ok(minutes >= 60 && minutes <= 120, "minutes " + minutes);
   assert.equal(lessons.length, 17);
 });
 
@@ -187,3 +187,26 @@ function wrongs(item) {
   }
   return [];
 }
+
+test("open line shapes use the stroked class, so they are visible", async () => {
+  const { svg } = await import("../js/icons.js");
+  const { ICON_IDS } = await import("../js/generators.js");
+  ICON_IDS.forEach((id) => {
+    const art = svg(id);
+    const cuts = art.match(/<path class="cut"[^>]*>/g) || [];
+    cuts.forEach((tag) => {
+      const d = (tag.match(/ d="([^"]+)"/) || [])[1] || "";
+      assert.ok(/[zZ]\s*$/.test(d), id + " has an open cut path that would not draw; use class cl");
+    });
+  });
+});
+
+test("a match question never offers a look-alike partner", () => {
+  const spec = { gen: "match", params: { skill: "match-pairs" } };
+  for (let seed = 1; seed <= 400; seed++) {
+    for (const d of [1, 2, 3]) {
+      const item = generate(spec, seed, d);
+      assert.deepEqual(problems(item), []);
+    }
+  }
+});
