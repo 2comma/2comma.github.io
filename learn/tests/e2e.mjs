@@ -52,7 +52,7 @@ await page.goto(BASE + "/learn/", { waitUntil: "networkidle" });
 await shoot("landing", true);
 
 await page.goto(BASE + "/learn/math/k/", { waitUntil: "networkidle" });
-await page.getByTestId("avatar-fox").click();
+await page.getByTestId("avatar-rat").click();
 await page.getByTestId("name").fill("Ada");
 await page.getByTestId("play").click();
 assert(await page.getByTestId("lesson-u1-left").getAttribute("data-state") === "open", "first lesson closed");

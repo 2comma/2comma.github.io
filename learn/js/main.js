@@ -3,7 +3,7 @@ import { generate, grade, applyScaffold } from "./generators.js";
 import { lessonStatus, starsFor, bossPassed, nextDifficulty, applyResolved, completeLesson, emptyCourse } from "./progress.js";
 import { loadState, saveState, createProfile, exportText, importText } from "./store.js";
 import { renderActivity, setFeedback, teachSpeech, answerSpeech } from "./activities.js";
-import { svg, mascot, uiIcon, avatarSvg, AVATARS } from "./icons.js";
+import { svg, mascot, uiIcon, avatarSvg, AVATARS, AVATAR_NAMES, DEFAULT_AVATAR, avatarId } from "./icons.js";
 import { createClock } from "./clock.js";
 import { speak, cancelSpeech, setSpeechMuted, preloadSpeech } from "./speech.js";
 import { playOk, playAgain, playWin, setSfxMuted, unlockSfx } from "./sfx.js";
@@ -522,15 +522,16 @@ function showProfiles() {
 }
 
 function newFace() {
-  let avatar = "fox";
+  let avatar = DEFAULT_AVATAR;
   const box = h("form", { class: "newface" });
   const faces = h("div", { class: "faces" });
   AVATARS.forEach((id) => {
-    const b = h("button", { type: "button", class: "face" + (id === avatar ? " on" : ""), "data-testid": "avatar-" + id });
+    const b = h("button", { type: "button", class: "face" + (id === avatar ? " on" : ""), "data-testid": "avatar-" + id, "aria-label": AVATAR_NAMES[id], "aria-pressed": id === avatar ? "true" : "false" });
     b.appendChild(avatarEl(id));
     b.addEventListener("click", () => {
       avatar = id;
-      faces.querySelectorAll(".face").forEach((n) => n.classList.remove("on"));
+      faces.querySelectorAll(".face").forEach((n) => { n.classList.remove("on"); n.setAttribute("aria-pressed", "false"); });
+      b.setAttribute("aria-pressed", "true");
       b.classList.add("on");
     });
     faces.appendChild(b);
@@ -542,7 +543,7 @@ function newFace() {
   box.appendChild(go);
   box.addEventListener("submit", (e) => {
     e.preventDefault();
-    const picked = AVATARS.indexOf(avatar) >= 0 ? avatar : "fox";
+    const picked = avatarId(avatar);
     const label = name.value.trim() || picked.charAt(0).toUpperCase() + picked.slice(1);
     state = createProfile(state, { name: label, avatar: picked });
     persist();

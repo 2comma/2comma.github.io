@@ -1,6 +1,6 @@
 /** Profiles live in localStorage. No account, no network. */
 import { emptyCourse } from "./progress.js";
-import { AVATARS } from "./icons.js";
+import { avatarId } from "./icons.js";
 
 export const KEY = "learn-progress-v1";
 
@@ -108,7 +108,7 @@ export function normalize(data) {
     profiles[id] = {
       id,
       name: cleanName(src.name) || "Friend",
-      avatar: AVATARS.indexOf(src.avatar) >= 0 ? src.avatar : "fox",
+      avatar: avatarId(src.avatar),
       courses: { "math-k": course },
     };
   });
@@ -124,7 +124,7 @@ export function createProfile(state, input) {
   const profile = {
     id,
     name: cleanName(input && input.name) || "Friend",
-    avatar: input && AVATARS.indexOf(input.avatar) >= 0 ? input.avatar : "fox",
+    avatar: avatarId(input && input.avatar),
     courses: { "math-k": emptyCourse() },
   };
   return {
