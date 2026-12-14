@@ -20,6 +20,7 @@ button,.go,.choice,.tapc,.face,.node{touch-action:manipulation}
 .sz-md svg{width:48px;height:48px}
 .sz-lg svg{width:72px;height:72px}
 .icon .cut{fill:var(--surface)}
+.icon .cl{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .icon .ink{fill:none}
 .pip{color:var(--brand);flex:none}
 .pip svg{width:64px;height:64px}
@@ -46,6 +47,7 @@ button,.go,.choice,.tapc,.face,.node{touch-action:manipulation}
 .hold-choices .choices{visibility:hidden;pointer-events:none}
 .flash-hide .objrow{visibility:hidden}
 
+.objrow:empty{min-width:120px;min-height:72px;border:3px dashed var(--line);border-radius:var(--r-lg)}
 .objrow,.pattern,.line,.bank,.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
 .choice,.tapc{min-height:64px;min-width:48px;border:2px solid var(--line);border-radius:var(--r-lg);background:var(--surface);font:800 32px var(--font-head);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px}
