@@ -54,6 +54,7 @@ html.js .lsec-tg{display:inline-flex}
 .ncard .stag:hover{background:color-mix(in srgb,var(--day) 15%,transparent)}
 /* 48h window (v4b): empty state waiting for the section's last card to age out (revealed by the <head> script's injected style). */
 .empty-sec.later{display:none}
+.more-news{margin:var(--s3) 0 0}.more-news .pg{text-decoration:none;gap:var(--s2)}.more-news .pg:hover{border-color:var(--brand);color:var(--brand)}
 .lsec.wkend h2 .wk-d{color:var(--muted);font-weight:700}
 /* US glyph (Boa's filled Statue of Liberty) is visually heavier: lighter watermark. */
 .ncard.sec-us::after{opacity:calc(var(--wm-opacity) * .75)}
