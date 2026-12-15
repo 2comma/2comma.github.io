@@ -8,7 +8,8 @@
   var KT = 'chartlite-tickers-v1', KL = 'chartlite-layout-v1', KI = 'chartlite-interval-v1';
   var COLS = 12, DEF_W = 4, DEF_H = 7;
   var BINANCE = 'https://data-api.binance.vision/api/v3/';
-  var SNAP = '/chart-data/data/';
+  // Same rule as ai-modal.js: chart.twocommanews.com has no /chart-data/, so it reads the same files on 2comma.github.io (CORS *).
+  var SNAP = location.hostname === '2comma.github.io' ? '/chart-data/data/' : 'https://2comma.github.io/chart-data/data/';
   var LIVE_MS = 5000, SNAP_MS = 120000, STALE_S = 25 * 60, BARS = 400;
   var PT = 'America/Los_Angeles';
 
@@ -50,6 +51,17 @@
     return d && (t.kind !== d.kind || t.sym !== d.sym || !!t.tz !== !!d.tz || t.name !== d.name) ? Object.assign({}, d) : t;
   });
   if (!Array.isArray(tickers) || !tickers.every(valid)) tickers = DEFAULTS.map(function (d) { return Object.assign({}, d); });
+  // One-time migration (2026-12-15): saved custom boards get ORCL once, after AMZN (or at the end if AMZN was removed).
+  // The flag is set even for boards without a saved list, so a later removal of ORCL never brings it back.
+  var KO = 'chartlite-orcl-added-v1';
+  if (!load(KO, false)) {
+    if (Array.isArray(load(KT, null)) && !tickers.some(function (t) { return t.id === 'ORCL'; })) {
+      var ai = -1; tickers.forEach(function (t, i) { if (t.id === 'AMZN') ai = i; });
+      tickers.splice(ai < 0 ? tickers.length : ai + 1, 0, Object.assign({}, byId('ORCL')));
+      save(KT, tickers);
+    }
+    save(KO, true);
+  }
   var layout = load(KL, {}); if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
   var interval = load(KI, '60');
   var tfSel = document.getElementById('tf');
