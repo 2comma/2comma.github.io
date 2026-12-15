@@ -13,18 +13,24 @@ test("every picture used by a generator exists", () => {
   assert.deepEqual(missingIcons(), []);
 });
 
-test("trial length is about an hour to two hours at a child pace", () => {
+test("trial length: the first 82 minutes plus about an hour of shapes and measuring", () => {
   const minutes = trialMinutes();
-  assert.ok(minutes >= 60 && minutes <= 120, "minutes " + minutes);
-  assert.equal(lessons.length, 17);
+  const sum = (prefix) => lessons.filter((l) => l.unitId === prefix).reduce((n, l) => n + l.minutes, 0);
+  assert.equal(sum("u1") + sum("u2") + sum("u3"), 82);
+  const added = sum("u4") + sum("u6");
+  assert.ok(added >= 50 && added <= 70, "added " + added);
+  assert.equal(minutes, 82 + added);
+  assert.equal(lessons.length, 31);
 });
 
 test("map follows Dimensions order and locks the rest of the year", () => {
   assert.equal(course.units[0].source, "Dimensions Math KA, Chapter 1");
   assert.equal(course.units[1].source, "Dimensions Math KA, Chapter 2");
   assert.equal(course.units[2].source, "Dimensions Math KA, Chapter 3");
+  const trial = course.units.filter((u) => u.status === "trial").map((u) => u.source);
+  assert.deepEqual(trial, [1, 2, 3, 4, 5].map((n) => "Dimensions Math KA, Chapter " + n));
   const soon = course.units.filter((u) => u.status === "soon");
-  assert.ok(soon.length >= 12);
+  assert.ok(soon.length >= 10);
   soon.forEach((u) => {
     assert.equal(u.lessons.length, 0);
     assert.ok(u.source);
@@ -209,4 +215,85 @@ test("a match question never offers a look-alike partner", () => {
       assert.deepEqual(problems(item), []);
     }
   }
+});
+
+test("saved progress from the 17-lesson trial is kept, and the new lands open in order", () => {
+  const old = ["u1-left", "u1-odd", "u1-sort", "u1-pattern", "u1-match", "u1-boss", "u2-count", "u2-flash", "u2-frame", "u2-graph", "u2-parts", "u2-boss", "u3-count", "u3-frame", "u3-order", "u3-more", "u3-boss"];
+  assert.deepEqual(lessons.slice(0, 17).map((l) => l.id), old);
+  let p = emptyCourse();
+  old.slice(0, 16).forEach((id) => { p = completeLesson(p, { lessonId: id, stars: 3, sticker: "x", mastered: id.endsWith("boss") }); });
+  const saved = JSON.parse(JSON.stringify(p));
+  old.slice(0, 16).forEach((id) => assert.notEqual(lessonStatus(lessons, p, id), "locked", id));
+  assert.equal(lessonStatus(lessons, p, "u3-boss"), "open");
+  assert.equal(lessonStatus(lessons, p, "u4-curved"), "locked");
+  p = completeLesson(p, { lessonId: "u3-boss", stars: 2, mastered: false, sticker: "crown" });
+  assert.equal(lessonStatus(lessons, p, "u4-curved"), "locked", "a failed Orchard check keeps Shape Lake shut");
+  p = completeLesson(p, { lessonId: "u3-boss", stars: 2, mastered: true, sticker: "crown" });
+  assert.equal(lessonStatus(lessons, p, "u4-curved"), "open");
+  assert.equal(lessonStatus(lessons, p, "u4-solid"), "locked");
+  old.forEach((id) => assert.equal(p.stars[id] >= saved.stars[id] || !saved.stars[id], true));
+  const u4 = lessons.filter((l) => l.unitId === "u4");
+  u4.forEach((l) => { p = completeLesson(p, { lessonId: l.id, stars: 1, sticker: l.sticker, mastered: !!l.boss }); });
+  assert.equal(lessonStatus(lessons, p, "u6-height"), "open", "Measure Meadow follows Shape Lake (Dimensions KA Chapter 5)");
+  assert.equal(lessonStatus(lessons, p, "u6-length"), "locked");
+  const soonIds = course.units.filter((u) => u.status === "soon").map((u) => u.id);
+  assert.ok(soonIds.includes("u5"));
+  assert.ok(lessons.every((l) => !soonIds.includes(l.unitId)));
+});
+
+test("an exported code from before the update still loads with every star", () => {
+  let state = createProfile(emptyState(), { id: "p9", name: "Ivy", avatar: "owl" });
+  const c = state.profiles.p9.courses["math-k"];
+  c.completed = { "u1-left": true, "u3-boss": true };
+  c.mastered = { "u3-boss": true };
+  c.stars = { "u1-left": 3, "u3-boss": 2 };
+  c.resume = { lessonId: "u3-more", attemptId: "q", index: 4, difficulty: 2, diffStreak: 0, misses: 0, firstCorrect: 3, resolved: 4, helped: 0, seed: 12345, phase: "play", draft: null };
+  const back = importText(exportText(state)).profiles.p9.courses["math-k"];
+  assert.deepEqual(back.stars, { "u1-left": 3, "u3-boss": 2 });
+  assert.equal(back.resume.lessonId, "u3-more");
+  assert.equal(lessonStatus(lessons, back, "u4-curved"), "open");
+});
+
+test("flat shapes are named from their corners and sides, in any size or turn", async () => {
+  const { makeGeom, classifyGeom, sameShape } = await import("../js/generators.js");
+  for (const rot of [0, 20, 45, 90, 160]) {
+    for (const scale of [0.55, 0.65, 0.8, 1]) {
+      assert.equal(classifyGeom(makeGeom("square", null, rot, scale)), "square");
+      for (const a of [1.6, 1.8, 2.2]) assert.equal(classifyGeom(makeGeom("rectangle", a, rot, scale)), "rectangle");
+      for (const t of ["equal", "right", "tall"]) assert.equal(classifyGeom(makeGeom("triangle", t, rot, scale)), "triangle");
+      assert.equal(classifyGeom(makeGeom("hexagon", null, rot, scale)), "hexagon");
+    }
+  }
+  assert.equal(classifyGeom(makeGeom("circle", null, 0, 1)), "circle");
+  assert.equal(classifyGeom({ t: "poly", pts: [[0, 0], [24, 0], [24, 20], [0, 20]] }), "unclear", "a nearly square rectangle is never used");
+  assert.equal(sameShape(makeGeom("rectangle", 1.6, 0, 1), makeGeom("rectangle", 2.2, 0, 1)), false);
+  assert.equal(sameShape(makeGeom("rectangle", 1.8, 0, 1), makeGeom("rectangle", 1.8, 90, 0.55)), true);
+  assert.equal(sameShape(makeGeom("triangle", "equal", 0, 1), makeGeom("triangle", "right", 0, 1)), false);
+});
+
+test("shape and measuring items: one right answer, many seeds", () => {
+  const gens = ["curved", "solid", "closed", "flat-shape", "where", "same-shape", "combine", "shape-count", "height", "length", "weight", "capacity"];
+  gens.forEach((gen) => {
+    const spec = lessons.find((l) => l.gen === gen);
+    assert.ok(spec, gen);
+    for (let d = 1; d <= 3; d++) {
+      for (let seed = 1; seed <= 600; seed++) {
+        const item = generate(specFor(spec), seed * 7919 + d, d);
+        assert.deepEqual(problems(item), [], gen + " d" + d + " s" + seed);
+        if (item.mode === "pictures" && item.ask === "shape") {
+          const shown = item.objects.map((o) => o.shape);
+          if (item.target === "rectangle") assert.ok(!shown.includes("square"), "a square is also a rectangle");
+        }
+        if (item.mode === "measure") {
+          const vals = item.objects.map((o) => o.value);
+          const best = item.ask === "more" ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+          assert.equal(item.objects.find((o) => o.id === item.answer).value, best);
+        }
+        if (item.presentation === "scale" && item.ask !== "same") {
+          const low = item.scene.pans.find((p) => p.side === item.low);
+          assert.equal(item.answer === low.id, item.ask === "heavier", "the lower pan is the heavier one");
+        }
+      }
+    }
+  });
 });

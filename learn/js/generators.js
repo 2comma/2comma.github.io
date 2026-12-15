@@ -61,7 +61,8 @@ const RULES = {
 export const ICON_IDS = []
   .concat(THINGS.map((t) => t.id))
   .concat(SHAPES)
-  .concat(["sock", "shoe", "pencil", "paper", "nest", "bee", "cloud", "umbrella", "bowl", "spoon", "crown", "rainbow", "sun"]);
+  .concat(["sock", "shoe", "pencil", "paper", "nest", "bee", "cloud", "umbrella", "bowl", "spoon", "crown", "rainbow", "sun"])
+  .concat(["sphere", "cube", "box", "cylinder", "cone", "house", "tree", "scale", "jar"]);
 
 function noun(thing, n) {
   return n === 1 ? thing.one : thing.many;
@@ -575,6 +576,517 @@ function genOneMore(rng, difficulty, params) {
   });
 }
 
+/* ---------- Shape Lake: Dimensions Math KA Chapter 4, Earlybird A Unit 5 ---------- */
+
+export const SOLIDS = ["sphere", "cube", "box", "cylinder", "cone"];
+const NAMED_SOLIDS = ["sphere", "cube", "cylinder", "cone"];
+const SOLID_HINT = {
+  sphere: "A sphere is round like a ball.",
+  cube: "A cube looks like a block.",
+  cylinder: "A cylinder looks like a can.",
+  cone: "A cone has a point at the top.",
+};
+const ONLY_FLAT = ["cube", "box"];
+const CURVED_ALL_OVER = ["sphere"];
+export const FLAT_SHAPES = ["circle", "triangle", "square", "rectangle", "hexagon"];
+const FLAT_HINT = {
+  circle: "A circle is round. It has no corners.",
+  triangle: "A triangle has 3 sides.",
+  square: "A square has 4 sides, all the same length.",
+  rectangle: "A rectangle has 4 sides and 4 square corners.",
+  hexagon: "A hexagon has 6 sides.",
+};
+const TRIANGLES = {
+  equal: [[0, -1], [0.866, 0.5], [-0.866, 0.5]],
+  right: [[-1, -1], [1, 1], [-1, 1]],
+  tall: [[0, -1], [0.42, 0.8], [-0.42, 0.8]],
+};
+export const OUTLINES = {
+  circle: "M32 8a24 24 0 1 1 0 48a24 24 0 1 1 0-48",
+  triangle: "M32 8L57 54H7L32 8",
+  square: "M11 11H53V53H11V11",
+  hexagon: "M32 7L54 19.5V44.5L32 57L10 44.5V19.5L32 7",
+  blob: "M32 8C48 8 58 20 52 34C46 48 54 58 36 56C18 54 6 46 10 30C13 18 20 8 32 8",
+};
+
+function r1(v) {
+  return Math.round(v * 10) / 10;
+}
+
+function rawPoints(shape, variant) {
+  if (shape === "square") return [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  if (shape === "rectangle") {
+    const a = variant || 1.8;
+    return [[-a, -1], [a, -1], [a, 1], [-a, 1]];
+  }
+  if (shape === "hexagon") return [0, 1, 2, 3, 4, 5].map((i) => [Math.cos((Math.PI / 3) * i), Math.sin((Math.PI / 3) * i)]);
+  if (shape === "triangle") return TRIANGLES[variant || "equal"];
+  throw new Error("no points for " + shape);
+}
+
+/** A flat shape in a 64 box: the art is drawn from these numbers, and problems() re-measures them. */
+export function makeGeom(shape, variant, rot, scale) {
+  const size = 54 * (scale || 1);
+  if (shape === "circle") return { t: "circle", cx: 32, cy: 32, r: r1(size / 2) };
+  const th = ((rot || 0) * Math.PI) / 180;
+  const pts = rawPoints(shape, variant).map(([x, y]) => [x * Math.cos(th) - y * Math.sin(th), x * Math.sin(th) + y * Math.cos(th)]);
+  const xs = pts.map((p) => p[0]);
+  const ys = pts.map((p) => p[1]);
+  const minX = Math.min.apply(null, xs);
+  const maxX = Math.max.apply(null, xs);
+  const minY = Math.min.apply(null, ys);
+  const maxY = Math.max.apply(null, ys);
+  const k = size / Math.max(maxX - minX, maxY - minY);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return { t: "poly", pts: pts.map(([x, y]) => [r1(32 + (x - cx) * k), r1(32 + (y - cy) * k)]) };
+}
+
+function dist2(a, b) {
+  return Math.hypot(a[0] - b[0], a[1] - b[1]);
+}
+
+function near(a, b, tol) {
+  return Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.abs(b));
+}
+
+function sidesOf(pts) {
+  return pts.map((p, i) => dist2(p, pts[(i + 1) % pts.length]));
+}
+
+/** Names a flat shape from its numbers alone: circle, triangle, square, rectangle, hexagon, or unclear. */
+export function classifyGeom(g) {
+  if (!g) return "unclear";
+  if (g.t === "circle") return g.r > 4 ? "circle" : "unclear";
+  const pts = g.pts || [];
+  const s = sidesOf(pts);
+  if (s.some((v) => v < 4)) return "unclear";
+  if (pts.length === 3) {
+    const area = Math.abs((pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[2][0] - pts[0][0]) * (pts[1][1] - pts[0][1])) / 2;
+    return area > 60 ? "triangle" : "unclear";
+  }
+  if (pts.length === 6) return s.every((v) => near(v, s[0], 0.03)) ? "hexagon" : "unclear";
+  if (pts.length === 4) {
+    const d1 = dist2(pts[0], pts[2]);
+    const d2 = dist2(pts[1], pts[3]);
+    if (!near(s[0], s[2], 0.03) || !near(s[1], s[3], 0.03) || !near(d1, d2, 0.03)) return "unclear";
+    const ratio = Math.max(s[0], s[1]) / Math.min(s[0], s[1]);
+    if (ratio < 1.04) return "square";
+    if (ratio > 1.4) return "rectangle";
+    return "unclear";
+  }
+  return "unclear";
+}
+
+/** Same shape in the strict sense: one is a turned, bigger, or smaller copy of the other. */
+export function sameShape(a, b) {
+  const ka = classifyGeom(a);
+  if (ka === "unclear" || ka !== classifyGeom(b)) return false;
+  if (ka === "circle" || ka === "square" || ka === "hexagon") return true;
+  const norm = (g) => {
+    const s = sidesOf(g.pts).slice().sort((x, y) => x - y);
+    return s.map((v) => v / s[s.length - 1]);
+  };
+  const na = norm(a);
+  const nb = norm(b);
+  return na.every((v, i) => near(v, nb[i], 0.03));
+}
+
+// A square is also a rectangle, so the two are never set against each other.
+function crossed(a, b) {
+  return (a === "square" && b === "rectangle") || (a === "rectangle" && b === "square");
+}
+
+function genSolid(rng, difficulty, params) {
+  const n = difficulty <= 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const target = pick(rng, NAMED_SOLIDS);
+  const others = shuffle(rng, NAMED_SOLIDS.filter((s) => s !== target)).slice(0, n - 1);
+  const colors = shuffle(rng, COLORS);
+  const objects = shuffle(rng, [target].concat(others)).map((s, i) => ({ id: "o" + i, icon: s, solid: s, color: colors[i] }));
+  return Object.assign(base(params.skill, "Tap the " + target, "Tap the " + target + ".", [SOLID_HINT[target], "Look at each shape."]), {
+    type: "tap",
+    mode: "pictures",
+    ask: "solid",
+    target,
+    objects,
+    answer: objects.find((o) => o.solid === target).id,
+    teach: "This is the " + target + ".",
+  });
+}
+
+function genCurved(rng, difficulty, params) {
+  const ask = rng() < 0.5 ? "flat" : "curved";
+  const n = difficulty <= 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const right = ask === "flat" ? pick(rng, ONLY_FLAT) : "sphere";
+  let others;
+  if (difficulty <= 1) others = [ask === "flat" ? "sphere" : pick(rng, ONLY_FLAT)];
+  else {
+    const pool = ask === "flat" ? ["sphere", "cylinder", "cone"] : ["cube", "box", "cylinder", "cone"];
+    const first = pick(rng, ["cylinder", "cone"]);
+    others = [first].concat(shuffle(rng, pool.filter((s) => s !== first)).slice(0, n - 2));
+  }
+  const colors = shuffle(rng, COLORS);
+  const objects = shuffle(rng, [right].concat(others)).map((s, i) => ({ id: "o" + i, icon: s, solid: s, color: colors[i] }));
+  const flat = ask === "flat";
+  return Object.assign(base(params.skill,
+    flat ? "Only flat faces" : "Curved all over",
+    flat ? "Tap the one that has only flat faces." : "Tap the one that is curved all over.",
+    flat ? ["A flat face is like a table top.", "Look for a shape with no curves."] : ["A ball is curved all over.", "Look for a shape with no flat part."]), {
+    type: "tap",
+    mode: "pictures",
+    ask,
+    objects,
+    answer: objects.find((o) => o.solid === right).id,
+    teach: flat ? "This one has only flat faces." : "This one is curved all over.",
+  });
+}
+
+function genClosed(rng, difficulty, params) {
+  const ask = difficulty <= 1 ? "closed" : rng() < 0.6 ? "closed" : "open";
+  const n = difficulty <= 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const kinds = shuffle(rng, Object.keys(OUTLINES)).slice(0, n);
+  const rightIndex = int(rng, 0, n - 1);
+  const colors = shuffle(rng, COLORS);
+  const objects = kinds.map((k, i) => ({
+    id: "o" + i,
+    outline: k,
+    closed: i === rightIndex ? ask === "closed" : ask !== "closed",
+    gap: pick(rng, [0, 30, 55]),
+    color: colors[i],
+  }));
+  const closed = ask === "closed";
+  return Object.assign(base(params.skill,
+    closed ? "Tap the closed shape" : "Tap the open shape",
+    closed ? "Tap the closed shape." : "Tap the open shape.",
+    closed ? ["A closed shape has no gap.", "Trace each line with your finger."] : ["An open shape has a gap.", "Look for the gap."]), {
+    type: "tap",
+    mode: "pictures",
+    ask,
+    objects,
+    answer: "o" + rightIndex,
+    teach: closed ? "This shape is closed." : "This shape is open.",
+  });
+}
+
+function flatGeom(rng, shape, difficulty) {
+  if (difficulty <= 1) return makeGeom(shape, shape === "rectangle" ? 1.8 : "equal", 0, 1);
+  const variant = shape === "triangle" ? pick(rng, ["equal", "right", "tall"]) : shape === "rectangle" ? pick(rng, [1.6, 1.8, 2.2]) : null;
+  let rot = 0;
+  if (difficulty === 2) {
+    if (shape === "rectangle") rot = pick(rng, [0, 90]);
+    else if (shape === "triangle") rot = pick(rng, [0, 0, 90, 180]);
+  } else if (shape !== "circle") rot = pick(rng, [0, 20, 45, 90, 160]);
+  return makeGeom(shape, variant, rot, pick(rng, [0.65, 0.8, 1]));
+}
+
+function genFlat(rng, difficulty, params) {
+  const n = difficulty <= 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const target = pick(rng, FLAT_SHAPES);
+  const others = shuffle(rng, FLAT_SHAPES.filter((s) => s !== target && !(target === "rectangle" && s === "square"))).slice(0, n - 1);
+  const colors = shuffle(rng, COLORS);
+  const objects = shuffle(rng, [target].concat(others)).map((s, i) => ({ id: "o" + i, shape: s, geom: flatGeom(rng, s, difficulty), color: colors[i] }));
+  return Object.assign(base(params.skill, "Tap the " + target, "Tap the " + target + ".", [FLAT_HINT[target], "Look at each shape."]), {
+    type: "tap",
+    mode: "pictures",
+    ask: "shape",
+    target,
+    objects,
+    answer: objects.find((o) => o.shape === target).id,
+    teach: "This is the " + target + ".",
+  });
+}
+
+function genSameShape(rng, difficulty, params) {
+  const n = difficulty <= 1 ? 2 : difficulty === 2 ? 3 : 4;
+  const shape = pick(rng, FLAT_SHAPES);
+  const variant = shape === "triangle" ? pick(rng, ["equal", "right", "tall"]) : shape === "rectangle" ? pick(rng, [1.6, 1.8, 2.2]) : null;
+  const anchor = makeGeom(shape, variant, 0, 0.8);
+  const rot = difficulty <= 1 || shape === "circle" ? 0 : pick(rng, [20, 45, 90, 160]);
+  const twin = makeGeom(shape, variant, rot, pick(rng, [0.55, 1]));
+  const others = shuffle(rng, FLAT_SHAPES.filter((s) => s !== shape && !crossed(s, shape))).slice(0, n - 1);
+  const colors = shuffle(rng, COLORS);
+  const list = [{ shape, geom: twin }].concat(others.map((s) => ({ shape: s, geom: flatGeom(rng, s, Math.max(2, difficulty)) })));
+  const objects = shuffle(rng, list).map((o, i) => ({ id: "o" + i, shape: o.shape, geom: o.geom, color: colors[i + 1] }));
+  return Object.assign(base(params.skill, "Same shape", "Tap the same shape. It can be bigger or smaller.", [
+    "Look at the sides and corners.",
+    "Size and color do not matter.",
+  ]), {
+    type: "tap",
+    mode: "pictures",
+    ask: "same",
+    anchor: { shape, geom: anchor, color: colors[0] },
+    objects,
+    answer: objects.find((o) => o.geom === twin).id,
+    teach: "This one is the same shape.",
+  });
+}
+
+const WHERE_HINT = {
+  above: "Above means higher up.",
+  below: "Below means lower down.",
+  "next to": "Next to means right beside it.",
+};
+
+function genWhere(rng, difficulty, params) {
+  const spots = difficulty <= 1 ? ["above", "below"] : ["above", "below", rng() < 0.5 ? "left" : "right"];
+  const things = shuffle(rng, THINGS).slice(0, spots.length);
+  const colors = shuffle(rng, COLORS);
+  const objects = spots.map((pos, i) => ({ id: "o" + i, icon: things[i].id, name: things[i].one, pos, color: colors[i] }));
+  const askPos = pick(rng, spots);
+  const ask = askPos === "left" || askPos === "right" ? "next to" : askPos;
+  const label = ask.charAt(0).toUpperCase() + ask.slice(1);
+  return Object.assign(base(params.skill, label + " the box", "Tap the one " + ask + " the box.", ["Find the box first.", WHERE_HINT[ask]]), {
+    type: "tap",
+    mode: "where",
+    ask,
+    ref: "box",
+    objects: shuffle(rng, objects),
+    answer: objects.find((o) => o.pos === askPos).id,
+    teach: "This one is " + ask + " the box.",
+  });
+}
+
+// Pictures made of two flat shapes, in a 100 box. Each piece is drawn from these numbers.
+export const FIGURES = {
+  house: {
+    say: "the house",
+    teach: "The house is made of a square and a triangle.",
+    pieces: [
+      { shape: "square", geom: { t: "poly", pts: [[28, 50], [72, 50], [72, 94], [28, 94]] } },
+      { shape: "triangle", geom: { t: "poly", pts: [[20, 50], [50, 14], [80, 50]] } },
+    ],
+    distract: [["circle", "triangle"], ["circle", "square"], ["circle", "rectangle"], ["circle", "circle"]],
+  },
+  tree: {
+    say: "the tree",
+    teach: "The tree is made of a triangle and a rectangle.",
+    pieces: [
+      { shape: "triangle", geom: { t: "poly", pts: [[50, 6], [82, 64], [18, 64]] } },
+      { shape: "rectangle", geom: { t: "poly", pts: [[42, 64], [58, 64], [58, 96], [42, 96]] } },
+    ],
+    distract: [["circle", "rectangle"], ["circle", "triangle"], ["circle", "square"], ["square", "square"]],
+  },
+  icecream: {
+    say: "the ice cream cone",
+    teach: "The ice cream cone is made of a circle and a triangle.",
+    pieces: [
+      { shape: "triangle", geom: { t: "poly", pts: [[28, 46], [72, 46], [50, 96]] } },
+      { shape: "circle", geom: { t: "circle", cx: 50, cy: 30, r: 22 } },
+    ],
+    distract: [["square", "triangle"], ["circle", "square"], ["square", "rectangle"], ["square", "square"]],
+  },
+  lollipop: {
+    say: "the lollipop",
+    teach: "The lollipop is made of a circle and a rectangle.",
+    pieces: [
+      { shape: "rectangle", geom: { t: "poly", pts: [[45, 50], [55, 50], [55, 96], [45, 96]] } },
+      { shape: "circle", geom: { t: "circle", cx: 50, cy: 30, r: 24 } },
+    ],
+    distract: [["circle", "triangle"], ["square", "triangle"], ["triangle", "triangle"]],
+  },
+  twoTriangles: {
+    say: "this square",
+    teach: "This square is made of two triangles.",
+    pieces: [
+      { shape: "triangle", geom: { t: "poly", pts: [[14, 14], [86, 14], [14, 86]] } },
+      { shape: "triangle", geom: { t: "poly", pts: [[86, 14], [86, 86], [14, 86]] } },
+    ],
+    distract: [["circle", "circle"], ["circle", "triangle"], ["square", "circle"]],
+  },
+  twoSquares: {
+    say: "this rectangle",
+    teach: "This rectangle is made of two squares.",
+    pieces: [
+      { shape: "square", geom: { t: "poly", pts: [[8, 30], [50, 30], [50, 72], [8, 72]] } },
+      { shape: "square", geom: { t: "poly", pts: [[50, 30], [92, 30], [92, 72], [50, 72]] } },
+    ],
+    distract: [["circle", "circle"], ["circle", "square"], ["circle", "triangle"]],
+  },
+};
+
+function pairKey(pair) {
+  return pair.slice().sort().join("+");
+}
+
+function genCombine(rng, difficulty, params) {
+  const name = pick(rng, Object.keys(FIGURES));
+  const fig = FIGURES[name];
+  const want = difficulty <= 1 ? 1 : difficulty === 2 ? 2 : 3;
+  const answerPair = fig.pieces.map((p) => p.shape);
+  const pairs = [answerPair].concat(shuffle(rng, fig.distract).slice(0, want));
+  const colors = shuffle(rng, COLORS);
+  return Object.assign(base(params.skill, "Which two shapes?", "Which two shapes make " + fig.say + "?", [
+    "Look at each part.",
+    "Find the line between the parts.",
+  ]), {
+    type: "pick",
+    presentation: "combine",
+    figure: name,
+    scene: { kind: "combine", pieces: fig.pieces.map((p, i) => ({ shape: p.shape, geom: p.geom, color: colors[i] })) },
+    choices: shuffle(rng, pairs).map((pair) => ({ id: "c-" + pairKey(pair), pair: pair.slice().sort(), dist: 1 })),
+    answer: "c-" + pairKey(answerPair),
+    teach: fig.teach,
+  });
+}
+
+const COUNT_SHAPES = ["circle", "triangle", "square", "hexagon"];
+const SHAPE_PLURAL = { circle: "circles", triangle: "triangles", square: "squares", hexagon: "hexagons" };
+
+function genShapeCount(rng, difficulty, params) {
+  const target = pick(rng, COUNT_SHAPES);
+  const range = difficulty <= 1 ? [1, 3] : difficulty === 2 ? [2, 5] : [3, 6];
+  const n = int(rng, range[0], range[1]);
+  const others = shuffle(rng, COUNT_SHAPES.filter((s) => s !== target)).slice(0, difficulty <= 1 ? 1 : 2);
+  const list = [];
+  for (let i = 0; i < n; i++) list.push(target);
+  others.forEach((s) => {
+    const c = int(rng, 1, difficulty <= 1 ? 2 : 3);
+    for (let i = 0; i < c; i++) list.push(s);
+  });
+  const objects = shuffle(rng, list).map((s, i) => ({ id: "o" + i, icon: s, color: pick(rng, COLORS), size: "md" }));
+  return Object.assign(base(params.skill, "How many " + SHAPE_PLURAL[target] + "?", "How many " + SHAPE_PLURAL[target] + "?", [
+    "Find each " + target + ".",
+    "Touch each " + target + " as you count.",
+  ]), {
+    type: "pick",
+    presentation: "shapecount",
+    target,
+    scene: { kind: "shapes", objects },
+    choices: choiceSet(rng, n, 1, 8, difficulty),
+    answer: "n" + n,
+    answerValue: n,
+    secretNumber: n,
+    teach: n === 1 ? "There is 1 " + target + "." : "There are " + n + " " + SHAPE_PLURAL[target] + ".",
+  });
+}
+
+/* ---------- Measure Meadow: Dimensions Math KA Chapter 5, Earlybird A Units 7 to 9 ---------- */
+
+function spaced(rng, count, lo, hi, gap) {
+  if (count === 2) {
+    const a = int(rng, lo, hi - gap);
+    return [a, int(rng, a + gap, hi)];
+  }
+  const a = int(rng, lo, hi - 2 * gap);
+  const b = int(rng, a + gap, hi - gap);
+  return [a, b, int(rng, b + gap, hi)];
+}
+
+// Word for each comparison: [two things, three things].
+const MEASURE_WORDS = {
+  height: { more: ["taller", "the tallest"], less: ["shorter", "the shortest"] },
+  length: { more: ["longer", "the longest"], less: ["shorter", "the shortest"] },
+  jar: { more: ["more", "the most"], less: ["less", "the least"] },
+  water: { more: ["more water", "the most water"], less: ["less water", "the least water"] },
+};
+export const MEASURE_GAP = { height: 15, length: 15, jar: 20, water: 15 };
+
+function measureItem(rng, difficulty, params, measure, values, kind, hints) {
+  const three = values.length === 3;
+  const ask = rng() < 0.5 ? "more" : "less";
+  const word = MEASURE_WORDS[measure][ask][three ? 1 : 0];
+  const colors = shuffle(rng, COLORS);
+  const objects = shuffle(rng, values).map((v, i) => ({ id: "o" + i, kind, value: v, color: measure === "water" ? "blue" : colors[i] }));
+  const best = objects.reduce((a, b) => ((ask === "more" ? b.value > a.value : b.value < a.value) ? b : a));
+  let prompt;
+  let speak;
+  let teach;
+  if (measure === "height" || measure === "length") {
+    prompt = "Which is " + word.replace("the ", "") + "?";
+    speak = "Which one is " + word + "?";
+    teach = "This one is " + word + ".";
+  } else if (measure === "jar") {
+    prompt = "Which holds " + word + "?";
+    speak = "Which jar holds " + word + "?";
+    teach = "This jar holds " + word + ".";
+  } else {
+    prompt = "Which has " + word + "?";
+    speak = "Which glass has " + word + "?";
+    teach = "This glass has " + word + ".";
+  }
+  return Object.assign(base(params.skill, prompt, speak, hints[ask]), {
+    type: "tap",
+    mode: "measure",
+    measure,
+    ask,
+    word,
+    objects,
+    answer: best.id,
+    teach,
+  });
+}
+
+function genHeight(rng, difficulty, params) {
+  const values = difficulty <= 1 ? [int(rng, 28, 42), int(rng, 78, 96)] : spaced(rng, difficulty >= 3 ? 3 : 2, 28, 96, difficulty >= 3 ? 18 : 22);
+  return measureItem(rng, difficulty, params, "height", values, pick(rng, ["tower", "flower", "pencil"]), {
+    more: ["Look at the tops.", "They stand on the same line. Which top is higher?"],
+    less: ["Look at the tops.", "They stand on the same line. Which top is lower?"],
+  });
+}
+
+function genLength(rng, difficulty, params) {
+  const values = difficulty <= 1 ? [int(rng, 28, 42), int(rng, 78, 96)] : spaced(rng, difficulty >= 3 ? 3 : 2, 28, 96, difficulty >= 3 ? 18 : 22);
+  return measureItem(rng, difficulty, params, "length", values, pick(rng, ["pencil", "ribbon"]), {
+    more: ["They all start at the same line.", "Look where each one ends."],
+    less: ["They all start at the same line.", "Look where each one ends."],
+  });
+}
+
+function genCapacity(rng, difficulty, params) {
+  if (rng() < 0.5) {
+    const values = difficulty <= 1 ? [int(rng, 50, 58), int(rng, 92, 100)]
+      : difficulty === 2 ? spaced(rng, 2, 50, 100, 30) : spaced(rng, 3, 50, 100, 22);
+    return measureItem(rng, difficulty, params, "jar", values, "jar", {
+      more: ["A bigger jar holds more.", "Look at the size of each jar."],
+      less: ["A smaller jar holds less.", "Look at the size of each jar."],
+    });
+  }
+  const values = difficulty <= 1 ? [int(rng, 15, 30), int(rng, 75, 90)]
+    : difficulty === 2 ? spaced(rng, 2, 15, 90, 25) : spaced(rng, 3, 15, 90, 20);
+  return measureItem(rng, difficulty, params, "water", values, "glass", {
+    more: ["The glasses are the same. Look at the water.", "Which water is higher?"],
+    less: ["The glasses are the same. Look at the water.", "Which water is lower?"],
+  });
+}
+
+export const BLOCK_SHAPES = ["circle", "square", "triangle", "hexagon"];
+
+function genWeight(rng, difficulty, params) {
+  const roll = rng();
+  const ask = difficulty <= 1 ? (roll < 0.5 ? "heavier" : "lighter") : roll < 0.4 ? "heavier" : roll < 0.8 ? "lighter" : "same";
+  const shapes = shuffle(rng, BLOCK_SHAPES);
+  const colors = shuffle(rng, COLORS);
+  const low = ask === "same" ? "level" : rng() < 0.5 ? "left" : "right";
+  const pans = ["left", "right"].map((side, i) => ({
+    id: "w-" + side,
+    side,
+    shape: shapes[i],
+    color: colors[i],
+    weight: low === side ? 2 : 1,
+  }));
+  const heavy = pans.find((p) => p.side === low);
+  const light = pans.find((p) => p.side !== low);
+  const answer = ask === "same" ? "same" : ask === "heavier" ? heavy.id : light.id;
+  const choices = pans.map((p) => ({ id: p.id, shape: p.shape, color: p.color, dist: 1 }));
+  if (difficulty >= 2) choices.push({ id: "same", label: "Same", dist: 2 });
+  const prompt = ask === "heavier" ? "Which is heavier?" : ask === "lighter" ? "Which is lighter?" : "Same weight?";
+  const speak = ask === "same" ? "Do they weigh the same? Tap Same if they do." : "Look at the scale. Which one is " + ask + "?";
+  const hints = ask === "heavier" ? ["The heavier side goes down.", "Look for the lower side."]
+    : ask === "lighter" ? ["The lighter side goes up.", "Look for the higher side."]
+      : ["When things weigh the same, the scale is level.", "Is one side lower?"];
+  return Object.assign(base(params.skill, prompt, speak, hints), {
+    type: "pick",
+    presentation: "scale",
+    ask,
+    low,
+    scene: { kind: "scale", low, pans },
+    choices,
+    answer,
+    teach: ask === "heavier" ? "This one is heavier. Its side went down."
+      : ask === "lighter" ? "This one is lighter. Its side went up." : "They weigh the same. The scale is level.",
+  });
+}
+
 const GENERATORS = {
   count: genCount,
   subitize: genSubitize,
@@ -588,6 +1100,18 @@ const GENERATORS = {
   ordinal: genOrdinal,
   pattern: genPattern,
   "one-more": genOneMore,
+  solid: genSolid,
+  curved: genCurved,
+  closed: genClosed,
+  "flat-shape": genFlat,
+  where: genWhere,
+  "same-shape": genSameShape,
+  combine: genCombine,
+  "shape-count": genShapeCount,
+  height: genHeight,
+  length: genLength,
+  weight: genWeight,
+  capacity: genCapacity,
 };
 
 export function generate(spec, seed, difficulty) {
@@ -699,6 +1223,16 @@ function checkChoices(item, p) {
 
 function checkPick(item, p) {
   const scene = item.scene || {};
+  if (item.presentation === "combine") return checkCombine(item, p);
+  if (item.presentation === "scale") return checkScale(item, p);
+  if (item.presentation === "shapecount") {
+    const objs = scene.objects || [];
+    if (COUNT_SHAPES.indexOf(item.target) < 0) p.push("count shape");
+    if (objs.filter((o) => o.icon === item.target).length !== item.answerValue) p.push("shape count");
+    if (item.answerValue < 1) p.push("no target");
+    objs.forEach((o) => { if (!knownIcon(o.icon) || COUNT_SHAPES.indexOf(o.icon) < 0) p.push("icon " + o.icon); });
+    return;
+  }
   if (item.presentation === "static" || item.presentation === "flash") {
     const n = (scene.objects || []).length;
     if (n !== item.answerValue) p.push("object count " + n + " != " + item.answerValue);
@@ -737,6 +1271,9 @@ function checkPick(item, p) {
 }
 
 function checkTap(item, p) {
+  if (item.mode === "pictures") return checkPictures(item, p);
+  if (item.mode === "where") return checkWhere(item, p);
+  if (item.mode === "measure") return checkMeasure(item, p);
   if (item.mode === "odd") {
     const objects = item.objects || [];
     if (objects.length < 3) p.push("odd size");
@@ -860,5 +1397,113 @@ function checkPattern(item, p) {
   (item.choices || []).forEach((c) => {
     const src = item.tokens[c.letter];
     if (!src || src.shape !== c.shape || src.color !== c.color) p.push("choice token");
+  });
+}
+
+function checkPictures(item, p) {
+  const objects = item.objects || [];
+  if (objects.length < 2 || objects.length > 4) p.push("picture count");
+  const ids = objects.map((o) => o.id);
+  if (new Set(ids).size !== ids.length) p.push("dup ids");
+  let fits;
+  if (item.ask === "solid") {
+    if (NAMED_SOLIDS.indexOf(item.target) < 0) p.push("solid target");
+    fits = (o) => o.solid === item.target;
+    if (new Set(objects.map((o) => o.solid)).size !== objects.length) p.push("dup solids");
+  } else if (item.ask === "shape") {
+    objects.forEach((o) => { if (classifyGeom(o.geom) !== o.shape) p.push("geom is not a " + o.shape); });
+    fits = (o) => classifyGeom(o.geom) === item.target;
+    if (item.target === "rectangle" && objects.some((o) => classifyGeom(o.geom) === "square")) p.push("square is also a rectangle");
+  } else if (item.ask === "flat" || item.ask === "curved") {
+    fits = (o) => (item.ask === "flat" ? ONLY_FLAT : CURVED_ALL_OVER).indexOf(o.solid) >= 0;
+    objects.forEach((o) => { if (SOLIDS.indexOf(o.solid) < 0 || o.icon !== o.solid) p.push("solid"); });
+  } else if (item.ask === "closed" || item.ask === "open") {
+    fits = (o) => o.closed === (item.ask === "closed");
+    objects.forEach((o) => { if (!OUTLINES[o.outline]) p.push("outline"); });
+  } else if (item.ask === "same") {
+    const a = item.anchor || {};
+    if (classifyGeom(a.geom) !== a.shape) p.push("anchor geom");
+    objects.forEach((o) => {
+      if (classifyGeom(o.geom) !== o.shape) p.push("geom is not a " + o.shape);
+      if (!sameShape(o.geom, a.geom) && (o.shape === a.shape || crossed(o.shape, a.shape))) p.push("near twin");
+    });
+    fits = (o) => sameShape(o.geom, a.geom);
+  } else {
+    p.push("ask");
+    return;
+  }
+  const yes = objects.filter(fits);
+  if (yes.length !== 1) p.push("fits " + yes.length);
+  else if (yes[0].id !== item.answer) p.push("picture answer");
+  objects.forEach((o) => { if (o.icon && !knownIcon(o.icon)) p.push("icon " + o.icon); });
+}
+
+function checkWhere(item, p) {
+  const objects = item.objects || [];
+  const pos = objects.map((o) => o.pos);
+  if (new Set(pos).size !== pos.length) p.push("dup spots");
+  if (new Set(objects.map((o) => o.icon)).size !== objects.length) p.push("dup icons");
+  if (pos.indexOf("left") >= 0 && pos.indexOf("right") >= 0) p.push("two next to");
+  const match = (o) => (item.ask === "next to" ? o.pos === "left" || o.pos === "right" : o.pos === item.ask);
+  const yes = objects.filter(match);
+  if (yes.length !== 1) p.push("where " + yes.length);
+  else if (yes[0].id !== item.answer) p.push("where answer");
+  if ((item.speak || "").indexOf(item.ask + " the box") < 0) p.push("speak where");
+  if (!knownIcon(item.ref)) p.push("ref icon");
+  objects.forEach((o) => { if (!knownIcon(o.icon)) p.push("icon"); });
+}
+
+function checkMeasure(item, p) {
+  const objects = item.objects || [];
+  if (objects.length !== 2 && objects.length !== 3) { p.push("measure count"); return; }
+  const words = MEASURE_WORDS[item.measure];
+  if (!words) { p.push("measure"); return; }
+  const v = objects.map((o) => o.value).slice().sort((a, b) => a - b);
+  for (let i = 1; i < v.length; i++) if (v[i] - v[i - 1] < MEASURE_GAP[item.measure]) p.push("too close");
+  const target = item.ask === "more" ? v[v.length - 1] : v[0];
+  const yes = objects.filter((o) => o.value === target);
+  if (yes.length !== 1 || yes[0].id !== item.answer) p.push("measure answer");
+  if (item.word !== words[item.ask][objects.length === 3 ? 1 : 0]) p.push("word");
+  if ((item.speak || "").indexOf(item.word) < 0) p.push("speak word");
+  if (v[0] < 10 || v[v.length - 1] > 100) p.push("range");
+  if (item.measure === "water" && new Set(objects.map((o) => o.kind)).size !== 1) p.push("glasses differ");
+}
+
+function checkScale(item, p) {
+  const pans = (item.scene && item.scene.pans) || [];
+  if (pans.length !== 2) { p.push("pans"); return; }
+  const [a, b] = pans;
+  if (a.side !== "left" || b.side !== "right") p.push("pan sides");
+  const low = a.weight === b.weight ? "level" : a.weight > b.weight ? "left" : "right";
+  if (low !== item.scene.low || low !== item.low) p.push("tilt");
+  if (a.shape === b.shape || a.color === b.color) p.push("blocks look alike");
+  let want = "same";
+  if (item.ask === "heavier") want = a.weight > b.weight ? a.id : b.id;
+  else if (item.ask === "lighter") want = a.weight < b.weight ? a.id : b.id;
+  if (item.ask !== "same" && low === "level") p.push("level but asks " + item.ask);
+  if (item.ask === "same" && low !== "level") p.push("same but tilted");
+  if (item.answer !== want) p.push("scale answer");
+  pans.forEach((pan) => {
+    if (!knownIcon(pan.shape)) p.push("icon");
+    const c = (item.choices || []).find((x) => x.id === pan.id);
+    if (!c || c.shape !== pan.shape || c.color !== pan.color) p.push("choice does not match pan");
+  });
+  if (item.ask === "same" && !(item.choices || []).some((c) => c.id === "same")) p.push("no same");
+}
+
+function checkCombine(item, p) {
+  const fig = FIGURES[item.figure];
+  if (!fig) { p.push("figure"); return; }
+  const pieces = (item.scene && item.scene.pieces) || [];
+  if (pieces.length !== 2) p.push("pieces");
+  pieces.forEach((pc) => { if (classifyGeom(pc.geom) !== pc.shape) p.push("piece is not a " + pc.shape); });
+  if (pieces.length === 2 && pieces[0].color === pieces[1].color) p.push("pieces same color");
+  const truth = "c-" + pairKey(pieces.map((pc) => classifyGeom(pc.geom)));
+  if (item.answer !== truth) p.push("combine answer");
+  const allowed = fig.distract.map((d) => "c-" + pairKey(d));
+  (item.choices || []).forEach((c) => {
+    if (c.id !== "c-" + pairKey(c.pair)) p.push("pair id");
+    if (c.id !== truth && allowed.indexOf(c.id) < 0) p.push("distractor not allowed");
+    c.pair.forEach((s) => { if (!knownIcon(s)) p.push("icon"); });
   });
 }

@@ -2,7 +2,7 @@
  * Kindergarten map.
  * Spine: Dimensions Math KA/KB (Singapore Math Inc.).
  * Crosswalk: Earlybird Kindergarten Mathematics Standards Edition.
- * Trial lessons are the opening of KA (chapters 1–3). See estimateMinutes() for the length.
+ * Trial lessons cover Dimensions Math KA chapters 1–5. See estimateMinutes() for the length.
  */
 
 /**
@@ -14,6 +14,8 @@ const SECONDS_PER_ITEM = {
   position: 14, odd: 16, sort: 40, pattern: 18, match: 14,
   count: 16, subitize: 16, frame: 27, compare: 18, bond: 32,
   ordinal: 20, "one-more": 20,
+  curved: 18, solid: 16, closed: 16, "flat-shape": 16, where: 20, "same-shape": 18, combine: 24, "shape-count": 18,
+  height: 16, length: 16, weight: 18, capacity: 18,
 };
 const DEMO_SECONDS = 25;
 const CELEBRATE_SECONDS = 15;
@@ -39,6 +41,18 @@ const count10 = { gen: "count", params: { min: 0, max: 10, allowZero: true, allo
 const frame10 = { gen: "frame", params: { size: 10, skill: "ten-frame" } };
 const ordinal = { gen: "ordinal", params: { skill: "ordinal" } };
 const more = { gen: "one-more", params: { max: 10, skill: "one-more" } };
+const curved = { gen: "curved", params: { skill: "curved-flat" } };
+const solid = { gen: "solid", params: { skill: "solids" } };
+const closed = { gen: "closed", params: { skill: "closed-shapes" } };
+const flatShape = { gen: "flat-shape", params: { skill: "flat-shapes" } };
+const where = { gen: "where", params: { skill: "position-words" } };
+const sameShape = { gen: "same-shape", params: { skill: "same-shape" } };
+const combine = { gen: "combine", params: { skill: "compose-shapes" } };
+const shapeCount = { gen: "shape-count", params: { skill: "count-shapes" } };
+const height = { gen: "height", params: { skill: "compare-height" } };
+const length = { gen: "length", params: { skill: "compare-length" } };
+const weight = { gen: "weight", params: { skill: "compare-weight" } };
+const capacity = { gen: "capacity", params: { skill: "compare-capacity" } };
 
 export const SKILLS = [
   { id: "position-left-right", label: "Left and right" },
@@ -55,6 +69,18 @@ export const SKILLS = [
   { id: "ten-frame", label: "Ten-frame" },
   { id: "ordinal", label: "Ordinal numbers" },
   { id: "one-more", label: "One more" },
+  { id: "curved-flat", label: "Curved and flat" },
+  { id: "solids", label: "Sphere, cube, cylinder, cone" },
+  { id: "closed-shapes", label: "Closed and open shapes" },
+  { id: "flat-shapes", label: "Circle, triangle, square, rectangle, hexagon" },
+  { id: "position-words", label: "Above, below, next to" },
+  { id: "same-shape", label: "Same shape, any size" },
+  { id: "compose-shapes", label: "Two shapes make a picture" },
+  { id: "count-shapes", label: "Count one kind of shape" },
+  { id: "compare-height", label: "Taller and shorter" },
+  { id: "compare-length", label: "Longer and shorter" },
+  { id: "compare-weight", label: "Heavier and lighter" },
+  { id: "compare-capacity", label: "Holds more and has more water" },
 ];
 
 export const course = {
@@ -117,18 +143,48 @@ export const course = {
         boss("u3-boss", "Orchard check", "crown", [count10, frame10, ordinal, more]),
       ],
     },
-    soon("u4", "Shapes and Solids", "Shape Lake", "thu",
-      "Dimensions Math KA, Chapter 4",
-      "Earlybird A, Unit 5",
-      "Curved and flat, solids, rectangles, squares, circles, triangles, hexagons, where things are, and putting shapes together."),
+    {
+      id: "u4",
+      title: "Shapes and Solids",
+      kid: "Shape Lake",
+      status: "trial",
+      accent: "thu",
+      source: "Dimensions Math KA, Chapter 4",
+      earlybird: "Earlybird A, Unit 5",
+      objective: "Curved and flat, solid shapes, closed shapes, naming flat shapes in any size or turn, above and below, and shapes that make a picture.",
+      lessons: [
+        lesson("u4-curved", "Curved or flat", "sphere", "Concrete", curved),
+        lesson("u4-solid", "Solid shapes", "cylinder", "Concrete", solid),
+        lesson("u4-closed", "Closed shapes", "hexagon", "Pictorial", closed),
+        lesson("u4-name", "Name the shape", "triangle", "Pictorial", flatShape, "Rectangles, squares, circles, triangles, and hexagons (Dimensions Math KA Chapter 4, Lessons 4 to 6 and 8). Harder items turn and resize the shapes."),
+        lesson("u4-where", "Where is it?", "box", "Concrete", where),
+        lesson("u4-same", "Same shape", "square", "Pictorial", sameShape, "Sizes and shapes: a bigger, smaller, or turned copy is still the same shape."),
+        lesson("u4-combine", "Put shapes together", "house", "Pictorial", combine),
+        lesson("u4-count", "Count the shapes", "cube", "Pictorial", shapeCount, "Counting one kind of shape in a mix, the step before the chapter's shape graph."),
+        boss("u4-boss", "Lake check", "crown", [curved, solid, closed, flatShape, where, sameShape, combine, shapeCount]),
+      ],
+    },
     soon("u5", "Patterns", "Pattern Path", "fri",
       "Earlybird A, Unit 6",
       "Woven through Dimensions sorting and shapes, not its own KA chapter",
       "Longer cores, ABC patterns, and growing patterns. The trial already starts AB patterns in Sort Garden."),
-    soon("u6", "Length, Height, Weight, and Capacity", "Measure Meadow", "sat",
-      "Dimensions Math KA, Chapter 5",
-      "Earlybird A, Units 7 to 9",
-      "Compare height, length, weight, and how much a container holds. No standard units yet."),
+    {
+      id: "u6",
+      title: "Length, Height, Weight, and Capacity",
+      kid: "Measure Meadow",
+      status: "trial",
+      accent: "sat",
+      source: "Dimensions Math KA, Chapter 5",
+      earlybird: "Earlybird A, Units 7 to 9",
+      objective: "Compare height, length, weight on a balance, and how much a container holds. No standard units yet.",
+      lessons: [
+        lesson("u6-height", "Taller or shorter", "tree", "Pictorial", height),
+        lesson("u6-length", "Longer or shorter", "pencil", "Pictorial", length, "Ends are lined up at the start, as the chapter begins."),
+        lesson("u6-weight", "Heavier or lighter", "scale", "Pictorial", weight),
+        lesson("u6-capacity", "Holds more", "jar", "Pictorial", capacity),
+        boss("u6-boss", "Meadow check", "crown", [height, length, weight, capacity]),
+      ],
+    },
     soon("u7", "Comparing Numbers Within 10", "Compare Cove", "sun",
       "Dimensions Math KA, Chapter 6",
       "Earlybird A Unit 10 and Book B Unit 11",

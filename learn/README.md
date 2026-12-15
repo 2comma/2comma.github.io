@@ -1,6 +1,6 @@
 # TwoComma Learn
 
-Kindergarten math, in the browser. The first course follows **Singapore Math** kindergarten and is a trial of about **80 minutes** of play. Nothing is loaded from another site. Progress stays in `localStorage` on the device.
+Kindergarten math, in the browser. The first course follows **Singapore Math** kindergarten and is a trial of about **140 minutes** of play (Dimensions Math KA, Chapters 1 to 5). Nothing is loaded from another site. Progress stays in `localStorage` on the device.
 
 Open it at [/learn/](./index.html). The course is at [/learn/math/k/](./math/k/index.html).
 
@@ -46,7 +46,7 @@ Questions are generated, so a replay is not the same set. A run of first-try ans
 
 Do not add a CDN, a font host, analytics, or a backend. The work network this site is used on blocks most other domains.
 
-## Trial, about 80 minutes
+## Trial, about 140 minutes
 
 Every lesson is a short demo, then 10 fresh questions (the unit checks are 10 too), then a sticker. Estimates are a first play at a 5 to 6 year old pace with the voice on: about 14 to 20 seconds for a tap question and 30 to 40 seconds for a drag or fill question, plus 15% for misses and pauses. They are computed in js/curriculum.js (estimateMinutes), not guessed. A retry makes it longer.
 
@@ -88,7 +88,35 @@ Dimensions Math KA, Chapter 3. Earlybird Book A Unit 3. Ordinals here are the st
 | One more | 5 | A picture story, then a hop on a number line. |
 | Orchard check | 5 | Mix of the four. |
 
-**82 minutes** in all (27 + 30 + 25).
+### Unit 4. Shape Lake — Shapes and Solids (38 min)
+
+Dimensions Math KA, Chapter 4. Earlybird Book A Unit 5.
+
+| Lesson | Minutes | What the child does |
+|---|---|---|
+| Curved or flat | 4 | Tap the solid with only flat faces (cube or box) or the one curved all over (sphere). Harder items add a cylinder or cone, which have both. |
+| Solid shapes | 4 | Tap the sphere, cube, cylinder, or cone. |
+| Closed shapes | 4 | Tap the closed shape, or on harder items the open one (a line with a gap). |
+| Name the shape | 4 | Tap the circle, triangle, square, rectangle, or hexagon. Harder items turn and resize them. A square is never shown when the question asks for a rectangle, because a square is also a rectangle. |
+| Where is it? | 5 | Tap the thing above, below, or next to the box. |
+| Same shape | 4 | Find the copy of a shape that is bigger, smaller, or turned (Lesson 9, Sizes and Shapes). The copy is always an exact scaled or turned copy, never a squarer or longer version. |
+| Put shapes together | 5 | Which two shapes make the house, tree, ice cream cone, lollipop, square, or rectangle (Lesson 10, Combine Shapes). Distractors that could also build the picture are left out. |
+| Count the shapes | 4 | How many triangles (or circles, squares, hexagons) are in a mix. The step before the chapter's shape graph (Lesson 11). |
+| Lake check | 4 | Mix of the eight. Pass to open Measure Meadow. |
+
+### Unit 5. Measure Meadow — Compare Height, Length, Weight, and Capacity (20 min)
+
+Dimensions Math KA, Chapter 5. Earlybird Book A Units 7 to 9. No standard units.
+
+| Lesson | Minutes | What the child does |
+|---|---|---|
+| Taller or shorter | 4 | Two things on one ground line, or three on harder items (tallest, shortest). |
+| Longer or shorter | 4 | Pencils or ribbons that start at the same line. |
+| Heavier or lighter | 4 | A balance: the lower side is heavier. Harder items add Same, with a level balance. The blocks are the same size, so only the balance tells. |
+| Holds more | 4 | Which jar holds more or less (same jar shape, clearly bigger), or which of two identical glasses has more or less water. |
+| Meadow check | 4 | Mix of the four. |
+
+**140 minutes** in all (27 + 30 + 25 + 38 + 20). The map keeps the book's land ids, so Measure Meadow is unit u6 in the code and Pattern Path (u5, Earlybird's pattern unit, which Dimensions spreads through other chapters) stays on the later list.
 
 ## The rest of the year
 
@@ -96,9 +124,7 @@ Locked on the map. Order is Dimensions Math KA then KB. Earlybird is the crosswa
 
 | Land | Dimensions Math | Earlybird Standards Edition | Ready for |
 |---|---|---|---|
-| Shape Lake | KA Chapter 4 Shapes and Solids | Book A Unit 5 Shapes | Curved and flat, solids, rectangles, squares, circles, triangles, hexagons, position ("where is it"), combining shapes |
 | Pattern Path | Patterns are woven through sorting and shapes, not a KA chapter of their own | Book A Unit 6 Patterns | Longer cores and growing patterns. The trial already starts AB patterns |
-| Measure Meadow | KA Chapter 5 Compare Height, Length, Weight, and Capacity | Book A Units 7–9 Length, Weight, Capacity | Compare, no standard units yet |
 | Compare Cove | KA Chapter 6 Comparing Numbers Within 10 | Book A Unit 10 Compare Sets, Book B Unit 11 Compare Numbers | Same, more, fewer, less for sets and numerals |
 | Twenty Trail | KB Chapter 7 Numbers to 20 | Book B Unit 12 | Ten and some more, 11–20, order, one more and one less |
 | Bond Bridge | KB Chapter 8 Number Bonds | Book B Unit 13 | Bonds for 2 through 10. The trial previews bonds to 5 |
@@ -111,7 +137,7 @@ Locked on the map. Order is Dimensions Math KA then KB. Earlybird is the crosswa
 
 Sources checked against the published tables of contents: Dimensions Math Textbook KA and KB (Singapore Math Inc. / Marshall Cavendish; KB ISBN 9781947226036) and Earlybird Kindergarten Mathematics Standards Edition Textbooks A and B (Marshall Cavendish; Book B ISBN 9780761470168).
 
-Finishing the locked lands is what makes a child ready for **Dimensions Math 1A** and **Primary Mathematics 1A**: numbers to 10 and bonds already fluent, addition and subtraction within 10 with stories, then the grade 1 books move on to 20. This trial is only the opening of KA. It does not by itself finish kindergarten.
+Finishing the locked lands is what makes a child ready for **Dimensions Math 1A** and **Primary Mathematics 1A**: numbers to 10 and bonds already fluent, addition and subtraction within 10 with stories, then the grade 1 books move on to 20. This trial covers Dimensions Math KA Chapters 1 to 5. It does not by itself finish kindergarten.
 
 The approach in the trial is CPA: objects first, then frames, bonds, and the number line. Part-whole shows up as "two parts" before the plus sign. The plus sign is a later chapter.
 
@@ -135,8 +161,10 @@ That test creates a player, misses once without being shown the answer, pauses, 
 
 ## Gaps
 
-- Units after Ten Orchard are on the map and not playable.
+- Units after Measure Meadow, and Pattern Path, are on the map and not playable.
+- Shape Lake draws solids flat on the screen. The book starts with real objects to hold and roll, which a screen cannot replace.
+- Measure Meadow compares pictures only. Comparing ends that are not lined up, and weighing with real objects, are not in the trial.
 - Ordinals are practiced from the top so a phone can show a column without sideways scrolling. The books usually show a left-to-right line.
 - Money, when it is built, should follow Dimensions Math KB's US coins. A Singapore-coin variant is not in this trial.
-- Speech is pre-recorded (voice created with Grok): 400 clips, one per line the trial can say, about 6.4 MB, fetched from this site only, lesson by lesson. A changed or new spoken line needs a new clip. `tests/voice.test.mjs` fails until it has one, and until then the device voice reads it.
+- Speech is pre-recorded (voice created with Grok): 559 clips, one per line the trial can say, about 7.6 MB, fetched from this site only, lesson by lesson. A changed or new spoken line needs a new clip. `tests/voice.test.mjs` fails until it has one, and until then the device voice reads it.
 - There is no service worker. After the page has loaded it does not call the network. A refresh while offline needs the browser cache.

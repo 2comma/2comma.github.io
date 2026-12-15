@@ -106,6 +106,7 @@ button,.go,.choice,.tapc,.face,.node{touch-action:manipulation}
 .mark .cut{fill:var(--surface)}
 .mark .cl{fill:none;stroke:var(--surface);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .mark .ink{fill:none}
+.mark .ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .node .ntitle{font:700 18px var(--font-head);flex:1;min-width:0}
 .node.locked{opacity:.72}
 .node .lock{width:28px;flex:none;color:var(--dim)}
@@ -159,6 +160,39 @@ textarea{width:100%;max-width:100%;min-height:96px;border:1px solid var(--line);
 .hero{margin-bottom:var(--s5)}
 .soon-card{opacity:.8}
 .soon-card h3{display:flex;justify-content:space-between;gap:8px}
+
+
+/* Shape Lake and Measure Meadow */
+.pictures{display:flex;flex-direction:column;gap:12px}
+.picks{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.picks.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.picks .tapc{min-height:104px;padding:6px}
+.modelshape{display:flex;justify-content:center;align-self:center;padding:8px 16px;border:3px dashed var(--amber);border-radius:var(--r-lg)}
+.where{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:360px;width:100%;margin:0 auto}
+.where .tapc{min-height:96px;padding:6px}
+.wref{display:flex;align-items:center;justify-content:center;min-height:96px}
+.meas{display:flex;gap:8px}
+.meas>.tapc{flex:1 1 0;min-width:0;padding:6px;align-items:flex-end}
+.mart{display:block;width:100%}
+.mart svg{width:100%;height:180px}
+.meas-length{flex-direction:column}
+.meas-length>.tapc{flex:none;min-height:64px}
+.meas-length .mart svg{height:44px}
+.scalebox svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.combo svg{display:block;width:170px;height:170px;margin:0 auto}
+.choices.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pairc{gap:6px}
+.shapes .objrow{gap:6px}
+@media (min-width:900px){
+  .picks.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .picks .tapc{min-height:140px}
+  .where{max-width:480px}
+  .where .tapc,.wref{min-height:128px}
+  .mart svg{height:240px}
+  .meas-length .mart svg{height:60px}
+  .scalebox svg{max-width:520px}
+  .combo svg{width:240px;height:240px}
+}
 
 /* Large screens: bigger pictures, so a lesson fills a desktop or tablet instead of looking small. */
 @media (min-width:900px){

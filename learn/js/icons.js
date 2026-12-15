@@ -32,6 +32,16 @@ const PATHS = {
   crown: '<path d="M10 46l6-24 16 12 16-12 6 24z"/><rect x="10" y="46" width="44" height="8"/>',
   rainbow: '<path d="M8 44a24 24 0 0 1 48 0" fill="none" stroke="currentColor" stroke-width="6"/><path class="ink2" d="M16 44a16 16 0 0 1 32 0" fill="none" stroke="currentColor" stroke-width="6"/>',
   sun: '<circle cx="32" cy="32" r="12"/><path class="ink" d="M32 6v8M32 50v8M6 32h8M50 32h8M13 13l6 6M45 45l6 6M13 51l6-6M45 19l6-6" fill="none" stroke="currentColor" stroke-width="4"/>',
+  // Solid shapes: a coloured body with a light top face and a darker side, so flat faces and curves read in both themes.
+  sphere: '<circle cx="32" cy="32" r="24"/><circle cx="27" cy="27" r="16" fill="#fff" fill-opacity=".2"/><ellipse cx="22" cy="21" rx="7" ry="4.5" transform="rotate(-40 22 21)" fill="#fff" fill-opacity=".55"/>',
+  cube: '<polygon points="8,24 22,10 54,10 54,42 40,56 8,56"/><polygon points="8,24 22,10 54,10 40,24" fill="#fff" fill-opacity=".4"/><polygon points="40,24 54,10 54,42 40,56" fill="#000" fill-opacity=".25"/>',
+  box: '<polygon points="4,28 18,16 60,16 60,42 46,54 4,54"/><polygon points="4,28 18,16 60,16 46,28" fill="#fff" fill-opacity=".4"/><polygon points="46,28 60,16 60,42 46,54" fill="#000" fill-opacity=".25"/>',
+  cylinder: '<path d="M12 16v32a20 7 0 0 0 40 0V16a20 7 0 0 0-40 0z"/><ellipse cx="32" cy="16" rx="20" ry="7" fill="#fff" fill-opacity=".4"/><rect x="17" y="24" width="5" height="28" rx="2.5" fill="#fff" fill-opacity=".3"/><path d="M45 21.5v31a20 7 0 0 0 7-4.5V16c0 2-2.5 4-7 5.5z" fill="#000" fill-opacity=".2"/>',
+  cone: '<path d="M32 6L52 50a20 7 0 0 1-40 0z"/><path d="M32 9L19 47l5 3z" fill="#fff" fill-opacity=".35"/><path d="M32 9L52 50a20 7 0 0 1-8 5.2z" fill="#000" fill-opacity=".2"/>',
+  house: '<polygon points="6,32 32,8 58,32"/><rect x="14" y="32" width="36" height="24"/><rect class="cut" x="27" y="40" width="10" height="16"/>',
+  tree: '<polygon points="32,4 54,42 10,42"/><rect x="27" y="42" width="10" height="16" rx="1"/>',
+  scale: '<rect x="29" y="14" width="6" height="38"/><rect x="16" y="52" width="32" height="6" rx="2"/><rect x="6" y="11" width="52" height="5" rx="2.5"/><path d="M9 16L4 31M9 16l5 15M55 16l-5 15M55 16l5 15" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 31H2a11 7 0 0 0 22 0z"/><path d="M62 31H40a11 7 0 0 0 22 0z"/>',
+  jar: '<rect x="14" y="7" width="36" height="8" rx="3"/><path d="M17 17h30v4c5 3 8 8 8 14v17c0 4-3 6-7 6H16c-4 0-7-2-7-6V35c0-6 3-11 8-14z"/><rect x="15" y="34" width="34" height="12" rx="2" fill="#fff" fill-opacity=".35"/>',
 };
 
 export function hasIcon(id) {
