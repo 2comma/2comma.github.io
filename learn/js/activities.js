@@ -1,5 +1,6 @@
 /** Renders one activity. Pointer events cover mouse and touch. */
 import { svg, mascot, uiIcon } from "./icons.js";
+import { OUTLINES } from "./generators.js";
 
 function h(tag, attrs) {
   const n = document.createElement(tag);
@@ -144,10 +145,14 @@ function objsRow(list, size) {
 }
 
 function choiceGrid(item, view) {
-  const box = h("div", { class: "choices", "data-testid": "choices" });
+  const pairs = (item.choices || []).some((c) => c.pair);
+  const box = h("div", { class: "choices" + (pairs ? " pairs" : ""), "data-testid": "choices" });
   (item.choices || []).forEach((choice) => {
     const b = h("button", { type: "button", class: "choice", "data-choice": choice.id, "data-testid": "choice" });
-    if (choice.shape) b.appendChild(iconEl(choice.shape, choice.color, "md"));
+    if (choice.pair) {
+      b.classList.add("pairc");
+      choice.pair.forEach((s) => b.appendChild(iconEl(s, "green", "sm")));
+    } else if (choice.shape) b.appendChild(iconEl(choice.shape, choice.color, "md"));
     else if (choice.icon) b.appendChild(iconEl(choice.icon, "green", "md"));
     else b.textContent = choice.label || "";
     if ((view.watch || view.reveal) && choice.id === item.answer) b.classList.add("is-yes");
@@ -166,6 +171,7 @@ function mark(el, on) {
 
 export function teachSpeech(item) {
   if (!item) return "Watch Pip.";
+  if (item.teach) return item.teach;
   if (item.type === "frame") return item.target === 0
     ? "Zero means none. Leave the frame empty, like this."
     : "Put " + item.target + " counters in the frame, like this.";
@@ -279,6 +285,9 @@ function scene(item, view) {
       h("div", { class: "storypart extra" }, objsRow(scene.extra, "md")));
   }
   if (scene.kind === "line") return line(item, view);
+  if (scene.kind === "shapes") return h("div", { class: "shapes", "data-testid": "shapes" }, objsRow(scene.objects, "md"));
+  if (scene.kind === "combine") return combineScene(scene);
+  if (scene.kind === "scale") return scaleScene(scene);
   if (item.type === "pattern") return h("div");
   return h("div");
 }
@@ -329,6 +338,9 @@ function tapStage(item, view) {
   if (item.mode === "ordinal") return ordinalTap(item, view);
   if (item.mode === "compare") return compareTap(item, view);
   if (item.mode === "match-count") return matchTap(item, view);
+  if (item.mode === "pictures") return picturesTap(item, view);
+  if (item.mode === "where") return whereTap(item, view);
+  if (item.mode === "measure") return measureTap(item, view);
   return h("div");
 }
 
@@ -576,4 +588,148 @@ export function setFeedback(root, kind, text) {
 export function setHint(root, text) {
   const node = root.querySelector('[data-testid="hint"]');
   if (node) node.textContent = text || "";
+}
+
+const PAINT = {
+  red: "var(--down)", blue: "var(--info)", yellow: "var(--gold)",
+  green: "var(--brand)", orange: "var(--d-fri)", purple: "var(--d-wed)",
+};
+
+function geomInner(g, extra) {
+  const more = extra || "";
+  if (g.t === "circle") return '<circle cx="' + g.cx + '" cy="' + g.cy + '" r="' + g.r + '"' + more + "/>";
+  return '<polygon points="' + g.pts.map((p) => p[0] + "," + p[1]).join(" ") + '"' + more + "/>";
+}
+
+function artSpan(color, inner, viewBox, cls) {
+  const span = h("span", { class: "icon ink-" + (color || "green") + " " + (cls || "sz-lg") });
+  span.innerHTML = '<svg viewBox="' + (viewBox || "0 0 64 64") + '" aria-hidden="true">' + inner + "</svg>";
+  return span;
+}
+
+function pictureArt(o) {
+  if (o.geom) return artSpan(o.color, geomInner(o.geom));
+  if (o.outline) {
+    const open = o.closed ? "" : ' pathLength="100" stroke-dasharray="76 24" stroke-dashoffset="' + (o.gap || 0) + '"';
+    return artSpan(o.color, '<path class="ln" d="' + OUTLINES[o.outline] + (o.closed ? "Z" : "") + '" stroke-width="5"' + open + "/>");
+  }
+  return iconEl(o.icon, o.color, "lg");
+}
+
+function picturesTap(item, view) {
+  const wrap = h("div", { class: "pictures" });
+  if (item.anchor) {
+    wrap.appendChild(h("div", { class: "modelshape", "data-testid": "model-shape" }, artSpan(item.anchor.color, geomInner(item.anchor.geom))));
+  }
+  const grid = h("div", { class: "picks n" + item.objects.length, "data-testid": "picks" });
+  item.objects.forEach((o) => {
+    grid.appendChild(tapButton(pictureArt(o), o.id, view, (view.watch || view.reveal) && o.id === item.answer));
+  });
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+const WHERE_CELL = { above: [2, 1], left: [1, 2], right: [3, 2], below: [2, 3] };
+
+function whereTap(item, view) {
+  const grid = h("div", { class: "where", "data-testid": "where" });
+  const ref = h("div", { class: "wref", "data-testid": "where-ref", style: "grid-column:2;grid-row:2" }, iconEl(item.ref, "orange", "lg"));
+  grid.appendChild(ref);
+  item.objects.forEach((o) => {
+    const b = tapButton(iconEl(o.icon, o.color, "lg"), o.id, view, (view.watch || view.reveal) && o.id === item.answer);
+    const cell = WHERE_CELL[o.pos];
+    b.style.gridColumn = String(cell[0]);
+    b.style.gridRow = String(cell[1]);
+    grid.appendChild(b);
+  });
+  return grid;
+}
+
+function heightArt(o) {
+  const v = o.value;
+  const y0 = 98 - v;
+  let art = "";
+  if (o.kind === "tower") {
+    art = '<rect x="9" y="' + y0 + '" width="22" height="' + v + '" rx="2"/>';
+    for (let y = y0 + 6; y + 6 <= 92; y += 14) art += '<rect class="cut" x="15" y="' + y + '" width="10" height="6" rx="1"/>';
+  } else if (o.kind === "flower") {
+    art = '<rect x="18.5" y="' + (y0 + 14) + '" width="3" height="' + (v - 14) + '"/>' +
+      '<ellipse cx="25" cy="' + (98 - (v - 14) / 2) + '" rx="5" ry="2.5"/>' +
+      '<circle cx="20" cy="' + (y0 + 9) + '" r="9"/><circle class="cut" cx="20" cy="' + (y0 + 9) + '" r="3"/>';
+  } else {
+    art = '<polygon points="20,' + y0 + " 13," + (y0 + 12) + " 27," + (y0 + 12) + '"/>' +
+      '<rect x="13" y="' + (y0 + 12) + '" width="14" height="' + (v - 12) + '"/>' +
+      '<rect x="13" y="92" width="14" height="6" fill="#fff" fill-opacity=".45"/>';
+  }
+  return '<rect x="0" y="98" width="40" height="2" fill="var(--muted)"/><g data-m="1">' + art + "</g>";
+}
+
+function lengthArt(o) {
+  const v = o.value;
+  let art;
+  if (o.kind === "pencil") {
+    art = '<rect x="2" y="6" width="' + (v - 10) + '" height="8"/>' +
+      '<polygon points="' + (v - 8) + ",6 " + (v + 2) + ",10 " + (v - 8) + ',14"/>' +
+      '<rect x="2" y="6" width="5" height="8" fill="#fff" fill-opacity=".45"/>';
+  } else {
+    art = '<rect x="2" y="6" width="' + v + '" height="8" rx="4"/>' +
+      '<rect x="4" y="9" width="' + (v - 4) + '" height="2" rx="1" fill="#fff" fill-opacity=".35"/>';
+  }
+  return '<rect x="0" y="0" width="1.2" height="20" fill="var(--muted)"/><g data-m="1">' + art + "</g>";
+}
+
+function jarArt(o) {
+  const s = o.value / 100;
+  return '<rect x="0" y="98" width="60" height="2" fill="var(--muted)"/>' +
+    '<g transform="translate(30 98) scale(' + s + ')"><path data-m="1" d="M-18 -70h36v6c4 2 4 4 4 8v48c0 5-3 8-8 8h-28c-5 0-8-3-8-8v-48c0-4 0-6 4-8z" fill-opacity=".3" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke"/>' +
+    '<rect x="-20" y="-76" width="40" height="7" rx="2"/></g>';
+}
+
+function glassArt(o) {
+  const top = 95.5 - 0.84 * o.value;
+  return '<rect data-m="1" x="14.5" y="' + top + '" width="31" height="' + (95.5 - top) + '" rx="2"/>' +
+    '<path d="M12 10V92a6 6 0 0 0 6 6H42a6 6 0 0 0 6-6V10" fill="none" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>';
+}
+
+function measureTap(item, view) {
+  const wrap = h("div", { class: "meas meas-" + item.measure, "data-testid": "measure", "data-measure": item.measure });
+  item.objects.forEach((o) => {
+    let inner;
+    let box = "0 0 60 100";
+    let fit = "xMidYMax meet";
+    if (item.measure === "height") { inner = heightArt(o); box = "0 0 40 100"; }
+    else if (item.measure === "length") { inner = lengthArt(o); box = "0 0 100 20"; fit = "xMinYMid meet"; }
+    else if (item.measure === "jar") inner = jarArt(o);
+    else inner = glassArt(o);
+    const span = h("span", { class: "icon mart ink-" + o.color });
+    span.innerHTML = '<svg viewBox="' + box + '" preserveAspectRatio="' + fit + '" aria-hidden="true">' + inner + "</svg>";
+    wrap.appendChild(tapButton(span, o.id, view, (view.watch || view.reveal) && o.id === item.answer));
+  });
+  return wrap;
+}
+
+function scaleScene(scene) {
+  const d = scene.low === "left" ? 14 : scene.low === "right" ? -14 : 0;
+  const ends = { left: [36, 50 + d], right: [164, 50 - d] };
+  let art = '<rect x="97" y="50" width="6" height="74" fill="var(--muted)"/><rect x="70" y="122" width="60" height="8" rx="3" fill="var(--muted)"/>' +
+    '<path d="M36 ' + ends.left[1] + "L164 " + ends.right[1] + '" stroke="var(--text)" stroke-width="5" stroke-linecap="round"/>' +
+    '<circle cx="100" cy="50" r="5" fill="var(--text)"/>';
+  scene.pans.forEach((p) => {
+    const [x, y] = ends[p.side];
+    const block = svg(p.shape).replace("<svg ", '<svg x="' + (x - 17) + '" y="' + (y + 8) + '" width="34" height="34" fill="' + PAINT[p.color] + '" data-block="' + p.color + '" ');
+    art += '<g data-pan="' + p.side + '">' +
+      '<path d="M' + x + " " + y + "L" + (x - 24) + " " + (y + 42) + "M" + x + " " + y + "L" + (x + 24) + " " + (y + 42) + '" fill="none" stroke="var(--muted)" stroke-width="2"/>' +
+      block +
+      '<path data-dish="1" d="M' + (x - 28) + " " + (y + 42) + 'h56a28 9 0 0 1-56 0z" fill="var(--muted)"/></g>';
+  });
+  const box = h("div", { class: "scalebox", "data-testid": "scale" });
+  box.innerHTML = '<svg viewBox="0 0 200 132" aria-hidden="true">' + art + "</svg>";
+  return box;
+}
+
+function combineScene(scene) {
+  const box = h("div", { class: "combo", "data-testid": "combine" });
+  box.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + scene.pieces.map((p) =>
+    geomInner(p.geom, ' data-piece="1" fill="' + PAINT[p.color] + '" stroke="var(--surface)" stroke-width="2.5" stroke-linejoin="round"')).join("") + "</svg>";
+  return box;
 }

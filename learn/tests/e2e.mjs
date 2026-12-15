@@ -114,9 +114,11 @@ await shoot("map", true);
 await page.evaluate(() => {
   const raw = JSON.parse(localStorage.getItem("learn-progress-v1"));
   const c = raw.profiles[raw.activeId].courses["math-k"];
-  ["u1-left","u1-odd","u1-sort","u1-pattern","u1-match","u1-boss","u2-count","u2-flash","u2-frame","u2-graph","u2-parts","u2-boss","u3-count","u3-frame","u3-order","u3-more","u3-boss"].forEach((id) => { c.completed[id] = true; });
+  ["u1-left","u1-odd","u1-sort","u1-pattern","u1-match","u1-boss","u2-count","u2-flash","u2-frame","u2-graph","u2-parts","u2-boss","u3-count","u3-frame","u3-order","u3-more","u3-boss","u4-curved","u4-solid","u4-closed","u4-name","u4-where","u4-same","u4-combine","u4-count","u4-boss"].forEach((id) => { c.completed[id] = true; });
   c.mastered["u1-boss"] = true;
   c.mastered["u2-boss"] = true;
+  c.mastered["u3-boss"] = true;
+  c.mastered["u4-boss"] = true;
   c.resume = null;
   localStorage.setItem("learn-progress-v1", JSON.stringify(raw));
 });
@@ -132,6 +134,22 @@ await activity("#/play/u2-count", "activity-count");
 await activity("#/play/u1-sort", "activity-sort");
 await activity("#/play/u1-pattern", "activity-pattern");
 await activity("#/play/u2-parts", "activity-bond");
+await activity("#/play/u4-combine", "activity-combine");
+await activity("#/play/u4-same", "activity-same-shape");
+await page.goto(BASE + "/learn/math/k/#/", { waitUntil: "networkidle" });
+assert(await page.getByTestId("lesson-u6-height").getAttribute("data-state") === "open", "Measure Meadow did not open after the Lake check");
+assert(await page.getByTestId("lesson-u6-length").getAttribute("data-state") === "locked", "Measure Meadow opened too far");
+assert(await page.getByTestId("soon-u4").count() === 0 && await page.getByTestId("soon-u6").count() === 0, "playable lands still listed as later");
+assert(await page.getByTestId("soon-u5").count() === 1, "Pattern Path should stay on the later list");
+await page.evaluate(() => {
+  const raw = JSON.parse(localStorage.getItem("learn-progress-v1"));
+  const c = raw.profiles[raw.activeId].courses["math-k"];
+  ["u6-height","u6-length","u6-weight"].forEach((id) => { c.completed[id] = true; });
+  localStorage.setItem("learn-progress-v1", JSON.stringify(raw));
+});
+await page.reload({ waitUntil: "networkidle" });
+await activity("#/play/u6-weight", "activity-scale");
+await activity("#/play/u6-capacity", "activity-capacity");
 
 await page.goto(BASE + "/learn/math/k/#/play/u1-sort", { waitUntil: "networkidle" });
 await page.getByTestId("your-turn").click();
