@@ -21,6 +21,7 @@
     { id: 'SPCX', name: 'SpaceX', kind: 'bn', sym: 'SPCXBUSDT', tz: 1, cat: 'stock' },
     { id: 'TSLA', name: 'Tesla', kind: 'bn', sym: 'TSLABUSDT', tz: 1, cat: 'stock' },
     { id: 'AMZN', name: 'Amazon', kind: 'bn', sym: 'AMZNBUSDT', tz: 1, cat: 'stock' },
+    { id: 'ORCL', name: 'Oracle', kind: 'bn', sym: 'ORCLBUSDT', tz: 1, cat: 'stock' },
     { id: 'STRC', name: 'Strategy Stretch preferred', kind: 'snap', cat: 'stock' },
     { id: 'PURR', name: 'Hyperliquid Strategies', kind: 'snap', cat: 'stock' },
     { id: 'DXY', name: 'US Dollar Index', kind: 'snap', cat: 'macro' },
@@ -321,7 +322,7 @@
     }, b);
   });
 
-  /* ---------- add: the 19 built-ins, or any coin with a Binance spot USDT pair ---------- */
+  /* ---------- add: the 20 built-ins, or any coin with a Binance spot USDT pair ---------- */
   var known = document.getElementById('known');
   DEFAULTS.forEach(function (d) { var o = document.createElement('option'); o.value = d.id; o.label = d.name; known.appendChild(o); });
   function addTicker(t) {
