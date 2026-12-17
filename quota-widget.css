@@ -1,0 +1,113 @@
+/* YNWA AI Quota Widget — matches 2comma.github.io light/dark tokens & 390px/1280px layout */
+.ynwa-quota {
+  margin-top: 40px;
+}
+.ynwa-quota-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.ynwa-quota-head h2 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+.ynwa-quota-meta {
+  color: var(--mute, #5b6370);
+  font-size: 0.85rem;
+}
+.ynwa-quota-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.ynwa-qcard {
+  background: var(--card, #fff);
+  border: 1px solid var(--bd, #e3e6eb);
+  border-radius: 18px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.ynwa-qcard-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ynwa-qcard-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0;
+}
+.ynwa-qcard-checked {
+  font-size: 0.78rem;
+  color: var(--mute, #5b6370);
+  white-space: nowrap;
+}
+.ynwa-qcard-checked.is-stale {
+  color: #b45309;
+}
+:root[data-theme="dark"] .ynwa-qcard-checked.is-stale {
+  color: #fbbf24;
+}
+.ynwa-qpool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ynwa-qpool-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+.ynwa-qpool-label {
+  font-weight: 600;
+}
+.ynwa-qpool-pct {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.ynwa-qbar {
+  height: 8px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--bd, #e3e6eb);
+  overflow: hidden;
+}
+.ynwa-qbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: #16a34a;
+  transition: width 0.3s ease;
+}
+.ynwa-qbar-fill.is-mid {
+  background: #d97706;
+}
+.ynwa-qbar-fill.is-low {
+  background: #d00027;
+}
+.ynwa-qpool-reset {
+  font-size: 0.8rem;
+  color: var(--mute, #5b6370);
+  font-variant-numeric: tabular-nums;
+}
+.ynwa-qempty {
+  margin: 0;
+  color: var(--mute, #5b6370);
+  font-size: 0.9rem;
+}
+@media (max-width: 480px) {
+  .ynwa-quota-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .ynwa-qcard {
+    padding: 16px;
+  }
+}
