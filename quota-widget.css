@@ -1,6 +1,7 @@
 /* YNWA AI Quota Widget — matches 2comma.github.io light/dark tokens & 390px/1280px layout */
 .ynwa-quota {
-  margin-top: 40px;
+  margin-top: 0;
+  margin-bottom: 48px;
 }
 .ynwa-quota-head {
   display: flex;
