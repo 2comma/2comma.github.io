@@ -1,5 +1,30 @@
 {
   "label": "Antigravity (Google AI Ultra)",
-  "checked_at": null,
-  "pools": []
+  "checked_at": "2026-12-17T20:45:16Z",
+  "pools": [
+    {
+      "id": "gemini-5h",
+      "label": "Gemini Models (5h)",
+      "percent_left": 97.16,
+      "resets_at": "2026-12-18T01:02:21Z"
+    },
+    {
+      "id": "gemini-weekly",
+      "label": "Gemini Models (Weekly)",
+      "percent_left": 91.7,
+      "resets_at": "2026-12-23T10:52:26Z"
+    },
+    {
+      "id": "3p-5h",
+      "label": "Claude & GPT Models (5h)",
+      "percent_left": 100.0,
+      "resets_at": null
+    },
+    {
+      "id": "3p-weekly",
+      "label": "Claude & GPT Models (Weekly)",
+      "percent_left": 100.0,
+      "resets_at": null
+    }
+  ]
 }
