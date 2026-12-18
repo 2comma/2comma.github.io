@@ -148,7 +148,7 @@ The approach in the trial is CPA: objects first, then frames, bonds, and the num
 
 ## Hangar 9: Aerospace STEM Academy (Grade 9 · Semester 1)
 
-An interactive aerospace STEM course for Mountlake Terrace High School's Grade 9, Semester 1. It is plain HTML, CSS, and JavaScript: no build step, no backend, and relative paths (`./styles.css`, `./app.js`). It loads nothing from another site and uses the system font stacks in `hangar9/grade-9-s1/styles.css`. Progress is saved in `localStorage`, and sound effects are optional and made with Web Audio.
+An interactive aerospace STEM course for Mountlake Terrace High School's Grade 9, Semester 1. It is plain HTML, CSS, and JavaScript: no build step, and relative paths (`./styles.css`, `./app.js`). It loads nothing from another site and uses the system font stacks in `hangar9/grade-9-s1/styles.css`. Progress is saved in `localStorage`, and sound effects are optional and made with Web Audio. An optional zero-login cloud sync is available through a Cloudflare Worker + D1 backend (`https://learn.twocommanews.com/api/v1/sync/:code?app=hangar9-g9-s1`), which future `/learn/` apps such as `math-k` can share; `localStorage` stays the primary store, with full offline fallback if sync is unavailable.
 
 Three bays, nine missions, then a checkride:
 
