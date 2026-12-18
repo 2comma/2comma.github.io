@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hangar 9 — MTHS Aerospace STEM Academy (Grade 9 · Semester 1)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect x='2' y='2' width='32' height='32' rx='6' fill='%23132238'/%3E%3Cpath d='M9 24L18 9L27 24H21.8L18 17.4L14.2 24H9Z' fill='%23F6F4EE'/%3E%3Ccircle cx='18' cy='24' r='2.6' fill='%23C45514'/%3E%3C/svg%3E" />
+  <meta name="description" content="Interactive Grade 9 Semester 1 Aerospace STEM simulation game aligned to Mountlake Terrace High School's STEM Magnet Program: Intro to Engineering Design (IAR115 / ENGR& 114), Honors Geometry, and Honors Biology." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Flight Manual Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-inner">
+        <button id="btn-home" class="brand" type="button" aria-label="Return to Hangar 9 Mission Hub">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+              <rect x="2" y="2" width="32" height="32" rx="6" fill="#132238" />
+              <path d="M9 24L18 9L27 24H21.8L18 17.4L14.2 24H9Z" fill="#F6F4EE" />
+              <circle cx="18" cy="24" r="2.6" fill="#C45514" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-title">Hangar 9</span>
+            <span class="brand-sub">MTHS Aerospace STEM · Grade 9 · Semester 1</span>
+          </span>
+        </button>
+
+        <div class="topbar-status" aria-label="Cadet Progress">
+          <div class="stat-readout">
+            <span class="stat-label">Rank</span>
+            <span id="hud-rank" class="stat-value">Flight Cadet</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-readout">
+            <span class="stat-label">XP</span>
+            <span id="hud-xp" class="stat-value mono">0</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat-readout">
+            <span class="stat-label">Missions</span>
+            <span id="hud-missions" class="stat-value mono">0 / 10</span>
+          </div>
+        </div>
+
+        <nav class="topbar-actions" aria-label="Utility Navigation">
+          <button id="btn-syllabus" class="btn-ghost" type="button">Curriculum Sources</button>
+          <button id="btn-audio" class="btn-ghost" type="button" aria-pressed="true" title="Toggle Audio Feedback">Sound: On</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Workspace -->
+    <main id="main-view" class="main-view" role="main">
+      <!-- Hub View -->
+      <section id="view-hub" class="view-section active" aria-labelledby="hub-heading">
+        <div class="hero-band">
+          <div class="hero-copy">
+            <p class="eyebrow">Mountlake Terrace High School · Edmonds School District · Semester 1</p>
+            <h1 id="hub-heading">Master the 9th-Grade Aerospace STEM Core Through Live Engineering Labs</h1>
+            <p class="hero-lead">
+              Built directly from MTHS's Semester 1 Honors STEM curriculum — Intro to Engineering Design
+              (<code>IAR115</code> / Edmonds College <code>ENGR&amp; 114</code>), Honors Geometry
+              (<em>Big Ideas: Math &amp; You</em> Ch. 1–6), and Honors Biology (<code>SCI221</code> / WA WSSLS).
+              Complete all 9 interactive simulations and clear the Semester 1 Flight Readiness Review.
+            </p>
+            <div class="hero-cta-row">
+              <button id="btn-start-next" class="btn-primary" type="button">Launch Next Mission</button>
+              <button id="btn-open-capstone" class="btn-secondary" type="button">Semester 1 Flight Review</button>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <svg class="schematic-svg" viewBox="0 0 420 260" fill="none">
+              <!-- Archival Drafting Sheet Frame -->
+              <rect x="8" y="8" width="404" height="244" rx="10" fill="#FFFFFF" stroke="#CFC8BA" stroke-width="1.5" />
+              <line x1="24" y1="220" x2="396" y2="220" stroke="#DDD7CA" stroke-width="1" />
+              <!-- Airfoil Cross-Section -->
+              <path d="M52 130 C95 72, 225 68, 355 126 C245 148, 118 158, 52 130 Z" fill="#EDF3F9" stroke="#1B4F8A" stroke-width="2.2" />
+              <!-- Internal Wing Truss (Geometry Congruence Tie-in) -->
+              <line x1="92" y1="104" x2="92" y2="144" stroke="#1B4F8A" stroke-width="1.5" />
+              <line x1="158" y1="88" x2="158" y2="147" stroke="#1B4F8A" stroke-width="1.5" />
+              <line x1="226" y1="92" x2="226" y2="142" stroke="#1B4F8A" stroke-width="1.5" />
+              <line x1="92" y1="144" x2="158" y2="88" stroke="#C45514" stroke-width="1.6" stroke-dasharray="4 3" />
+              <line x1="158" y1="147" x2="226" y2="92" stroke="#C45514" stroke-width="1.6" stroke-dasharray="4 3" />
+              <line x1="226" y1="142" x2="290" y2="108" stroke="#C45514" stroke-width="1.6" stroke-dasharray="4 3" />
+              <!-- Chord Line & Angle Callout -->
+              <line x1="36" y1="130" x2="376" y2="126" stroke="#132238" stroke-width="1" stroke-dasharray="6 4" />
+              <path d="M72 130 A20 20 0 0 1 83 112" stroke="#C45514" stroke-width="1.8" />
+              <!-- Bio-Pod Algal Chamber Node -->
+              <circle cx="316" cy="122" r="14" fill="#E6F4F1" stroke="#0F6E61" stroke-width="1.8" />
+              <circle cx="312" cy="119" r="3" fill="#0F6E61" />
+              <circle cx="321" cy="124" r="2.4" fill="#0F6E61" />
+              <circle cx="315" cy="127" r="2" fill="#0F6E61" />
+              <!-- Dimension Markers -->
+              <line x1="52" y1="44" x2="355" y2="44" stroke="#6B7280" stroke-width="1" />
+              <line x1="52" y1="38" x2="52" y2="50" stroke="#6B7280" stroke-width="1" />
+              <line x1="355" y1="38" x2="355" y2="50" stroke="#6B7280" stroke-width="1" />
+              <rect x="164" y="34" width="78" height="20" rx="3" fill="#FFFFFF" />
+              <text x="203" y="48" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#132238">CHORD 303mm</text>
+              <!-- Spec Callouts -->
+              <text x="32" y="205" font-family="JetBrains Mono, monospace" font-size="10" fill="#1B4F8A">IAR115 · CAD</text>
+              <text x="160" y="205" font-family="JetBrains Mono, monospace" font-size="10" fill="#C45514">GEOM · TRUSS</text>
+              <text x="292" y="205" font-family="JetBrains Mono, monospace" font-size="10" fill="#0F6E61">SCI221 · BIO</text>
+              <text x="32" y="239" font-family="JetBrains Mono, monospace" font-size="10" fill="#5A6475">DWG NO. MTHS-G9-S1-001</text>
+              <text x="388" y="239" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#5A6475">SCALE 1:5 · REV A</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Semester Progress Strip -->
+        <div class="progress-strip" aria-label="Overall Semester 1 Mastery">
+          <div class="progress-meta">
+            <span class="progress-title">Semester 1 Flight Certification Progress</span>
+            <span id="hub-progress-pct" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="hub-progress-fill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Three Lab Hangar Columns -->
+        <div class="pillars-grid" id="pillars-grid">
+          <!-- Populated dynamically from CURRICULUM_DATA -->
+        </div>
+
+        <!-- Capstone Strip -->
+        <section class="capstone-banner" aria-labelledby="capstone-title">
+          <div class="capstone-info">
+            <p class="eyebrow">Semester 1 Culminating Checkride</p>
+            <h2 id="capstone-title">Paine Field Flight Readiness Review</h2>
+            <p>
+              Integrate all three Semester 1 labs in a timed 6-station pre-flight inspection: orthographic blueprints,
+              CAD tolerances, parallel-runway angles, UAV coordinate transforms, cellular osmosis, and orbital life support.
+            </p>
+          </div>
+          <div class="capstone-action">
+            <div id="capstone-badge-status" class="capstone-status mono">Status: Ready</div>
+            <button id="btn-launch-capstone" class="btn-primary" type="button">Begin Flight Review</button>
+          </div>
+        </section>
+      </section>
+
+      <!-- Active Mission Workspace -->
+      <section id="view-mission" class="view-section" aria-live="polite">
+        <div class="mission-header">
+          <button id="btn-back-hub" class="btn-ghost" type="button">&larr; Back to Hangar Map</button>
+          <div class="mission-crumb">
+            <span id="mission-pillar-tag" class="mono"></span>
+            <span aria-hidden="true">/</span>
+            <span id="mission-source-tag" class="mono"></span>
+          </div>
+          <div class="mission-step-meta mono" id="mission-step-counter">Stage 1 of 1</div>
+        </div>
+
+        <div class="mission-layout">
+          <div class="mission-brief-bar">
+            <div>
+              <h1 id="mission-title">Mission Title</h1>
+              <p id="mission-objective" class="mission-objective"></p>
+            </div>
+            <div class="mission-score-pill">
+              <span class="stat-label">Mission XP</span>
+              <span id="mission-xp-reward" class="mono">+120 XP</span>
+            </div>
+          </div>
+
+          <div id="mission-stage-host" class="mission-stage-host">
+            <!-- Interactive Simulation Renders Here -->
+          </div>
+
+          <div id="mission-feedback" class="feedback-banner hidden" role="status"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Curriculum Sources Modal -->
+    <div id="modal-syllabus" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-syllabus-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="modal-syllabus-title">MTHS Grade 9 · Semester 1 Curriculum Alignment</h2>
+          <button id="btn-close-syllabus" class="btn-ghost" type="button" aria-label="Close modal">Close &times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-intro">
+            Mountlake Terrace High School (Edmonds School District, WA) operates on a <strong>2-semester schedule</strong>
+            (0.5 credit per semester; Semester 1 finals in late January). Every Hangar 9 lab maps directly to MTHS's
+            official Grade 9 Honors STEM Semester 1 sources:
+          </p>
+          <div class="syllabus-list">
+            <div class="syllabus-item">
+              <h3>Bay 01 · Intro to Engineering Design (<code>IAR115</code> — Semester 1)</h3>
+              <p><strong>Articulated Sources:</strong> Edmonds College <code>ENGR&amp; 114</code> (Engineering Graphics, 5 college cr) &amp; LWTech <code>ENGR 100</code> (College Success in Engineering, 4 cr).</p>
+              <p><strong>Covered Skills:</strong> Engineering Design Process &amp; design trade-offs, spatial visualization &amp; orthographic-to-isometric multiview projection, SOLIDWORKS parametric dimensioning/constraints, and MTHS shop fabrication (3D Printer, CNC Laser Cutter, CNC Mill).</p>
+            </div>
+            <div class="syllabus-item">
+              <h3>Bay 02 · Honors Geometry (Semester 1 · Chapters 1–6)</h3>
+              <p><strong>Adopted Textbook:</strong> <em>Geometry: Math &amp; You</em> (Big Ideas Learning — Edmonds School District).</p>
+              <p><strong>Covered Skills:</strong> Basics of geometry &amp; reasoning (Ch. 1–2), parallel/perpendicular lines &amp; transversals (Ch. 3), rigid transformations — translations, reflections, rotations (Ch. 4), congruent triangles SSS/SAS/ASA/AAS/HL &amp; SSA/AAA pitfalls (Ch. 5), and triangle angle relationships &amp; inequalities (Ch. 6).</p>
+            </div>
+            <div class="syllabus-item">
+              <h3>Bay 03 · Honors Biology (<code>SCI221</code> — Semester 1)</h3>
+              <p><strong>Adopted Source &amp; Standards:</strong> <em>Biology</em> (Miller &amp; Levine) aligned to Washington State Science Learning Standards (WSSLS / NGSS HS-LS1).</p>
+              <p><strong>Covered Skills:</strong> Cell membrane structure, tonicity/osmosis &amp; passive vs. active transport (HS-LS1-3), cellular energetics — photosynthesis &amp; cellular respiration stoichiometry (HS-LS1-5 &amp; HS-LS1-7), and mitosis &amp; cell-cycle checkpoints (HS-LS1-4).</p>
+            </div>
+          </div>
+          <div class="modal-footer-actions">
+            <button id="btn-reset-progress" class="btn-danger-ghost" type="button">Reset Saved Cadet Progress</button>
+            <button id="btn-close-syllabus-2" class="btn-primary" type="button">Return to Hangar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Hangar 9 · Mountlake Terrace HS Aerospace STEM · Grade 9 Semester 1</span>
+        <span class="mono">learn.twocommanews.com · Static Zero-Dependency Build</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
