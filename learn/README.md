@@ -1,8 +1,12 @@
 # TwoComma Learn
 
-Kindergarten math, in the browser. The first course follows **Singapore Math** kindergarten and is a trial of about **140 minutes** of play (Dimensions Math KA, Chapters 1 to 5). Nothing is loaded from another site. Progress stays in `localStorage` on the device.
+Two courses, in the browser: kindergarten math, and **Hangar 9: Aerospace STEM Academy** (Grade 9 · Semester 1). Nothing is loaded from another site, and both use system fonts. Progress stays in `localStorage` on the device.
 
-Open it at [/learn/](./index.html). The course is at [/learn/math/k/](./math/k/index.html).
+Open it at [/learn/](./index.html). Kindergarten math is at [/learn/math/k/](./math/k/index.html). Hangar 9 is at [/learn/hangar9/grade-9-s1/](./hangar9/grade-9-s1/index.html).
+
+## Kindergarten math
+
+The first course follows **Singapore Math** kindergarten and is a trial of about **140 minutes** of play (Dimensions Math KA, Chapters 1 to 5).
 
 ## What a child can do
 
@@ -18,7 +22,8 @@ Questions are generated, so a replay is not the same set. A run of first-try ans
 
 | Path | Role |
 |---|---|
-| `index.html` | Platform home. Math K is open. Other subjects are marked soon. |
+| `index.html` | Platform home. Math K and Hangar 9 are open. Other subjects are marked soon. |
+| `hangar9/grade-9-s1/index.html` | Hangar 9: Aerospace STEM Academy, Grade 9 · Semester 1. Static page with `./styles.css` and `./app.js`. |
 | `math/k/index.html` | Kindergarten math. `data-course="math-k"`. |
 | `css/base.css` | TwoComma tokens, light and dark, header. System fonts, so it works offline. |
 | `css/learn.css` | Kid layout. Colours come from the tokens. |
@@ -140,6 +145,19 @@ Sources checked against the published tables of contents: Dimensions Math Textbo
 Finishing the locked lands is what makes a child ready for **Dimensions Math 1A** and **Primary Mathematics 1A**: numbers to 10 and bonds already fluent, addition and subtraction within 10 with stories, then the grade 1 books move on to 20. This trial covers Dimensions Math KA Chapters 1 to 5. It does not by itself finish kindergarten.
 
 The approach in the trial is CPA: objects first, then frames, bonds, and the number line. Part-whole shows up as "two parts" before the plus sign. The plus sign is a later chapter.
+
+## Hangar 9: Aerospace STEM Academy (Grade 9 · Semester 1)
+
+An interactive aerospace STEM course for Mountlake Terrace High School's Grade 9, Semester 1. It is plain HTML, CSS, and JavaScript: no build step, no backend, and relative paths (`./styles.css`, `./app.js`). It loads nothing from another site and uses the system font stacks in `hangar9/grade-9-s1/styles.css`. Progress is saved in `localStorage`, and sound effects are optional and made with Web Audio.
+
+Three bays, nine missions, then a checkride:
+
+- **Bay 01 · Design & CAD** (Intro to Engineering Design, IAR115): Bracket Design Sprint, Blueprint Projection Lab, and SOLIDWORKS Parametric CAD & MTHS Fab Shop Router.
+- **Bay 02 · Flight Geometry** (Honors Geometry, Semester 1, Chapters 1 to 6): Paine Field Approach Radar, Autopilot Transform Nav, and Wing Truss Inspector.
+- **Bay 03 · Orbital Bio-Pod** (Honors Biology, Semester 1): Membrane Airlock & Osmosis Control, Closed-Loop Bio-Reactor, and Radiation Mitosis Scanner.
+- **Semester 1 Checkride:** a 6-station Paine Field Flight Readiness Review.
+
+The `/learn/` home links to it from a Hangar 9 card. Later semesters and grades (Grade 9 Semester 2, Grades 10 to 12) are meant to slot in under `hangar9/` the same way.
 
 ## Tests
 
