@@ -45,6 +45,10 @@
         </div>
 
         <nav class="topbar-actions" aria-label="Utility Navigation">
+          <button id="btn-sync" class="btn-ghost btn-sync-pill" type="button" title="Cloud Sync &amp; Cross-Device Backup">
+            <span id="sync-dot" class="sync-dot sync-local" aria-hidden="true"></span>
+            <span id="sync-btn-label">Cloud Sync</span>
+          </button>
           <button id="btn-syllabus" class="btn-ghost" type="button">Curriculum Sources</button>
           <button id="btn-audio" class="btn-ghost" type="button" aria-pressed="true" title="Toggle Audio Feedback">Sound: On</button>
         </nav>
@@ -150,7 +154,11 @@
             <span aria-hidden="true">/</span>
             <span id="mission-source-tag" class="mono"></span>
           </div>
-          <div class="mission-step-meta mono" id="mission-step-counter">Stage 1 of 1</div>
+          <div class="mission-header-right">
+            <span id="mission-checkpoint-pill" class="checkpoint-pill hidden" aria-live="polite">Checkpoint saved</span>
+            <button id="btn-restart-mission" class="btn-ghost" type="button" title="Clear mid-mission checkpoint and restart from Step 1">Restart Mission</button>
+            <div class="mission-step-meta mono" id="mission-step-counter">Stage 1 of 1</div>
+          </div>
         </div>
 
         <div class="mission-layout">
@@ -207,6 +215,87 @@
           <div class="modal-footer-actions">
             <button id="btn-reset-progress" class="btn-danger-ghost" type="button">Reset Saved Cadet Progress</button>
             <button id="btn-close-syllabus-2" class="btn-primary" type="button">Return to Hangar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cloud Sync & Cross-Device Backup Modal -->
+    <div id="modal-sync" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sync-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="modal-sync-title">Cloud Sync &amp; Mid-Mission Checkpoints</h2>
+          <button id="btn-close-sync" class="btn-ghost" type="button" aria-label="Close modal">Close &times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-intro">
+            Mid-mission progress saves automatically on this device at every stage, slider, and grid click.
+            Turn on <strong>Free Cloud Sync</strong> to carry completed missions, XP, and active checkpoints across devices
+            using a private Sync Code — zero account, zero email, zero personal data.
+          </p>
+
+          <!-- Unlinked State -->
+          <div id="sync-panel-unlinked" class="sync-card">
+            <h3>Enable Free Cloud Sync</h3>
+            <p class="micro-note" style="margin:0 0 12px;">
+              Generate a private Sync Code for this browser and save your current Hangar 9 progress to the cloud.
+            </p>
+            <button id="btn-sync-enable" class="btn-primary" type="button">Generate Sync Code &amp; Sync Now</button>
+
+            <div class="sync-divider">or link another device</div>
+            <label for="inp-sync-code" style="display:block;font-size:13px;font-weight:600;">Enter an existing Sync Code</label>
+            <div class="sync-input-row">
+              <input id="inp-sync-code" class="sync-text-input" type="text" placeholder="H9-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" />
+              <button id="btn-sync-link" class="btn-secondary" type="button">Link Device</button>
+            </div>
+          </div>
+
+          <!-- Linked State -->
+          <div id="sync-panel-linked" class="sync-card hidden">
+            <h3>Your Private Sync Code</h3>
+            <p class="micro-note" style="margin:0;">
+              Keep this code or magic link handy to open your progress on another phone, tablet, or Chromebook.
+            </p>
+            <div class="sync-code-box">
+              <span id="sync-code-display" class="sync-code-value">H9-XXXX-XXXX-XXXX</span>
+              <div class="inline-flex">
+                <button id="btn-sync-copy-code" class="btn-small" type="button">Copy Code</button>
+                <button id="btn-sync-copy-link" class="btn-small" type="button">Copy Sync Link</button>
+              </div>
+            </div>
+            <div class="inline-flex" style="justify-content:space-between;width:100%;">
+              <span id="sync-meta-line" class="micro-note mono" style="margin:0;">Last synced: just now</span>
+              <div class="inline-flex">
+                <button id="btn-sync-now" class="btn-primary" type="button">Sync Now</button>
+                <button id="btn-sync-disconnect" class="btn-danger-ghost" type="button">Disconnect</button>
+              </div>
+            </div>
+
+            <div class="sync-divider">switch to another sync code</div>
+            <div class="sync-input-row">
+              <input id="inp-sync-switch" class="sync-text-input" type="text" placeholder="Enter different H9-... code" autocomplete="off" spellcheck="false" />
+              <button id="btn-sync-switch" class="btn-secondary" type="button">Switch &amp; Merge</button>
+            </div>
+          </div>
+
+          <div id="sync-modal-status" class="sync-status-banner hidden" role="status"></div>
+
+          <!-- Offline Backup Code Fallback -->
+          <details class="sync-details" style="margin-top:14px;">
+            <summary>Offline Backup Code (Zero-Network Fallback)</summary>
+            <p class="micro-note">
+              Need to move progress without internet access? Copy your portable backup code or paste one from another device.
+            </p>
+            <textarea id="sync-backup-text" class="sync-backup-area" placeholder="Click Export to generate a backup code, or paste a backup code here and click Restore..."></textarea>
+            <div class="inline-flex" style="margin-top:8px;">
+              <button id="btn-backup-export" class="btn-small" type="button">Export &amp; Copy Backup</button>
+              <button id="btn-backup-import" class="btn-small" type="button">Restore Backup Code</button>
+            </div>
+          </details>
+
+          <div class="modal-footer-actions">
+            <span class="micro-note">Cloud sync merges monotonically — completed missions are never lost.</span>
+            <button id="btn-close-sync-2" class="btn-primary" type="button">Done</button>
           </div>
         </div>
       </div>

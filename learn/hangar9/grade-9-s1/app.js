@@ -9,6 +9,11 @@
   "use strict";
 
   const STORAGE_KEY = "hangar9_mths_g9_s1_v1";
+  const SYNC_META_KEY = "hangar9_mths_g9_s1_sync_v1";
+  const APP_ID = "hangar9-g9-s1";
+  const SYNC_DEBOUNCE_MS = 12000;
+  const MAX_SYNC_BYTES = 60000;
+  const CROCKFORD_ALPHABET = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
 
   const RANKS = [
     { minXp: 0, title: "Flight Cadet" },
@@ -139,32 +144,288 @@
       "Clear all 6 integrated Semester 1 pre-flight inspection stations across Engineering Design, Honors Geometry, and Honors Biology.",
   };
 
+  function getAllMissionList() {
+    const list = [];
+    PILLARS.forEach((p) => {
+      p.missions.forEach((m) => list.push({ ...m, pillarCode: p.code }));
+    });
+    list.push(CAPSTONE_MISSION);
+    return list;
+  }
+
+  const VALID_MISSION_IDS = new Set(getAllMissionList().map((m) => m.id));
+
+  function recomputeXp(completed) {
+    return getAllMissionList().reduce(
+      (sum, m) => (completed && completed[m.id] ? sum + m.xp : sum),
+      0
+    );
+  }
+
+  function parseTimestampMs(val) {
+    if (typeof val === "number" && Number.isFinite(val)) return val;
+    if (typeof val === "string" && val.trim()) {
+      const asNum = Number(val);
+      if (Number.isFinite(asNum)) return asNum;
+      const parsed = Date.parse(val);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    return 0;
+  }
+
+  function sanitizeProgressState(raw) {
+    const src = raw && typeof raw === "object" ? raw : {};
+    const completed = {};
+    if (src.completed && typeof src.completed === "object") {
+      Object.keys(src.completed).forEach((id) => {
+        if (VALID_MISSION_IDS.has(id) && src.completed[id]) {
+          completed[id] = true;
+        }
+      });
+    }
+    const checkpoints = {};
+    if (src.checkpoints && typeof src.checkpoints === "object") {
+      Object.keys(src.checkpoints).forEach((id) => {
+        if (!VALID_MISSION_IDS.has(id) || completed[id]) return;
+        const cp = src.checkpoints[id];
+        if (cp && typeof cp === "object" && cp.data && typeof cp.data === "object") {
+          checkpoints[id] = {
+            updatedAt: parseTimestampMs(cp.updatedAt),
+            label: typeof cp.label === "string" ? cp.label.slice(0, 80) : "",
+            data: cp.data,
+          };
+        }
+      });
+    }
+    const activeId =
+      typeof src.activeMissionId === "string" &&
+      VALID_MISSION_IDS.has(src.activeMissionId) &&
+      !completed[src.activeMissionId]
+        ? src.activeMissionId
+        : null;
+
+    return {
+      version: 2,
+      completed,
+      xp: recomputeXp(completed),
+      audioEnabled: src.audioEnabled !== false,
+      checkpoints,
+      activeMissionId: activeId,
+      updatedAt: parseTimestampMs(src.updatedAt),
+    };
+  }
+
+  function exportCleanPayload(st) {
+    const clean = sanitizeProgressState(st);
+    return {
+      version: 2,
+      completed: clean.completed,
+      xp: clean.xp,
+      audioEnabled: clean.audioEnabled,
+      checkpoints: clean.checkpoints,
+      activeMissionId: clean.activeMissionId,
+      updatedAt: clean.updatedAt,
+    };
+  }
+
+  function mergeProgressStates(localRaw, remoteRaw) {
+    const local = sanitizeProgressState(localRaw);
+    const remote = sanitizeProgressState(remoteRaw);
+
+    const completed = { ...remote.completed, ...local.completed };
+    const checkpoints = {};
+    const cpIds = new Set([
+      ...Object.keys(local.checkpoints),
+      ...Object.keys(remote.checkpoints),
+    ]);
+    cpIds.forEach((id) => {
+      if (completed[id]) return;
+      const l = local.checkpoints[id];
+      const r = remote.checkpoints[id];
+      if (l && r) {
+        checkpoints[id] = (l.updatedAt || 0) >= (r.updatedAt || 0) ? l : r;
+      } else {
+        checkpoints[id] = l || r;
+      }
+    });
+
+    const remoteNewer = (remote.updatedAt || 0) > (local.updatedAt || 0);
+    const preferredActive = remoteNewer ? remote.activeMissionId : local.activeMissionId;
+    const activeMissionId =
+      preferredActive && !completed[preferredActive] ? preferredActive : null;
+
+    return {
+      version: 2,
+      completed,
+      xp: recomputeXp(completed),
+      audioEnabled: remoteNewer ? remote.audioEnabled : local.audioEnabled,
+      checkpoints,
+      activeMissionId,
+      updatedAt: Math.max(local.updatedAt || 0, remote.updatedAt || 0),
+    };
+  }
+
+  function statesEqual(a, b) {
+    return JSON.stringify(exportCleanPayload(a)) === JSON.stringify(exportCleanPayload(b));
+  }
+
   /* -------------------- Persistent State & Audio -------------------- */
   let state = loadState();
+  let syncMeta = loadSyncMeta();
   let activeMissionId = null;
+  let syncStatus = syncMeta.code ? "idle" : "local"; // local | idle | syncing | ok | pending | offline
+  let syncDirty = false;
+  let syncDebounceTimer = null;
+  let syncInFlight = false;
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          completed: parsed.completed || {},
-          xp: Number(parsed.xp) || 0,
-          audioEnabled: parsed.audioEnabled !== false,
-        };
+        return sanitizeProgressState(JSON.parse(raw));
       }
     } catch (_) {
       // Fallback to clean state if localStorage is unavailable
     }
-    return { completed: {}, xp: 0, audioEnabled: true };
+    return sanitizeProgressState({});
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(exportCleanPayload(state)));
     } catch (_) {
       // Ignore storage quota errors in private browsing
+    }
+  }
+
+  function loadSyncMeta() {
+    try {
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const code = normalizeSyncCode(parsed.code || "");
+        return {
+          code: code || "",
+          lastSyncedAt: Number(parsed.lastSyncedAt) || 0,
+        };
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+    return { code: "", lastSyncedAt: 0 };
+  }
+
+  function saveSyncMeta() {
+    try {
+      localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function normalizeSyncCode(raw) {
+    if (typeof raw !== "string") return "";
+    const cleaned = raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
+    if (cleaned.length < 8 || cleaned.length > 48) return "";
+    return cleaned;
+  }
+
+  function generateSyncCode() {
+    const bytes = new Uint8Array(12);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(bytes);
+    } else {
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] = Math.floor(Math.random() * 256);
+      }
+    }
+    let chars = "";
+    for (let i = 0; i < bytes.length; i++) {
+      chars += CROCKFORD_ALPHABET[bytes[i] % CROCKFORD_ALPHABET.length];
+    }
+    return `H9-${chars.slice(0, 4)}-${chars.slice(4, 8)}-${chars.slice(8, 12)}`;
+  }
+
+  function getSyncApiUrl(code) {
+    const host = window.location.hostname;
+    const isSameOriginApi =
+      host === "learn.twocommanews.com" ||
+      host === "localhost" ||
+      host === "127.0.0.1";
+    const base = isSameOriginApi
+      ? "/api/v1/sync"
+      : "https://learn.twocommanews.com/api/v1/sync";
+    return `${base}/${encodeURIComponent(code)}?app=${encodeURIComponent(APP_ID)}`;
+  }
+
+  function getMagicSyncLink(code) {
+    const url = new URL(window.location.href);
+    url.searchParams.set("sync", code);
+    url.hash = "";
+    return url.toString();
+  }
+
+  function formatRelativeTime(ts) {
+    if (!ts) return "never";
+    const diffSec = Math.max(0, Math.round((Date.now() - ts) / 1000));
+    if (diffSec < 15) return "just now";
+    if (diffSec < 60) return `${diffSec}s ago`;
+    const diffMin = Math.round(diffSec / 60);
+    if (diffMin < 60) return `${diffMin}m ago`;
+    try {
+      return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    } catch (_) {
+      return "synced";
+    }
+  }
+
+  function encodeBackupCode(st) {
+    const json = JSON.stringify(exportCleanPayload(st));
+    const bytes = new TextEncoder().encode(json);
+    let binary = "";
+    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    const b64 = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return `H9B1:${b64}`;
+  }
+
+  function decodeBackupCode(raw) {
+    const trimmed = (raw || "").trim();
+    if (!trimmed) throw new Error("Paste a backup code first.");
+    let jsonStr = trimmed;
+    if (trimmed.startsWith("H9B1:")) {
+      const b64 = trimmed.slice(5).replace(/-/g, "+").replace(/_/g, "/");
+      const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+      const binary = atob(b64 + pad);
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      jsonStr = new TextDecoder().decode(bytes);
+    }
+    const parsed = JSON.parse(jsonStr);
+    if (!parsed || typeof parsed !== "object" || !parsed.completed) {
+      throw new Error("Unrecognized Hangar 9 backup format.");
+    }
+    return sanitizeProgressState(parsed);
+  }
+
+  async function copyToClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -214,10 +475,14 @@
   const elHubProgressPct = document.getElementById("hub-progress-pct");
   const elHubProgressFill = document.getElementById("hub-progress-fill");
   const elCapstoneStatus = document.getElementById("capstone-badge-status");
+  const elBtnStartNext = document.getElementById("btn-start-next");
+  const elBtnLaunchCapstone = document.getElementById("btn-launch-capstone");
 
   const elMissionPillarTag = document.getElementById("mission-pillar-tag");
   const elMissionSourceTag = document.getElementById("mission-source-tag");
   const elMissionStepCounter = document.getElementById("mission-step-counter");
+  const elMissionCheckpointPill = document.getElementById("mission-checkpoint-pill");
+  const elBtnRestartMission = document.getElementById("btn-restart-mission");
   const elMissionTitle = document.getElementById("mission-title");
   const elMissionObjective = document.getElementById("mission-objective");
   const elMissionXpReward = document.getElementById("mission-xp-reward");
@@ -227,13 +492,271 @@
   const elModalSyllabus = document.getElementById("modal-syllabus");
   const elBtnAudio = document.getElementById("btn-audio");
 
-  function getAllMissionList() {
-    const list = [];
-    PILLARS.forEach((p) => {
-      p.missions.forEach((m) => list.push({ ...m, pillarCode: p.code }));
+  // Cloud Sync UI references
+  const elBtnSync = document.getElementById("btn-sync");
+  const elSyncDot = document.getElementById("sync-dot");
+  const elSyncBtnLabel = document.getElementById("sync-btn-label");
+  const elModalSync = document.getElementById("modal-sync");
+  const elSyncPanelUnlinked = document.getElementById("sync-panel-unlinked");
+  const elSyncPanelLinked = document.getElementById("sync-panel-linked");
+  const elSyncCodeDisplay = document.getElementById("sync-code-display");
+  const elSyncMetaLine = document.getElementById("sync-meta-line");
+  const elSyncModalStatus = document.getElementById("sync-modal-status");
+  const elInpSyncCode = document.getElementById("inp-sync-code");
+  const elInpSyncSwitch = document.getElementById("inp-sync-switch");
+  const elSyncBackupText = document.getElementById("sync-backup-text");
+
+  /* -------------------- Cloud Sync Engine -------------------- */
+  function setSyncModalMessage(kind, text) {
+    if (!elSyncModalStatus) return;
+    if (!text) {
+      elSyncModalStatus.className = "sync-status-banner hidden";
+      elSyncModalStatus.textContent = "";
+      return;
+    }
+    elSyncModalStatus.className = `sync-status-banner ${kind}`;
+    elSyncModalStatus.textContent = text;
+  }
+
+  function updateSyncUi() {
+    const linked = Boolean(syncMeta.code);
+    if (elSyncDot && elSyncBtnLabel) {
+      elSyncDot.className = "sync-dot";
+      if (!linked) {
+        elSyncDot.classList.add("sync-local");
+        elSyncBtnLabel.textContent = "Cloud Sync";
+      } else if (syncStatus === "syncing" || syncStatus === "pending") {
+        elSyncDot.classList.add("sync-busy");
+        elSyncBtnLabel.textContent = syncStatus === "syncing" ? "Syncing…" : "Saving…";
+      } else if (syncStatus === "offline") {
+        elSyncDot.classList.add("sync-err");
+        elSyncBtnLabel.textContent = "Sync Offline";
+      } else {
+        elSyncDot.classList.add("sync-ok");
+        elSyncBtnLabel.textContent = "Synced ✓";
+      }
+    }
+
+    if (elSyncPanelUnlinked && elSyncPanelLinked) {
+      elSyncPanelUnlinked.classList.toggle("hidden", linked);
+      elSyncPanelLinked.classList.toggle("hidden", !linked);
+      if (linked) {
+        elSyncCodeDisplay.textContent = syncMeta.code;
+        const statusText =
+          syncStatus === "syncing"
+            ? "Syncing with cloud…"
+            : syncStatus === "pending"
+            ? "Saved locally · cloud sync queued"
+            : syncStatus === "offline"
+            ? "Offline · saved locally, will retry"
+            : `Synced · ${formatRelativeTime(syncMeta.lastSyncedAt)}`;
+        elSyncMetaLine.textContent = statusText;
+      }
+    }
+  }
+
+  function buildPutBody() {
+    const now = state.updatedAt || Date.now();
+    const payload = exportCleanPayload({ ...state, updatedAt: now });
+    const body = JSON.stringify({ updatedAt: now, payload });
+    if (body.length > MAX_SYNC_BYTES) {
+      // Trim checkpoints if payload ever approached limit (normally <3 KB)
+      const trimmed = { ...payload, checkpoints: {} };
+      return JSON.stringify({ updatedAt: now, payload: trimmed });
+    }
+    return body;
+  }
+
+  function scheduleCloudPush() {
+    if (!syncMeta.code) return;
+    syncDirty = true;
+    syncStatus = "pending";
+    updateSyncUi();
+    if (syncDebounceTimer) clearTimeout(syncDebounceTimer);
+    syncDebounceTimer = setTimeout(() => {
+      syncDebounceTimer = null;
+      pullAndMergeCloud({ requireExisting: false, allowRerenderHub: false });
+    }, SYNC_DEBOUNCE_MS);
+  }
+
+  async function pushCloudNow({ keepalive = false } = {}) {
+    if (!syncMeta.code) return { ok: false, reason: "unlinked" };
+    if (syncDebounceTimer) {
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = null;
+    }
+    const url = getSyncApiUrl(syncMeta.code);
+    const body = buildPutBody();
+
+    if (keepalive) {
+      try {
+        syncDirty = false;
+        fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body,
+          keepalive: true,
+        }).catch(() => {});
+      } catch (_) {
+        // Best effort on pagehide
+      }
+      return { ok: true, keepalive: true };
+    }
+
+    syncInFlight = true;
+    syncStatus = "syncing";
+    updateSyncUi();
+    try {
+      const res = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json().catch(() => ({}));
+      syncDirty = false;
+      syncMeta.lastSyncedAt = parseTimestampMs(data.updatedAt) || Date.now();
+      saveSyncMeta();
+      syncStatus = "ok";
+      updateSyncUi();
+      return { ok: true };
+    } catch (err) {
+      syncStatus = "offline";
+      updateSyncUi();
+      return { ok: false, error: err && err.message ? err.message : "Network error" };
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function pullAndMergeCloud({ codeOverride = "", requireExisting = false, allowRerenderHub = true } = {}) {
+    const code = normalizeSyncCode(codeOverride || syncMeta.code);
+    if (!code) return { ok: false, reason: "invalid_code" };
+
+    syncInFlight = true;
+    syncStatus = "syncing";
+    updateSyncUi();
+    try {
+      const res = await fetch(getSyncApiUrl(code), { method: "GET" });
+      if (res.status === 404) {
+        if (requireExisting) {
+          syncStatus = syncMeta.code ? "ok" : "local";
+          updateSyncUi();
+          return { ok: false, notFound: true };
+        }
+        // First time pushing this code to cloud
+        syncMeta.code = code;
+        saveSyncMeta();
+        return await pushCloudNow();
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const remoteEnvelope = await res.json();
+      const remotePayload =
+        remoteEnvelope && remoteEnvelope.payload ? remoteEnvelope.payload : remoteEnvelope;
+      const remoteState = sanitizeProgressState({
+        ...remotePayload,
+        updatedAt: Math.max(
+          parseTimestampMs(remoteEnvelope && remoteEnvelope.updatedAt),
+          parseTimestampMs(remotePayload && remotePayload.updatedAt)
+        ),
+      });
+
+      const beforeLocal = exportCleanPayload(state);
+      const merged = mergeProgressStates(state, remoteState);
+      const localChanged = !statesEqual(beforeLocal, merged);
+      const remoteNeedsUpdate = !statesEqual(remoteState, merged);
+
+      state = merged;
+      saveState();
+
+      syncMeta.code = code;
+      syncMeta.lastSyncedAt = Date.now();
+      saveSyncMeta();
+
+      if (remoteNeedsUpdate || syncDirty) {
+        await pushCloudNow();
+      } else {
+        syncDirty = false;
+        syncStatus = "ok";
+        updateSyncUi();
+      }
+
+      if (allowRerenderHub && !activeMissionId) {
+        renderHub();
+      } else {
+        updateHud();
+      }
+
+      return { ok: true, localChanged, remoteNeedsUpdate };
+    } catch (err) {
+      syncStatus = "offline";
+      updateSyncUi();
+      return { ok: false, error: err && err.message ? err.message : "Network error" };
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  /* -------------------- Mid-Mission Checkpoint Helpers -------------------- */
+  function getCheckpoint(missionId) {
+    const cp = state.checkpoints && state.checkpoints[missionId];
+    return cp && cp.data ? cp.data : null;
+  }
+
+  function showCheckpointSavedPill(text) {
+    if (!elMissionCheckpointPill) return;
+    elMissionCheckpointPill.textContent = text || "Checkpoint saved";
+    elMissionCheckpointPill.classList.remove("hidden");
+  }
+
+  function hideCheckpointSavedPill() {
+    if (!elMissionCheckpointPill) return;
+    elMissionCheckpointPill.classList.add("hidden");
+  }
+
+  function saveCheckpoint(missionId, data, label) {
+    if (!VALID_MISSION_IDS.has(missionId)) return;
+    const now = Date.now();
+    state.checkpoints = state.checkpoints || {};
+    state.checkpoints[missionId] = {
+      updatedAt: now,
+      label: label || "",
+      data,
+    };
+    state.activeMissionId = missionId;
+    state.updatedAt = now;
+    saveState();
+    showCheckpointSavedPill(syncMeta.code ? "Checkpoint saved · Cloud queued" : "Checkpoint saved");
+    scheduleCloudPush();
+  }
+
+  function clearCheckpoint(missionId, { immediatePush = false } = {}) {
+    if (state.checkpoints && state.checkpoints[missionId]) {
+      delete state.checkpoints[missionId];
+      state.updatedAt = Date.now();
+      saveState();
+      if (immediatePush) {
+        pushCloudNow();
+      } else {
+        scheduleCloudPush();
+      }
+    }
+    if (activeMissionId === missionId) {
+      hideCheckpointSavedPill();
+    }
+  }
+
+  function getMostRecentCheckpointMission() {
+    const allMissions = getAllMissionList();
+    let best = null;
+    allMissions.forEach((m) => {
+      if (state.completed[m.id]) return;
+      const cp = state.checkpoints && state.checkpoints[m.id];
+      if (cp && (!best || (cp.updatedAt || 0) > (best.cp.updatedAt || 0))) {
+        best = { mission: m, cp };
+      }
     });
-    list.push(CAPSTONE_MISSION);
-    return list;
+    return best;
   }
 
   function getRankTitle(xp) {
@@ -258,8 +781,24 @@
     elBtnAudio.textContent = state.audioEnabled ? "Sound: On" : "Sound: Off";
     elBtnAudio.setAttribute("aria-pressed", String(state.audioEnabled));
 
+    // Smart Hero primary button: resume active checkpoint if one exists
+    const recentCp = getMostRecentCheckpointMission();
+    if (elBtnStartNext) {
+      if (recentCp) {
+        elBtnStartNext.textContent = `Resume: ${recentCp.mission.title}`;
+      } else {
+        const next = allMissions.find((m) => !state.completed[m.id]);
+        elBtnStartNext.textContent = next ? "Launch Next Mission" : "Replay Mission 1.1";
+      }
+    }
+
+    const capCp = state.checkpoints && state.checkpoints[CAPSTONE_MISSION.id];
     if (state.completed[CAPSTONE_MISSION.id]) {
       elCapstoneStatus.textContent = "Status: Flight Wings Earned ✓";
+      if (elBtnLaunchCapstone) elBtnLaunchCapstone.textContent = "Replay Flight Review";
+    } else if (capCp) {
+      elCapstoneStatus.textContent = `Status: In Progress · ${capCp.label || "Checkpoint Saved"}`;
+      if (elBtnLaunchCapstone) elBtnLaunchCapstone.textContent = "Resume Flight Review";
     } else {
       const labsDone = allMissions.filter(
         (m) => m.id !== CAPSTONE_MISSION.id && state.completed[m.id]
@@ -268,7 +807,10 @@
         labsDone === 9
           ? "Status: All 9 Labs Cleared — Ready for Checkride"
           : `Status: Open (${labsDone}/9 Labs Cleared)`;
+      if (elBtnLaunchCapstone) elBtnLaunchCapstone.textContent = "Begin Flight Review";
     }
+
+    updateSyncUi();
   }
 
   function renderHub() {
@@ -292,16 +834,18 @@
       const listEl = card.querySelector(".mission-list");
       pillar.missions.forEach((m) => {
         const isDone = Boolean(state.completed[m.id]);
+        const cp = !isDone && state.checkpoints ? state.checkpoints[m.id] : null;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = `launch-${m.id}`;
-        btn.className = `mission-btn${isDone ? " completed" : ""}`;
+        btn.className = `mission-btn${isDone ? " completed" : cp ? " in-progress" : ""}`;
         btn.innerHTML = `
           <span>
             <span class="mission-btn-title">${m.title}</span>
             <span class="mission-btn-sub">${m.sub}</span>
+            ${cp && cp.label ? `<span class="mission-btn-checkpoint">Saved: ${cp.label}</span>` : ""}
           </span>
-          <span class="mission-btn-status">${isDone ? "DONE ✓" : `+${m.xp} XP`}</span>
+          <span class="mission-btn-status">${isDone ? "DONE ✓" : cp ? "RESUME" : `+${m.xp} XP`}</span>
         `;
         btn.addEventListener("click", () => launchMission(m.id));
         listEl.appendChild(btn);
@@ -313,9 +857,14 @@
 
   function showHub() {
     activeMissionId = null;
+    if (state.activeMissionId !== null) {
+      state.activeMissionId = null;
+      saveState();
+    }
     elViewMission.classList.remove("active");
     elViewHub.classList.add("active");
     clearFeedback();
+    hideCheckpointSavedPill();
     renderHub();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -342,12 +891,23 @@
     const allMissions = getAllMissionList();
     const meta = allMissions.find((m) => m.id === missionId);
     const alreadyDone = Boolean(state.completed[missionId]);
+
+    if (state.checkpoints && state.checkpoints[missionId]) {
+      delete state.checkpoints[missionId];
+    }
+    state.activeMissionId = null;
     if (!alreadyDone && meta) {
       state.completed[missionId] = true;
-      state.xp += meta.xp;
-      saveState();
+      state.xp = recomputeXp(state.completed);
     }
+    state.updatedAt = Date.now();
+    saveState();
+    hideCheckpointSavedPill();
     updateHud();
+    if (syncMeta.code) {
+      syncDirty = true;
+      pullAndMergeCloud({ requireExisting: false, allowRerenderHub: false });
+    }
     playTone("win");
 
     const nextMission = allMissions.find((m) => !state.completed[m.id]);
@@ -364,15 +924,30 @@
     elMissionStepCounter.textContent = text;
   }
 
-  function launchMission(missionId) {
+  function launchMission(missionId, { fresh = false } = {}) {
     const allMissions = getAllMissionList();
     const meta = allMissions.find((m) => m.id === missionId);
     if (!meta) return;
 
+    if (fresh) {
+      clearCheckpoint(missionId);
+    }
+
+    const hadCheckpoint = Boolean(!fresh && getCheckpoint(missionId));
     activeMissionId = missionId;
+    if (!state.completed[missionId]) {
+      state.activeMissionId = missionId;
+      saveState();
+    }
+
     elViewHub.classList.remove("active");
     elViewMission.classList.add("active");
     clearFeedback();
+    if (hadCheckpoint) {
+      showCheckpointSavedPill("Resumed checkpoint");
+    } else {
+      hideCheckpointSavedPill();
+    }
 
     elMissionPillarTag.textContent = meta.pillarCode;
     elMissionSourceTag.textContent = meta.sourceTag;
@@ -404,7 +979,8 @@
 
   /* --- Mission 1.1: Engineering Design Process & Bracket Optimizer --- */
   function runCadEdpMission() {
-    let stage = 1;
+    const saved = getCheckpoint("cad-edp") || {};
+    let stage = saved.stage === 2 ? 2 : 1;
 
     function renderStage1() {
       setStepLabel("Stage 1 of 2 · Design Process");
@@ -424,7 +1000,20 @@
         "Build Prototype",
         "Research & Brainstorm",
       ];
-      const slots = [null, null, null, null, null];
+      const validSet = new Set(correctOrder);
+      const slots =
+        Array.isArray(saved.slots) && saved.slots.length === 5
+          ? saved.slots.map((v) => (validSet.has(v) ? v : null))
+          : [null, null, null, null, null];
+
+      const persistStage1 = () => {
+        const filled = slots.filter(Boolean).length;
+        saveCheckpoint(
+          "cad-edp",
+          { stage: 1, slots: [...slots] },
+          `Stage 1 of 2 · ${filled}/5 Steps Ordered`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -452,6 +1041,7 @@
           btn.addEventListener("click", () => {
             if (slots[i]) {
               slots[i] = null;
+              persistStage1();
               paint();
             }
           });
@@ -471,6 +1061,7 @@
             if (idx !== -1) {
               slots[idx] = label;
               playTone("click");
+              persistStage1();
               paint();
             }
           });
@@ -481,6 +1072,7 @@
       document.getElementById("edp-clear").addEventListener("click", () => {
         slots.fill(null);
         clearFeedback();
+        persistStage1();
         paint();
       });
 
@@ -493,6 +1085,11 @@
         const exact = slots.every((v, i) => v === correctOrder[i]);
         if (exact) {
           playTone("ok");
+          saveCheckpoint(
+            "cad-edp",
+            { stage: 2, matKey: "abs", thickness: 5, cutout: 15 },
+            "Stage 2 of 2 · Bracket Optimizer"
+          );
           showFeedback(
             "ok",
             "Correct sequence! Engineers always define constraints before brainstorming, prototyping, testing, and iterating.",
@@ -521,9 +1118,22 @@
         carbon: { name: "Carbon-Fiber Composite", density: 1.6, strength: 480, cost: 56, fill: "#334155", stroke: "#0F172A" },
       };
 
-      let matKey = "abs";
-      let thickness = 5;
-      let cutout = 15;
+      const cp2 = getCheckpoint("cad-edp") || {};
+      let matKey = MATERIALS[cp2.matKey] ? cp2.matKey : "abs";
+      let thickness = Number.isFinite(Number(cp2.thickness))
+        ? Math.min(12, Math.max(3, Number(cp2.thickness)))
+        : 5;
+      let cutout = Number.isFinite(Number(cp2.cutout))
+        ? Math.min(50, Math.max(0, Number(cp2.cutout)))
+        : 15;
+
+      const persistStage2 = () => {
+        saveCheckpoint(
+          "cad-edp",
+          { stage: 2, matKey, thickness, cutout },
+          `Stage 2 of 2 · ${MATERIALS[matKey].name.split(" ")[0]} ${thickness}mm`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -572,6 +1182,9 @@
       const selMat = document.getElementById("sel-mat");
       const rngThick = document.getElementById("rng-thick");
       const rngCut = document.getElementById("rng-cut");
+      selMat.value = matKey;
+      rngThick.value = String(thickness);
+      rngCut.value = String(cutout);
       const valThick = document.getElementById("val-thick");
       const valCut = document.getElementById("val-cut");
       const svg = document.getElementById("bracket-svg");
@@ -633,9 +1246,9 @@
         `;
       }
 
-      selMat.addEventListener("change", () => { matKey = selMat.value; updateVisual(); });
-      rngThick.addEventListener("input", () => { thickness = Number(rngThick.value); updateVisual(); });
-      rngCut.addEventListener("input", () => { cutout = Number(rngCut.value); updateVisual(); });
+      selMat.addEventListener("change", () => { matKey = selMat.value; persistStage2(); updateVisual(); });
+      rngThick.addEventListener("input", () => { thickness = Number(rngThick.value); persistStage2(); updateVisual(); });
+      rngCut.addEventListener("input", () => { cutout = Number(rngCut.value); persistStage2(); updateVisual(); });
 
       document.getElementById("btn-submit-bracket").addEventListener("click", () => {
         const { mass, safetyFactor, cost, mat } = computeMetrics();
@@ -660,7 +1273,8 @@
       updateVisual();
     }
 
-    renderStage1();
+    if (stage === 2) renderStage2();
+    else renderStage1();
   }
 
   /* --- Mission 1.2: Orthographic <-> Isometric Blueprint Projection (ENGR& 114) --- */
@@ -768,7 +1382,17 @@
       },
     ];
 
-    let idx = 0;
+    const emptyGrid = () => Array.from({ length: 3 }, () => [false, false, false]);
+    const validGrid = (g) =>
+      Array.isArray(g) &&
+      g.length === 3 &&
+      g.every((row) => Array.isArray(row) && row.length === 3);
+
+    const saved = getCheckpoint("cad-ortho") || {};
+    let idx =
+      Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < PARTS.length
+        ? saved.idx
+        : 0;
 
     function renderPart() {
       const part = PARTS[idx];
@@ -776,10 +1400,28 @@
       clearFeedback();
 
       const truth = computeOrthoViews(part.voxels);
+      const cp = getCheckpoint("cad-ortho") || {};
+      const reuseGrid = cp.idx === idx && cp.user;
       const user = {
-        top: Array.from({ length: 3 }, () => [false, false, false]),
-        front: Array.from({ length: 3 }, () => [false, false, false]),
-        right: Array.from({ length: 3 }, () => [false, false, false]),
+        top: reuseGrid && validGrid(cp.user.top) ? cp.user.top.map((r) => r.map(Boolean)) : emptyGrid(),
+        front: reuseGrid && validGrid(cp.user.front) ? cp.user.front.map((r) => r.map(Boolean)) : emptyGrid(),
+        right: reuseGrid && validGrid(cp.user.right) ? cp.user.right.map((r) => r.map(Boolean)) : emptyGrid(),
+      };
+
+      const persistOrtho = (nextIdx = idx, nextUser = user) => {
+        const nextPart = PARTS[nextIdx] || part;
+        saveCheckpoint(
+          "cad-ortho",
+          {
+            idx: nextIdx,
+            user: {
+              top: nextUser.top.map((r) => [...r]),
+              front: nextUser.front.map((r) => [...r]),
+              right: nextUser.right.map((r) => [...r]),
+            },
+          },
+          `Part ${nextIdx + 1} of ${PARTS.length} · ${nextPart.name.split(" · ")[0]}`
+        );
       };
 
       elStageHost.innerHTML = `
@@ -832,6 +1474,7 @@
               cell.addEventListener("click", () => {
                 user[viewKey][r][c] = !user[viewKey][r][c];
                 playTone("click");
+                persistOrtho();
                 paintGrids();
               });
               host.appendChild(cell);
@@ -842,9 +1485,10 @@
 
       document.getElementById("ortho-clear").addEventListener("click", () => {
         ["top", "front", "right"].forEach((k) => {
-          user[k] = Array.from({ length: 3 }, () => [false, false, false]);
+          user[k] = emptyGrid();
         });
         clearFeedback();
+        persistOrtho();
         paintGrids();
       });
 
@@ -855,6 +1499,7 @@
         );
         if (wrongKey) {
           user[wrongKey] = truth[wrongKey].map((row) => [...row]);
+          persistOrtho();
           paintGrids();
           showFeedback("warn", `Scaffold applied: ${wrongKey.toUpperCase()} view projected — now complete the remaining views!`);
         }
@@ -867,6 +1512,7 @@
         if (mismatches.length === 0) {
           if (idx < PARTS.length - 1) {
             playTone("ok");
+            persistOrtho(idx + 1, { top: emptyGrid(), front: emptyGrid(), right: emptyGrid() });
             showFeedback(
               "ok",
               `${part.name} orthographic blueprint verified! Zero projection errors.`,
@@ -895,13 +1541,24 @@
 
   /* --- Mission 1.3: SOLIDWORKS Parametric CAD & MTHS Fab Shop Router --- */
   function runCadFabMission() {
+    const savedInit = getCheckpoint("cad-fab") || {};
+
     function renderStage1() {
       setStepLabel("Stage 1 of 2 · Parametric CAD");
       clearFeedback();
 
-      let width = 30;
-      let holeDia = 7.4;
-      let fillet = 2;
+      const cp1 = getCheckpoint("cad-fab") || {};
+      let width = Number.isFinite(Number(cp1.width)) ? Math.min(50, Math.max(26, Number(cp1.width))) : 30;
+      let holeDia = Number.isFinite(Number(cp1.holeDia)) ? Math.min(10, Math.max(7, Number(cp1.holeDia))) : 7.4;
+      let fillet = Number.isFinite(Number(cp1.fillet)) ? Math.min(8, Math.max(0, Number(cp1.fillet))) : 2;
+
+      const persistStage1 = () => {
+        saveCheckpoint(
+          "cad-fab",
+          { stage: 1, width, holeDia, fillet },
+          `Stage 1 of 2 · W=${width} Ø${holeDia.toFixed(1)}`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -938,6 +1595,9 @@
       const elW = document.getElementById("cad-w");
       const elD = document.getElementById("cad-d");
       const elR = document.getElementById("cad-r");
+      elW.value = String(width);
+      elD.value = String(holeDia);
+      elR.value = String(fillet);
       const svg = document.getElementById("flange-svg");
       const checks = document.getElementById("cad-param-checks");
 
@@ -984,13 +1644,18 @@
         return holeOk && edgeOk && filletOk;
       }
 
-      elW.addEventListener("input", () => { width = Number(elW.value); update(); });
-      elD.addEventListener("input", () => { holeDia = Number(elD.value); update(); });
-      elR.addEventListener("input", () => { fillet = Number(elR.value); update(); });
+      elW.addEventListener("input", () => { width = Number(elW.value); persistStage1(); update(); });
+      elD.addEventListener("input", () => { holeDia = Number(elD.value); persistStage1(); update(); });
+      elR.addEventListener("input", () => { fillet = Number(elR.value); persistStage1(); update(); });
 
       document.getElementById("cad-param-verify").addEventListener("click", () => {
         if (update()) {
           playTone("ok");
+          saveCheckpoint(
+            "cad-fab",
+            { stage: 2, choices: { o1: null, o2: null, o3: null } },
+            "Stage 2 of 2 · MTHS Fab Shop"
+          );
           showFeedback(
             "ok",
             "Fully constrained! Your parametric SOLIDWORKS sketch meets clearance, edge tear-out, and bay envelope specs.",
@@ -1030,7 +1695,23 @@
         },
       ];
 
-      const choices = { o1: null, o2: null, o3: null };
+      const cp2 = getCheckpoint("cad-fab") || {};
+      const validKeys = new Set(["3dp", "laser", "cnc"]);
+      const savedChoices = cp2.choices && typeof cp2.choices === "object" ? cp2.choices : {};
+      const choices = {
+        o1: validKeys.has(savedChoices.o1) ? savedChoices.o1 : null,
+        o2: validKeys.has(savedChoices.o2) ? savedChoices.o2 : null,
+        o3: validKeys.has(savedChoices.o3) ? savedChoices.o3 : null,
+      };
+
+      const persistStage2 = () => {
+        const pickedCount = Object.values(choices).filter(Boolean).length;
+        saveCheckpoint(
+          "cad-fab",
+          { stage: 2, choices: { ...choices } },
+          `Stage 2 of 2 · ${pickedCount}/3 Work Orders`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -1070,6 +1751,7 @@
             btn.addEventListener("click", () => {
               choices[o.id] = m.key;
               playTone("click");
+              persistStage2();
               paint();
             });
             grid.appendChild(btn);
@@ -1102,7 +1784,8 @@
       paint();
     }
 
-    renderStage1();
+    if (savedInit.stage === 2) renderStage2();
+    else renderStage1();
   }
 
   /* =========================================================================
@@ -1154,12 +1837,27 @@
       },
     ];
 
-    let idx = 0;
+    const saved = getCheckpoint("geom-radar") || {};
+    let idx =
+      Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < SCENARIOS.length
+        ? saved.idx
+        : 0;
 
     function renderScenario() {
       const s = SCENARIOS[idx];
       setStepLabel(`Clearance ${idx + 1} of ${SCENARIOS.length} · ${s.title}`);
       clearFeedback();
+
+      const cp = getCheckpoint("geom-radar") || {};
+      const initialDraft = cp.idx === idx && typeof cp.draftAns === "string" ? cp.draftAns : "";
+
+      const persistRadar = (nextIdx = idx, draftAns = "") => {
+        saveCheckpoint(
+          "geom-radar",
+          { idx: nextIdx, draftAns: String(draftAns).slice(0, 16) },
+          `Clearance ${nextIdx + 1} of ${SCENARIOS.length}`
+        );
+      };
 
       // Angle label coordinates around two parallel horizontal lines y=75 and y=165 crossed by transversal from (105,20) to (255,215)
       const angleCoords = {
@@ -1219,6 +1917,11 @@
       `;
 
       const input = document.getElementById("radar-ans");
+      input.value = initialDraft;
+      input.addEventListener("input", () => {
+        persistRadar(idx, input.value);
+      });
+
       const verify = () => {
         const val = Number(input.value);
         if (!Number.isFinite(val) || input.value.trim() === "") {
@@ -1229,6 +1932,7 @@
         if (Math.abs(val - s.answer) < 0.01) {
           if (idx < SCENARIOS.length - 1) {
             playTone("ok");
+            persistRadar(idx + 1, "");
             showFeedback("ok", `Clearance locked! ${s.explain}`, {
               label: "Next Radar Vector →",
               onClick: () => { idx++; renderScenario(); },
@@ -1278,7 +1982,11 @@
       },
     ];
 
-    let idx = 0;
+    const saved = getCheckpoint("geom-transform") || {};
+    let idx =
+      Number.isInteger(saved.idx) && saved.idx >= 0 && saved.idx < LEVELS.length
+        ? saved.idx
+        : 0;
 
     function samePoly(ptsA, ptsB) {
       const norm = (arr) =>
@@ -1286,13 +1994,49 @@
       return norm(ptsA) === norm(ptsB);
     }
 
+    function validPoly(pts) {
+      return (
+        Array.isArray(pts) &&
+        pts.length === 3 &&
+        pts.every((p) => Array.isArray(p) && p.length === 2 && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1])))
+      );
+    }
+
     function renderLevel() {
       const lv = LEVELS[idx];
       setStepLabel(`Flight ${idx + 1} of ${LEVELS.length} · ${lv.name}`);
       clearFeedback();
 
-      let current = lv.start.map((p) => [...p]);
-      const log = [];
+      const cp = getCheckpoint("geom-transform") || {};
+      const reuse = cp.idx === idx;
+      let current =
+        reuse && validPoly(cp.current)
+          ? cp.current.map(([x, y]) => [Number(x), Number(y)])
+          : lv.start.map((p) => [...p]);
+      const log =
+        reuse && Array.isArray(cp.log)
+          ? cp.log.filter((s) => typeof s === "string").slice(0, 24)
+          : [];
+      const initDx = reuse && Number.isFinite(Number(cp.dx)) ? Number(cp.dx) : 0;
+      const initDy = reuse && Number.isFinite(Number(cp.dy)) ? Number(cp.dy) : 0;
+
+      const persistTransform = (nextIdx = idx, nextCurrent = current, nextLog = log) => {
+        const dxEl = document.getElementById("tr-dx");
+        const dyEl = document.getElementById("tr-dy");
+        const dxVal = nextIdx === idx && dxEl ? Number(dxEl.value) || 0 : 0;
+        const dyVal = nextIdx === idx && dyEl ? Number(dyEl.value) || 0 : 0;
+        saveCheckpoint(
+          "geom-transform",
+          {
+            idx: nextIdx,
+            current: nextCurrent.map((p) => [...p]),
+            log: [...nextLog].slice(0, 24),
+            dx: dxVal,
+            dy: dyVal,
+          },
+          `Flight ${nextIdx + 1} of ${LEVELS.length} · ${nextLog.length} step${nextLog.length === 1 ? "" : "s"}`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -1307,8 +2051,8 @@
             <div class="control-group" style="background:#fff;padding:12px;border:1px solid #d6cfc0;border-radius:8px;">
               <div class="control-label-row"><span>1. Translation Vector &lang;dx, dy&rang;</span></div>
               <div class="inline-flex" style="margin-top:6px;">
-                <label class="mono" style="font-size:12px;">dx <input id="tr-dx" type="number" value="0" min="-10" max="10" style="width:68px;display:inline-block;" /></label>
-                <label class="mono" style="font-size:12px;">dy <input id="tr-dy" type="number" value="0" min="-10" max="10" style="width:68px;display:inline-block;" /></label>
+                <label class="mono" style="font-size:12px;">dx <input id="tr-dx" type="number" value="${initDx}" min="-10" max="10" style="width:68px;display:inline-block;" /></label>
+                <label class="mono" style="font-size:12px;">dy <input id="tr-dy" type="number" value="${initDy}" min="-10" max="10" style="width:68px;display:inline-block;" /></label>
                 <button type="button" class="btn-small" id="btn-do-translate">Apply Translate</button>
               </div>
             </div>
@@ -1399,42 +2143,49 @@
         current = current.map(([x, y]) => [x + dx, y + dy]);
         log.push(`T⟨${dx},${dy}⟩`);
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-ref-x").addEventListener("click", () => {
         current = current.map(([x, y]) => [x, -y]);
         log.push("Ref(x)");
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-ref-y").addEventListener("click", () => {
         current = current.map(([x, y]) => [-x, y]);
         log.push("Ref(y)");
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-rot-90").addEventListener("click", () => {
         current = current.map(([x, y]) => [-y, x]);
         log.push("Rot(90°)");
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-rot-180").addEventListener("click", () => {
         current = current.map(([x, y]) => [-x, -y]);
         log.push("Rot(180°)");
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-rot-270").addEventListener("click", () => {
         current = current.map(([x, y]) => [y, -x]);
         log.push("Rot(270°)");
         playTone("click");
+        persistTransform();
         draw();
       });
       document.getElementById("btn-tr-reset").addEventListener("click", () => {
         current = lv.start.map((p) => [...p]);
         log.length = 0;
         clearFeedback();
+        persistTransform();
         draw();
       });
       document.getElementById("btn-tr-hint").addEventListener("click", () => {
@@ -1444,6 +2195,8 @@
         if (samePoly(current, lv.target)) {
           if (idx < LEVELS.length - 1) {
             playTone("ok");
+            const nextLv = LEVELS[idx + 1];
+            persistTransform(idx + 1, nextLv.start.map((p) => [...p]), []);
             showFeedback("ok", `UAV docked cleanly! Rigid transformations preserve side lengths and angles.`, {
               label: "Next Flight Plan →",
               onClick: () => { idx++; renderLevel(); },
@@ -1558,7 +2311,11 @@
       },
     ];
 
-    let idx = 0;
+    const savedInit = getCheckpoint("geom-truss") || {};
+    let idx =
+      Number.isInteger(savedInit.idx) && savedInit.idx >= 0 && savedInit.idx < CASES.length
+        ? savedInit.idx
+        : 0;
 
     function renderCase() {
       const c = CASES[idx];
@@ -1573,7 +2330,10 @@
         { key: "HL", label: "HL", desc: "Right Δ hypotenuse + leg" },
         { key: "NEI", label: "Not Congruent", desc: "SSA / AAA — insufficient" },
       ];
-      let picked = null;
+      const validKeys = new Set(options.map((o) => o.key));
+      const cp = getCheckpoint("geom-truss") || {};
+      let picked =
+        cp.stage !== 2 && cp.idx === idx && validKeys.has(cp.picked) ? cp.picked : null;
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -1604,6 +2364,11 @@
           btn.addEventListener("click", () => {
             picked = o.key;
             playTone("click");
+            saveCheckpoint(
+              "geom-truss",
+              { stage: 1, idx, picked },
+              `Stage ${idx + 1} of 4 · Truss Bay ${idx + 1}`
+            );
             paint();
           });
           host.appendChild(btn);
@@ -1618,6 +2383,19 @@
         }
         if (picked === c.answer) {
           playTone("ok");
+          if (idx < CASES.length - 1) {
+            saveCheckpoint(
+              "geom-truss",
+              { stage: 1, idx: idx + 1, picked: null },
+              `Stage ${idx + 2} of 4 · Truss Bay ${idx + 2}`
+            );
+          } else {
+            saveCheckpoint(
+              "geom-truss",
+              { stage: 2, spar: 3, extDraft: "" },
+              "Stage 4 of 4 · Triangle Inequality"
+            );
+          }
           showFeedback("ok", `Certified! ${c.explain}`, {
             label: idx < CASES.length - 1 ? "Next Wing Bay →" : "Final Truss Inequality Check →",
             onClick: () => {
@@ -1638,7 +2416,18 @@
       setStepLabel("Stage 4 of 4 · Triangle Inequality & Exterior Angle");
       clearFeedback();
 
-      let spar = 3;
+      const cp2 = getCheckpoint("geom-truss") || {};
+      let spar = Number.isFinite(Number(cp2.spar)) ? Math.min(20, Math.max(2, Number(cp2.spar))) : 3;
+      const extDraft = typeof cp2.extDraft === "string" ? cp2.extDraft : "";
+
+      const persistIneq = () => {
+        const extEl = document.getElementById("inp-ext");
+        saveCheckpoint(
+          "geom-truss",
+          { stage: 2, spar, extDraft: extEl ? String(extEl.value).slice(0, 16) : "" },
+          `Stage 4 of 4 · Strut ${spar} cm`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -1671,6 +2460,9 @@
       `;
 
       const rng = document.getElementById("rng-spar");
+      const inpExt = document.getElementById("inp-ext");
+      rng.value = String(spar);
+      inpExt.value = extDraft;
       const valEl = document.getElementById("val-spar");
       const statusEl = document.getElementById("spar-status");
       const svg = document.getElementById("ineq-svg");
@@ -1701,10 +2493,11 @@
         `;
       }
 
-      rng.addEventListener("input", () => { spar = Number(rng.value); update(); });
+      rng.addEventListener("input", () => { spar = Number(rng.value); persistIneq(); update(); });
+      inpExt.addEventListener("input", () => { persistIneq(); });
 
       document.getElementById("btn-ineq-verify").addEventListener("click", () => {
-        const ext = Number(document.getElementById("inp-ext").value);
+        const ext = Number(inpExt.value);
         const sparOk = spar > 4 && spar < 18;
         const extOk = ext === 115;
         if (sparOk && extOk) {
@@ -1724,7 +2517,8 @@
       update();
     }
 
-    renderCase();
+    if (savedInit.stage === 2) renderInequalityStage();
+    else renderCase();
   }
 
   /* =========================================================================
@@ -1733,12 +2527,25 @@
 
   /* --- Mission 3.1: Membrane Airlock & Osmosis Control (HS-LS1-3) --- */
   function runBioMembraneMission() {
+    const savedInit = getCheckpoint("bio-membrane") || {};
+
     function renderStage1() {
       setStepLabel("Stage 1 of 2 · Osmosis & Tonicity");
       clearFeedback();
 
-      let extSolute = 0.5;
+      const cp1 = getCheckpoint("bio-membrane") || {};
+      let extSolute = Number.isFinite(Number(cp1.extSolute))
+        ? Math.min(9, Math.max(0, Number(cp1.extSolute)))
+        : 0.5;
       const INT_SOLUTE = 3.0;
+
+      const persistStage1 = () => {
+        saveCheckpoint(
+          "bio-membrane",
+          { stage: 1, extSolute },
+          `Stage 1 of 2 · ${extSolute.toFixed(1)}% NaCl`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -1766,6 +2573,7 @@
       `;
 
       const rng = document.getElementById("rng-nacl");
+      rng.value = String(extSolute);
       const valEl = document.getElementById("val-nacl");
       const svg = document.getElementById("osmosis-svg");
       const statusHost = document.getElementById("osmosis-status");
@@ -1811,11 +2619,16 @@
         `;
       }
 
-      rng.addEventListener("input", () => { extSolute = Number(rng.value); update(); });
+      rng.addEventListener("input", () => { extSolute = Number(rng.value); persistStage1(); update(); });
 
       document.getElementById("btn-lock-osmosis").addEventListener("click", () => {
         if (Math.abs(extSolute - INT_SOLUTE) <= 0.5) {
           playTone("ok");
+          saveCheckpoint(
+            "bio-membrane",
+            { stage: 2, picks: { m1: null, m2: null, m3: null, m4: null } },
+            "Stage 2 of 2 · Transport Router"
+          );
           showFeedback(
             "ok",
             "Isotonic homeostasis achieved! Equal solute concentration keeps water flowing in and out at equal rates.",
@@ -1845,7 +2658,24 @@
         { id: "m3", mol: "C₆H₁₂O₆ (Glucose)", clue: "Large polar sugar moving HIGH → LOW without ATP", ans: "facilitated" },
         { id: "m4", mol: "Na⁺ (Sodium Ions)", clue: "Pumped AGAINST gradient (LOW → HIGH) using cellular energy", ans: "active" },
       ];
-      const picks = { m1: null, m2: null, m3: null, m4: null };
+      const validKeys = new Set(["simple", "osmosis", "facilitated", "active"]);
+      const cp2 = getCheckpoint("bio-membrane") || {};
+      const sp = cp2.picks && typeof cp2.picks === "object" ? cp2.picks : {};
+      const picks = {
+        m1: validKeys.has(sp.m1) ? sp.m1 : null,
+        m2: validKeys.has(sp.m2) ? sp.m2 : null,
+        m3: validKeys.has(sp.m3) ? sp.m3 : null,
+        m4: validKeys.has(sp.m4) ? sp.m4 : null,
+      };
+
+      const persistStage2 = () => {
+        const count = Object.values(picks).filter(Boolean).length;
+        saveCheckpoint(
+          "bio-membrane",
+          { stage: 2, picks: { ...picks } },
+          `Stage 2 of 2 · ${count}/4 Molecules`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -1885,6 +2715,7 @@
             b.addEventListener("click", () => {
               picks[it.id] = o.key;
               playTone("click");
+              persistStage2();
               paint();
             });
             btns.appendChild(b);
@@ -1913,11 +2744,14 @@
       paint();
     }
 
-    renderStage1();
+    if (savedInit.stage === 2) renderStage2();
+    else renderStage1();
   }
 
   /* --- Mission 3.2: Closed-Loop Photosynthesis & Cellular Respiration Reactor --- */
   function runBioReactorMission() {
+    const savedInit = getCheckpoint("bio-reactor") || {};
+
     function renderStage1() {
       setStepLabel("Stage 1 of 2 · Organelle Energy Coupling");
       clearFeedback();
@@ -1946,7 +2780,22 @@
           ans: "The products of photosynthesis (glucose + O₂) are the reactants of cellular respiration, and vice versa (CO₂ + H₂O).",
         },
       ];
-      const picks = { q1: null, q2: null, q3: null };
+      const cp1 = getCheckpoint("bio-reactor") || {};
+      const sp = cp1.picks && typeof cp1.picks === "object" ? cp1.picks : {};
+      const picks = {
+        q1: QUESTIONS[0].opts.includes(sp.q1) ? sp.q1 : null,
+        q2: QUESTIONS[1].opts.includes(sp.q2) ? sp.q2 : null,
+        q3: QUESTIONS[2].opts.includes(sp.q3) ? sp.q3 : null,
+      };
+
+      const persistStage1 = () => {
+        const count = Object.values(picks).filter(Boolean).length;
+        saveCheckpoint(
+          "bio-reactor",
+          { stage: 1, picks: { ...picks } },
+          `Stage 1 of 2 · ${count}/3 Checks`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -1978,6 +2827,7 @@
             b.addEventListener("click", () => {
               picks[item.id] = opt;
               playTone("click");
+              persistStage1();
               paint();
             });
             row.appendChild(b);
@@ -1994,6 +2844,11 @@
         }
         if (QUESTIONS.every((x) => picks[x.id] === x.ans)) {
           playTone("ok");
+          saveCheckpoint(
+            "bio-reactor",
+            { stage: 2, lightPct: 30, tanks: 2 },
+            "Stage 2 of 2 · Live Reactor"
+          );
           showFeedback("ok", "Energy cycle verified! Now balance the live orbital Chlorella photo-bioreactor.", {
             label: "Open Live Reactor Controls →",
             onClick: renderStage2,
@@ -2011,8 +2866,21 @@
       setStepLabel("Stage 2 of 2 · Live Orbital Equilibrium");
       clearFeedback();
 
-      let lightPct = 30;
-      let tanks = 2;
+      const cp2 = getCheckpoint("bio-reactor") || {};
+      let lightPct = Number.isFinite(Number(cp2.lightPct))
+        ? Math.min(100, Math.max(10, Number(cp2.lightPct)))
+        : 30;
+      let tanks = Number.isFinite(Number(cp2.tanks))
+        ? Math.min(6, Math.max(1, Number(cp2.tanks)))
+        : 2;
+
+      const persistStage2 = () => {
+        saveCheckpoint(
+          "bio-reactor",
+          { stage: 2, lightPct, tanks },
+          `Stage 2 of 2 · ${lightPct}% LED · ${tanks} Tanks`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-split">
@@ -2042,6 +2910,8 @@
 
       const rngLight = document.getElementById("rng-light");
       const rngTanks = document.getElementById("rng-tanks");
+      rngLight.value = String(lightPct);
+      rngTanks.value = String(tanks);
       const svg = document.getElementById("reactor-svg");
       const telemetry = document.getElementById("reactor-telemetry");
 
@@ -2113,8 +2983,8 @@
         return o2Ok && co2Ok && pwrOk;
       }
 
-      rngLight.addEventListener("input", () => { lightPct = Number(rngLight.value); update(); });
-      rngTanks.addEventListener("input", () => { tanks = Number(rngTanks.value); update(); });
+      rngLight.addEventListener("input", () => { lightPct = Number(rngLight.value); persistStage2(); update(); });
+      rngTanks.addEventListener("input", () => { tanks = Number(rngTanks.value); persistStage2(); update(); });
 
       document.getElementById("btn-reactor-lock").addEventListener("click", () => {
         if (update()) {
@@ -2132,11 +3002,14 @@
       update();
     }
 
-    renderStage1();
+    if (savedInit.stage === 2) renderStage2();
+    else renderStage1();
   }
 
   /* --- Mission 3.3: Radiation Mitosis Scanner (HS-LS1-4) --- */
   function runBioMitosisMission() {
+    const savedInit = getCheckpoint("bio-mitosis") || {};
+
     function renderStage1() {
       setStepLabel("Stage 1 of 2 · Mitosis Phase Sequence");
       clearFeedback();
@@ -2149,7 +3022,21 @@
         { id: "Cytokinesis", clue: "Cytoplasm pinches and divides into two genetically identical daughter cells." },
       ];
       const shuffled = [PHASES[2], PHASES[0], PHASES[4], PHASES[1], PHASES[3]];
-      const slots = [null, null, null, null, null];
+      const validIds = new Set(PHASES.map((p) => p.id));
+      const cp1 = getCheckpoint("bio-mitosis") || {};
+      const slots =
+        Array.isArray(cp1.slots) && cp1.slots.length === 5
+          ? cp1.slots.map((v) => (validIds.has(v) ? v : null))
+          : [null, null, null, null, null];
+
+      const persistStage1 = () => {
+        const filled = slots.filter(Boolean).length;
+        saveCheckpoint(
+          "bio-mitosis",
+          { stage: 1, slots: [...slots] },
+          `Stage 1 of 2 · ${filled}/5 Phases`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -2175,7 +3062,11 @@
           btn.className = `seq-slot${val ? " filled" : ""}`;
           btn.innerHTML = `<span class="seq-slot-num">STAGE 0${i + 1}</span><span class="seq-slot-val">${val || "Select phase..."}</span>`;
           btn.addEventListener("click", () => {
-            if (slots[i]) { slots[i] = null; paint(); }
+            if (slots[i]) {
+              slots[i] = null;
+              persistStage1();
+              paint();
+            }
           });
           slotsHost.appendChild(btn);
         });
@@ -2194,6 +3085,7 @@
             if (idx !== -1) {
               slots[idx] = p.id;
               playTone("click");
+              persistStage1();
               paint();
             }
           });
@@ -2204,6 +3096,7 @@
       document.getElementById("mito-clear").addEventListener("click", () => {
         slots.fill(null);
         clearFeedback();
+        persistStage1();
         paint();
       });
 
@@ -2216,6 +3109,11 @@
         const ok = slots.every((v, i) => v === PHASES[i].id);
         if (ok) {
           playTone("ok");
+          saveCheckpoint(
+            "bio-mitosis",
+            { stage: 2, picks: { s1: null, s2: null, s3: null } },
+            "Stage 2 of 2 · Checkpoint Scanner"
+          );
           showFeedback("ok", "PMAT + Cytokinesis verified! Now inspect cells at orbital radiation checkpoints.", {
             label: "Open Checkpoint Scanner →",
             onClick: renderStage2,
@@ -2256,7 +3154,23 @@
           svg: `<svg viewBox="0 0 180 110"><rect x="4" y="4" width="172" height="102" rx="8" fill="#FAF8F4" stroke="#DDD6C7"/><ellipse cx="90" cy="55" rx="54" ry="38" fill="#FEF3C7" stroke="#92400E" stroke-width="2"/><line x1="42" y1="55" x2="88" y2="42" stroke="#0F6E61" stroke-width="1.6"/><line x1="138" y1="55" x2="92" y2="66" stroke="#92400E" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="90" cy="66" r="5" fill="#991B1B"/><text x="90" y="96" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" fill="#92400E">UNATTACHED KINETOCHORE</text></svg>`,
         },
       ];
-      const picks = { s1: null, s2: null, s3: null };
+      const validKeys = new Set(["approve", "repair", "halt"]);
+      const cp2 = getCheckpoint("bio-mitosis") || {};
+      const sp = cp2.picks && typeof cp2.picks === "object" ? cp2.picks : {};
+      const picks = {
+        s1: validKeys.has(sp.s1) ? sp.s1 : null,
+        s2: validKeys.has(sp.s2) ? sp.s2 : null,
+        s3: validKeys.has(sp.s3) ? sp.s3 : null,
+      };
+
+      const persistStage2 = () => {
+        const count = Object.values(picks).filter(Boolean).length;
+        saveCheckpoint(
+          "bio-mitosis",
+          { stage: 2, picks: { ...picks } },
+          `Stage 2 of 2 · ${count}/3 Scans`
+        );
+      };
 
       elStageHost.innerHTML = `
         <div class="lab-panel">
@@ -2298,6 +3212,7 @@
             b.addEventListener("click", () => {
               picks[sc.id] = a.key;
               playTone("click");
+              persistStage2();
               paint();
             });
             btns.appendChild(b);
@@ -2326,7 +3241,8 @@
       paint();
     }
 
-    renderStage1();
+    if (savedInit.stage === 2) renderStage2();
+    else renderStage1();
   }
 
   /* =========================================================================
@@ -2380,15 +3296,28 @@
       },
     ];
 
-    let idx = 0;
-    let score = 0;
+    const savedCap = getCheckpoint(CAPSTONE_MISSION.id) || {};
+    let idx =
+      Number.isInteger(savedCap.idx) && savedCap.idx >= 0 && savedCap.idx < STATIONS.length
+        ? savedCap.idx
+        : 0;
+    let score =
+      Number.isInteger(savedCap.score) && savedCap.score >= 0 && savedCap.score <= idx
+        ? savedCap.score
+        : 0;
 
     function renderStation() {
       const st = STATIONS[idx];
       setStepLabel(`Station ${idx + 1} of ${STATIONS.length} · Score: ${score}/${idx}`);
       clearFeedback();
 
-      let picked = null;
+      const cp = getCheckpoint(CAPSTONE_MISSION.id) || {};
+      let picked =
+        cp.idx === idx && Number.isInteger(cp.picked) && cp.picked >= 0 && cp.picked < st.opts.length
+          ? cp.picked
+          : null;
+      let locked = false;
+
       elStageHost.innerHTML = `
         <div class="lab-panel">
           <div class="eyebrow" style="margin-bottom:6px;">${st.tag}</div>
@@ -2402,33 +3331,51 @@
       `;
 
       const host = document.getElementById("cap-opts");
+      const btnSubmit = document.getElementById("cap-submit");
       function paint() {
         host.innerHTML = "";
         st.opts.forEach((text, i) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = `choice-btn${picked === i ? " selected" : ""}`;
+          btn.disabled = locked;
           btn.innerHTML = `<strong>${["A", "B", "C"][i]}. ${text}</strong>`;
           btn.addEventListener("click", () => {
+            if (locked) return;
             picked = i;
             playTone("click");
+            saveCheckpoint(
+              CAPSTONE_MISSION.id,
+              { idx, score, picked },
+              `Station ${idx + 1} of ${STATIONS.length} · Score ${score}/${idx}`
+            );
             paint();
           });
           host.appendChild(btn);
         });
       }
 
-      document.getElementById("cap-submit").addEventListener("click", () => {
+      btnSubmit.addEventListener("click", () => {
+        if (locked) return;
         if (picked === null) {
           playTone("err");
           showFeedback("warn", "Select an answer before locking this pre-flight station.");
           return;
         }
+        locked = true;
+        btnSubmit.disabled = true;
+        paint();
+
         const correct = picked === st.ans;
         if (correct) score++;
         playTone(correct ? "ok" : "err");
 
         if (idx < STATIONS.length - 1) {
+          saveCheckpoint(
+            CAPSTONE_MISSION.id,
+            { idx: idx + 1, score, picked: null },
+            `Station ${idx + 2} of ${STATIONS.length} · Score ${score}/${idx + 1}`
+          );
           showFeedback(
             correct ? "ok" : "err",
             correct
@@ -2443,10 +3390,11 @@
               `MTHS Grade 9 Semester 1 Flight Wings Earned! Final Checkride Score: ${score} / ${STATIONS.length}.`
             );
           } else {
+            clearCheckpoint(CAPSTONE_MISSION.id);
             showFeedback(
               "warn",
               `Checkride Score: ${score} / ${STATIONS.length} (need 5/6 for Flight Wings). Review any weak lab bay and retry!`,
-              { label: "Retry Flight Review", onClick: runCapstoneMission }
+              { label: "Retry Flight Review", onClick: () => launchMission(CAPSTONE_MISSION.id, { fresh: true }) }
             );
           }
         }
@@ -2462,7 +3410,19 @@
   document.getElementById("btn-home").addEventListener("click", showHub);
   document.getElementById("btn-back-hub").addEventListener("click", showHub);
 
+  if (elBtnRestartMission) {
+    elBtnRestartMission.addEventListener("click", () => {
+      if (!activeMissionId) return;
+      launchMission(activeMissionId, { fresh: true });
+    });
+  }
+
   document.getElementById("btn-start-next").addEventListener("click", () => {
+    const recentCp = getMostRecentCheckpointMission();
+    if (recentCp) {
+      launchMission(recentCp.mission.id);
+      return;
+    }
     const next = getAllMissionList().find((m) => !state.completed[m.id]) || getAllMissionList()[0];
     launchMission(next.id);
   });
@@ -2484,18 +3444,274 @@
   });
 
   document.getElementById("btn-reset-progress").addEventListener("click", () => {
-    state = { completed: {}, xp: 0, audioEnabled: state.audioEnabled };
+    const msg = syncMeta.code
+      ? "Reset all saved Hangar 9 progress, XP, and mid-mission checkpoints (including your linked Cloud Sync slot)?"
+      : "Reset all saved Hangar 9 progress, XP, and mid-mission checkpoints on this device?";
+    if (!window.confirm(msg)) return;
+    state = sanitizeProgressState({
+      audioEnabled: state.audioEnabled,
+      updatedAt: Date.now(),
+    });
     saveState();
     elModalSyllabus.classList.add("hidden");
     showHub();
+    if (syncMeta.code) {
+      pushCloudNow();
+    }
   });
 
   elBtnAudio.addEventListener("click", () => {
     state.audioEnabled = !state.audioEnabled;
+    state.updatedAt = Date.now();
     saveState();
     updateHud();
+    scheduleCloudPush();
     if (state.audioEnabled) playTone("click");
   });
 
-  renderHub();
+  /* -------------------- Cloud Sync Modal Wire-Up -------------------- */
+  function openSyncModal() {
+    setSyncModalMessage("", "");
+    updateSyncUi();
+    elModalSync.classList.remove("hidden");
+  }
+
+  function closeSyncModal() {
+    elModalSync.classList.add("hidden");
+  }
+
+  if (elBtnSync) elBtnSync.addEventListener("click", openSyncModal);
+  document.getElementById("btn-close-sync").addEventListener("click", closeSyncModal);
+  document.getElementById("btn-close-sync-2").addEventListener("click", closeSyncModal);
+  elModalSync.addEventListener("click", (e) => {
+    if (e.target === elModalSync) closeSyncModal();
+  });
+
+  document.getElementById("btn-sync-enable").addEventListener("click", async () => {
+    const newCode = generateSyncCode();
+    syncMeta.code = newCode;
+    syncMeta.lastSyncedAt = 0;
+    saveSyncMeta();
+    state.updatedAt = state.updatedAt || Date.now();
+    saveState();
+    updateSyncUi();
+    setSyncModalMessage("warn", "Creating your private Cloud Sync slot…");
+    const res = await pushCloudNow();
+    if (res.ok) {
+      playTone("ok");
+      setSyncModalMessage(
+        "ok",
+        "Cloud Sync active! Save your code or Sync Link to open your missions & checkpoints on any device."
+      );
+    } else {
+      setSyncModalMessage(
+        "warn",
+        `Sync Code generated (${newCode}), saved locally. Cloud endpoint unreachable right now (${res.error || "offline"}) — will retry when online.`
+      );
+    }
+  });
+
+  async function handleLinkCode(rawInput, { isSwitch = false } = {}) {
+    const code = normalizeSyncCode(rawInput);
+    if (!code) {
+      playTone("err");
+      setSyncModalMessage("err", "Enter a valid Sync Code (8–48 letters/numbers/hyphens, e.g. H9-XXXX-XXXX-XXXX).");
+      return;
+    }
+    setSyncModalMessage("warn", `Checking cloud slot ${code}…`);
+    const res = await pullAndMergeCloud({
+      codeOverride: code,
+      requireExisting: true,
+      allowRerenderHub: true,
+    });
+    if (res.ok) {
+      playTone("ok");
+      if (elInpSyncCode) elInpSyncCode.value = "";
+      if (elInpSyncSwitch) elInpSyncSwitch.value = "";
+      setSyncModalMessage(
+        "ok",
+        isSwitch
+          ? `Switched to ${code} and merged progress cleanly!`
+          : `Linked to ${code}! Your missions, XP, and mid-mission checkpoints are synced.`
+      );
+      if (activeMissionId && state.completed[activeMissionId]) {
+        showHub();
+      } else if (activeMissionId) {
+        launchMission(activeMissionId);
+      }
+    } else if (res.notFound) {
+      playTone("err");
+      setSyncModalMessage(
+        "warn",
+        `No cloud save found for "${code}". Double-check the code, or generate a new Sync Code above.`
+      );
+    } else {
+      playTone("err");
+      setSyncModalMessage(
+        "err",
+        `Could not reach Cloud Sync (${res.error || "offline"}). Your local progress is safe — try again when online.`
+      );
+    }
+  }
+
+  document.getElementById("btn-sync-link").addEventListener("click", () => {
+    handleLinkCode(elInpSyncCode ? elInpSyncCode.value : "", { isSwitch: false });
+  });
+  elInpSyncCode.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleLinkCode(elInpSyncCode.value, { isSwitch: false });
+  });
+
+  document.getElementById("btn-sync-switch").addEventListener("click", () => {
+    handleLinkCode(elInpSyncSwitch ? elInpSyncSwitch.value : "", { isSwitch: true });
+  });
+  elInpSyncSwitch.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") handleLinkCode(elInpSyncSwitch.value, { isSwitch: true });
+  });
+
+  document.getElementById("btn-sync-now").addEventListener("click", async () => {
+    if (!syncMeta.code) return;
+    setSyncModalMessage("warn", "Syncing with cloud…");
+    const res = await pullAndMergeCloud({ requireExisting: false, allowRerenderHub: true });
+    if (res.ok) {
+      playTone("ok");
+      setSyncModalMessage("ok", "Up to date! Missions, XP, and checkpoints are synced.");
+      if (activeMissionId && !state.completed[activeMissionId] && res.localChanged) {
+        launchMission(activeMissionId);
+      }
+    } else {
+      playTone("err");
+      setSyncModalMessage("err", `Sync failed (${res.error || "offline"}). Local progress is safe.`);
+    }
+  });
+
+  document.getElementById("btn-sync-copy-code").addEventListener("click", async () => {
+    if (!syncMeta.code) return;
+    const ok = await copyToClipboard(syncMeta.code);
+    setSyncModalMessage(ok ? "ok" : "warn", ok ? "Sync Code copied to clipboard." : `Select and copy: ${syncMeta.code}`);
+  });
+
+  document.getElementById("btn-sync-copy-link").addEventListener("click", async () => {
+    if (!syncMeta.code) return;
+    const link = getMagicSyncLink(syncMeta.code);
+    const ok = await copyToClipboard(link);
+    setSyncModalMessage(
+      ok ? "ok" : "warn",
+      ok ? "Magic Sync Link copied! Open it on any device to auto-link your progress." : link
+    );
+  });
+
+  document.getElementById("btn-sync-disconnect").addEventListener("click", () => {
+    if (!syncMeta.code) return;
+    if (syncDebounceTimer) {
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = null;
+    }
+    syncMeta = { code: "", lastSyncedAt: 0 };
+    syncDirty = false;
+    syncStatus = "local";
+    saveSyncMeta();
+    updateSyncUi();
+    setSyncModalMessage("warn", "Disconnected from Cloud Sync. Your local progress stays saved in this browser.");
+  });
+
+  document.getElementById("btn-backup-export").addEventListener("click", async () => {
+    const code = encodeBackupCode(state);
+    if (elSyncBackupText) {
+      elSyncBackupText.value = code;
+      elSyncBackupText.select();
+    }
+    const ok = await copyToClipboard(code);
+    setSyncModalMessage(
+      "ok",
+      ok ? "Offline Backup Code generated and copied to clipboard." : "Offline Backup Code generated — copy it from the box below."
+    );
+  });
+
+  document.getElementById("btn-backup-import").addEventListener("click", () => {
+    try {
+      const imported = decodeBackupCode(elSyncBackupText ? elSyncBackupText.value : "");
+      state = mergeProgressStates(state, imported);
+      state.updatedAt = Date.now();
+      saveState();
+      if (activeMissionId && !state.completed[activeMissionId]) {
+        launchMission(activeMissionId);
+      } else {
+        renderHub();
+      }
+      if (syncMeta.code) pushCloudNow();
+      playTone("ok");
+      setSyncModalMessage("ok", "Offline Backup restored and merged! All completed missions and checkpoints loaded.");
+    } catch (err) {
+      playTone("err");
+      setSyncModalMessage("err", err && err.message ? err.message : "Invalid backup code.");
+    }
+  });
+
+  /* -------------------- Lifecycle Flush & Startup Bootstrap -------------------- */
+  function flushPendingSync() {
+    if (syncMeta.code && syncDirty) {
+      pushCloudNow({ keepalive: true });
+    }
+  }
+
+  window.addEventListener("pagehide", flushPendingSync);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPendingSync();
+  });
+  window.addEventListener("online", () => {
+    if (syncMeta.code) {
+      if (syncDirty) pushCloudNow();
+      else pullAndMergeCloud({ requireExisting: false, allowRerenderHub: true });
+    }
+  });
+
+  function bootstrap() {
+    // 1. Check for ?sync=CODE magic link and immediately strip it from the URL/history
+    let magicCode = "";
+    try {
+      const url = new URL(window.location.href);
+      const rawParam = url.searchParams.get("sync");
+      if (rawParam !== null) {
+        magicCode = normalizeSyncCode(rawParam);
+        url.searchParams.delete("sync");
+        const cleanSearch = url.searchParams.toString();
+        const cleanUrl = `${url.pathname}${cleanSearch ? `?${cleanSearch}` : ""}${url.hash}`;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    } catch (_) {
+      // Ignore URL parsing issues in constrained environments
+    }
+
+    // 2. Render Hub or auto-resume active mid-mission checkpoint on same-device reload
+    renderHub();
+    if (
+      !magicCode &&
+      state.activeMissionId &&
+      state.checkpoints &&
+      state.checkpoints[state.activeMissionId] &&
+      !state.completed[state.activeMissionId]
+    ) {
+      launchMission(state.activeMissionId);
+    }
+
+    // 3. Kick off background cloud sync if linked via magic link or saved Sync Code
+    if (magicCode) {
+      pullAndMergeCloud({
+        codeOverride: magicCode,
+        requireExisting: false,
+        allowRerenderHub: true,
+      }).then((res) => {
+        if (res.ok) {
+          updateHud();
+        }
+      });
+    } else if (syncMeta.code) {
+      pullAndMergeCloud({
+        requireExisting: false,
+        allowRerenderHub: true,
+      });
+    }
+  }
+
+  bootstrap();
 })();
