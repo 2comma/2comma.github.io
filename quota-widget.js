@@ -13,6 +13,9 @@
   var STALE_MS = 3 * 60 * 60 * 1000; // 3 hours
   var countdownNodes = [];
   var checkedNodes = [];
+  var expectedNodes = [];
+  var tickTimer = null;
+  var WEEK_MS = 7 * 24 * 60 * 60 * 1000; // 604,800,000 ms = 10,080 minutes
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -65,7 +68,47 @@
     return 'ynwa-qbar-fill';
   }
 
-  function renderCard(title, checkedAt, pools) {
+  // Blue "Expected Usage" bars: purely time-based from the weekly resets_at (7-day window).
+  //   'down' = % of the week still remaining (100 -> 0); 'up' = % of the week already elapsed (0 -> 100).
+  function expectedPct(iso, mode, nowMs) {
+    if (iso == null || iso === '') return null;
+    var resetsAtMs = typeof iso === 'number' ? iso : Date.parse(iso);
+    if (!isFinite(resetsAtMs)) return null;
+    var left = resetsAtMs - nowMs;
+    var pct = mode === 'up' ? (WEEK_MS - left) / WEEK_MS * 100 : left / WEEK_MS * 100;
+    if (!isFinite(pct)) return null;
+    return Math.max(0, Math.min(100, pct));
+  }
+
+  function expectedMode(provider, pool) {
+    var id = String(pool.id || '').toLowerCase();
+    var label = String(pool.label || '').trim().toLowerCase();
+    if (provider === 'ag' && (id === 'gemini-weekly' || label === 'gemini models (weekly)')) return 'down';
+    if (provider === 'grok' && (id === 'weekly' || label === 'weekly' || label.indexOf('weekly') === 0)) return 'up';
+    return null;
+  }
+
+  function renderExpected(pool, mode) {
+    var box = el('div', 'ynwa-qexpected');
+    var row = el('div', 'ynwa-qpool-row ynwa-qexpected-row');
+    row.appendChild(el('span', 'ynwa-qpool-label ynwa-qexpected-label', 'Expected Usage'));
+    var pctEl = el('span', 'ynwa-qpool-pct ynwa-qexpected-pct', '\u2014');
+    row.appendChild(pctEl);
+    box.appendChild(row);
+    var bar = el('div', 'ynwa-qbar ynwa-qbar-expected');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', mode === 'up' ? 'Expected Usage (share of week elapsed)' : 'Expected Usage (share of week remaining)');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    var fill = el('div', 'ynwa-qbar-fill is-expected');
+    fill.style.width = '0%';
+    bar.appendChild(fill);
+    box.appendChild(bar);
+    expectedNodes.push({ pctEl: pctEl, fill: fill, bar: bar, iso: pool.resets_at, mode: mode });
+    return box;
+  }
+
+  function renderCard(title, checkedAt, pools, provider) {
     var card = el('article', 'ynwa-qcard');
     var top = el('div', 'ynwa-qcard-top');
     top.appendChild(el('h3', 'ynwa-qcard-title', title));
@@ -96,6 +139,8 @@
       var rst = el('div', 'ynwa-qpool-reset');
       countdownNodes.push({ el: rst, iso: pool.resets_at });
       wrap.appendChild(rst);
+      var mode = expectedMode(provider, pool);
+      if (mode) wrap.appendChild(renderExpected(pool, mode));
       card.appendChild(wrap);
     });
     return card;
@@ -119,6 +164,19 @@
 
   function tick() {
     countdownNodes.forEach(function (item) { item.el.textContent = fmtCountdown(item.iso); });
+    var now = Date.now();
+    expectedNodes.forEach(function (item) {
+      var pct = expectedPct(item.iso, item.mode, now);
+      if (pct == null) {
+        item.pctEl.textContent = '\u2014';
+        item.fill.style.width = '0%';
+        item.bar.removeAttribute('aria-valuenow');
+        return;
+      }
+      item.pctEl.textContent = pct.toFixed(2) + '%';
+      item.fill.style.width = pct.toFixed(4) + '%';
+      item.bar.setAttribute('aria-valuenow', pct.toFixed(2));
+    });
     checkedNodes.forEach(function (item) {
       var info = fmtAgo(item.iso);
       item.el.textContent = info.text;
@@ -134,6 +192,9 @@
 
   function mount(agData, grokData) {
     root.textContent = '';
+    countdownNodes = [];
+    checkedNodes = [];
+    expectedNodes = [];
     var head = el('div', 'ynwa-quota-head');
     head.appendChild(el('h2', null, 'AI Quotas'));
     head.appendChild(el('span', 'ynwa-quota-meta', 'Live reset countdown · 2-decimal precision'));
@@ -142,12 +203,16 @@
     var grid = el('div', 'ynwa-quota-grid');
     var ag = normalizeProvider('Antigravity (Google AI Ultra)', agData);
     var gk = normalizeProvider('Grok Bot', grokData);
-    grid.appendChild(renderCard(ag.title, ag.checked_at, ag.pools));
-    grid.appendChild(renderCard(gk.title, gk.checked_at, gk.pools));
+    grid.appendChild(renderCard(ag.title, ag.checked_at, ag.pools, 'ag'));
+    grid.appendChild(renderCard(gk.title, gk.checked_at, gk.pools, 'grok'));
     root.appendChild(grid);
 
     tick();
-    setInterval(tick, 1000);
+    // Single shared 1s timer: clear any previous one so re-mounts never stack duplicate intervals.
+    // Stored on window so even a re-executed copy of this script clears the earlier timer.
+    if (tickTimer != null) clearInterval(tickTimer);
+    if (window.__ynwaQuotaTick != null) clearInterval(window.__ynwaQuotaTick);
+    tickTimer = window.__ynwaQuotaTick = setInterval(tick, 1000);
   }
 
   if (combinedSrc) {

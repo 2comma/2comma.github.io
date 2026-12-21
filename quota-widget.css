@@ -93,6 +93,38 @@
 .ynwa-qbar-fill.is-low {
   background: #d00027;
 }
+.ynwa-qexpected {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--bd, #e3e6eb);
+}
+.ynwa-qexpected-label,
+.ynwa-qexpected-pct {
+  color: #1d4ed8;
+}
+.ynwa-qbar-fill.is-expected {
+  background: #2563eb;
+  transition: width 1s linear;
+}
+:root[data-theme="dark"] .ynwa-qexpected-label,
+:root[data-theme="dark"] .ynwa-qexpected-pct {
+  color: #93c5fd;
+}
+:root[data-theme="dark"] .ynwa-qbar-fill.is-expected {
+  background: #3b82f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ynwa-qexpected-label,
+  :root:not([data-theme="light"]) .ynwa-qexpected-pct {
+    color: #93c5fd;
+  }
+  :root:not([data-theme="light"]) .ynwa-qbar-fill.is-expected {
+    background: #3b82f6;
+  }
+}
 .ynwa-qpool-reset {
   font-size: 0.8rem;
   color: var(--mute, #5b6370);
