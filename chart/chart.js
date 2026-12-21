@@ -13,8 +13,10 @@
     { id: 'HYPE', name: 'Hyperliquid', sym: 'BYBIT:HYPEUSDT', cat: 'crypto' },
     { id: 'MSTR', name: 'Strategy', sym: 'NASDAQ:MSTR', cat: 'stock' },
     { id: 'STRK', name: 'Strategy Strike preferred', sym: 'NASDAQ:STRK', cat: 'stock' },
-    { id: 'SPCX', name: 'SpaceX', sym: 'NASDAQ:SPCX', cat: 'stock' },
     { id: 'TSLA', name: 'Tesla', sym: 'NASDAQ:TSLA', cat: 'stock' },
+    { id: 'SPCX', name: 'SpaceX', sym: 'NASDAQ:SPCX', cat: 'stock' },
+    { id: 'ANT', name: 'Anthropic', sym: 'NASDAQ:ANT', cat: 'stock' },
+    { id: 'ORCL', name: 'Oracle', sym: 'NYSE:ORCL', cat: 'stock' },
     { id: 'AMZN', name: 'Amazon', sym: 'NASDAQ:AMZN', cat: 'stock' },
     { id: 'STRC', name: 'Strategy Stretch preferred', sym: 'NASDAQ:STRC', cat: 'stock' },
     { id: 'PURR', name: 'Hyperliquid Strategies', sym: 'NASDAQ:PURR', cat: 'stock' },
@@ -35,6 +37,28 @@
 
   var tickers = load(KT, null);
   if (!Array.isArray(tickers) || !tickers.every(function (t) { return t && typeof t.id === 'string' && typeof t.sym === 'string'; })) tickers = DEFAULTS.slice();
+  // One-time migration (2026-12-21, CHEE request): swap SPCX and TSLA, then put Anthropic (ANT) and Oracle (ORCL)
+  // right after SPCX. Applies to boards saved in this browser too; the saved positions are reset so the new order shows.
+  // The flag is set even without a saved list, so removing ANT or ORCL later never brings them back.
+  var KM = 'chart-spcx-ant-orcl-v1';
+  if (!load(KM, false)) {
+    if (Array.isArray(load(KT, null))) {
+      var ix = function (id) { for (var i = 0; i < tickers.length; i++) if (tickers[i].id === id) return i; return -1; };
+      var si = ix('SPCX'), ti = ix('TSLA');
+      if (si > -1 && ti > -1) { var sw = tickers[si]; tickers[si] = tickers[ti]; tickers[ti] = sw; }
+      var extra = [];
+      ['ANT', 'ORCL'].forEach(function (id) {
+        var i = ix(id);
+        if (i > -1) extra.push(tickers.splice(i, 1)[0]);
+        else DEFAULTS.some(function (d) { if (d.id === id) { extra.push(JSON.parse(JSON.stringify(d))); return true; } });
+      });
+      si = ix('SPCX');
+      tickers.splice.apply(tickers, [si > -1 ? si + 1 : tickers.length, 0].concat(extra));
+      save(KT, tickers);
+      try { localStorage.removeItem(KL); } catch (e) {}
+    }
+    save(KM, true);
+  }
   var layout = load(KL, {}); if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
   var interval = load(KI, '60');
   var tfSel = document.getElementById('tf');

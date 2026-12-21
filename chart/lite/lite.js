@@ -19,10 +19,11 @@
     { id: 'HYPE', name: 'Hyperliquid', kind: 'bn', sym: 'HYPEUSDT', cat: 'crypto' },
     { id: 'MSTR', name: 'Strategy', kind: 'bn', sym: 'MSTRBUSDT', tz: 1, cat: 'stock' },
     { id: 'STRK', name: 'Strategy Strike preferred', kind: 'snap', cat: 'stock' },
-    { id: 'SPCX', name: 'SpaceX', kind: 'bn', sym: 'SPCXBUSDT', tz: 1, cat: 'stock' },
     { id: 'TSLA', name: 'Tesla', kind: 'bn', sym: 'TSLABUSDT', tz: 1, cat: 'stock' },
-    { id: 'AMZN', name: 'Amazon', kind: 'bn', sym: 'AMZNBUSDT', tz: 1, cat: 'stock' },
+    { id: 'SPCX', name: 'SpaceX', kind: 'bn', sym: 'SPCXBUSDT', tz: 1, cat: 'stock' },
+    { id: 'ANT', name: 'Anthropic', kind: 'bn', sym: 'ANTBUSDT', tz: 1, cat: 'stock' },
     { id: 'ORCL', name: 'Oracle', kind: 'bn', sym: 'ORCLBUSDT', tz: 1, cat: 'stock' },
+    { id: 'AMZN', name: 'Amazon', kind: 'bn', sym: 'AMZNBUSDT', tz: 1, cat: 'stock' },
     { id: 'STRC', name: 'Strategy Stretch preferred', kind: 'snap', cat: 'stock' },
     { id: 'PURR', name: 'Hyperliquid Strategies', kind: 'snap', cat: 'stock' },
     { id: 'DXY', name: 'US Dollar Index', kind: 'snap', cat: 'macro' },
@@ -61,6 +62,28 @@
       save(KT, tickers);
     }
     save(KO, true);
+  }
+  // One-time migration (2026-12-21, CHEE request): swap SPCX and TSLA, then put Anthropic (ANT) and Oracle (ORCL)
+  // right after SPCX. Applies to boards saved in this browser too; the saved positions are reset so the new order shows.
+  // The flag is set even without a saved list, so removing ANT or ORCL later never brings them back.
+  var KM = 'chartlite-spcx-ant-orcl-v1';
+  if (!load(KM, false)) {
+    if (Array.isArray(load(KT, null))) {
+      var ix = function (id) { for (var i = 0; i < tickers.length; i++) if (tickers[i].id === id) return i; return -1; };
+      var si = ix('SPCX'), ti = ix('TSLA');
+      if (si > -1 && ti > -1) { var sw = tickers[si]; tickers[si] = tickers[ti]; tickers[ti] = sw; }
+      var extra = [];
+      ['ANT', 'ORCL'].forEach(function (id) {
+        var i = ix(id);
+        if (i > -1) extra.push(tickers.splice(i, 1)[0]);
+        else if (byId(id)) extra.push(Object.assign({}, byId(id)));
+      });
+      si = ix('SPCX');
+      tickers.splice.apply(tickers, [si > -1 ? si + 1 : tickers.length, 0].concat(extra));
+      save(KT, tickers);
+      try { localStorage.removeItem(KL); } catch (e) {}
+    }
+    save(KM, true);
   }
   var layout = load(KL, {}); if (!layout || typeof layout !== 'object' || Array.isArray(layout)) layout = {};
   var interval = load(KI, '60');
