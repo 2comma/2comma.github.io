@@ -68,14 +68,15 @@
     return 'ynwa-qbar-fill';
   }
 
-  // Blue "Expected Usage" bars: purely time-based from the weekly resets_at (7-day window).
-  //   'down' = % of the week still remaining (100 -> 0); 'up' = % of the week already elapsed (0 -> 100).
-  function expectedPct(iso, mode, nowMs) {
+  // Blue "Weekly Credits Remaining" bars: purely time-based from the weekly resets_at (7-day window).
+  //   Both bars (Gemini Models Weekly and Grok Bot Weekly) count down, 100 -> 0,
+  //   at the same rate: 100 / (7 * 86400) % per second.
+  function expectedPct(iso, nowMs) {
     if (iso == null || iso === '') return null;
     var resetsAtMs = typeof iso === 'number' ? iso : Date.parse(iso);
     if (!isFinite(resetsAtMs)) return null;
     var left = resetsAtMs - nowMs;
-    var pct = mode === 'up' ? (WEEK_MS - left) / WEEK_MS * 100 : left / WEEK_MS * 100;
+    var pct = left / WEEK_MS * 100;
     if (!isFinite(pct)) return null;
     return Math.max(0, Math.min(100, pct));
   }
@@ -84,27 +85,27 @@
     var id = String(pool.id || '').toLowerCase();
     var label = String(pool.label || '').trim().toLowerCase();
     if (provider === 'ag' && (id === 'gemini-weekly' || label === 'gemini models (weekly)')) return 'down';
-    if (provider === 'grok' && (id === 'weekly' || label === 'weekly' || label.indexOf('weekly') === 0)) return 'up';
+    if (provider === 'grok' && (id === 'weekly' || label === 'weekly' || label.indexOf('weekly') === 0)) return 'down';
     return null;
   }
 
-  function renderExpected(pool, mode) {
+  function renderExpected(pool) {
     var box = el('div', 'ynwa-qexpected');
     var row = el('div', 'ynwa-qpool-row ynwa-qexpected-row');
-    row.appendChild(el('span', 'ynwa-qpool-label ynwa-qexpected-label', 'Expected Usage'));
+    row.appendChild(el('span', 'ynwa-qpool-label ynwa-qexpected-label', 'Weekly Credits Remaining'));
     var pctEl = el('span', 'ynwa-qpool-pct ynwa-qexpected-pct', '\u2014');
     row.appendChild(pctEl);
     box.appendChild(row);
     var bar = el('div', 'ynwa-qbar ynwa-qbar-expected');
     bar.setAttribute('role', 'progressbar');
-    bar.setAttribute('aria-label', mode === 'up' ? 'Expected Usage (share of week elapsed)' : 'Expected Usage (share of week remaining)');
+    bar.setAttribute('aria-label', 'Weekly Credits Remaining (share of week remaining)');
     bar.setAttribute('aria-valuemin', '0');
     bar.setAttribute('aria-valuemax', '100');
     var fill = el('div', 'ynwa-qbar-fill is-expected');
     fill.style.width = '0%';
     bar.appendChild(fill);
     box.appendChild(bar);
-    expectedNodes.push({ pctEl: pctEl, fill: fill, bar: bar, iso: pool.resets_at, mode: mode });
+    expectedNodes.push({ pctEl: pctEl, fill: fill, bar: bar, iso: pool.resets_at });
     return box;
   }
 
@@ -140,7 +141,7 @@
       countdownNodes.push({ el: rst, iso: pool.resets_at });
       wrap.appendChild(rst);
       var mode = expectedMode(provider, pool);
-      if (mode) wrap.appendChild(renderExpected(pool, mode));
+      if (mode) wrap.appendChild(renderExpected(pool));
       card.appendChild(wrap);
     });
     return card;
@@ -166,7 +167,7 @@
     countdownNodes.forEach(function (item) { item.el.textContent = fmtCountdown(item.iso); });
     var now = Date.now();
     expectedNodes.forEach(function (item) {
-      var pct = expectedPct(item.iso, item.mode, now);
+      var pct = expectedPct(item.iso, now);
       if (pct == null) {
         item.pctEl.textContent = '\u2014';
         item.fill.style.width = '0%';
