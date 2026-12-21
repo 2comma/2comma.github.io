@@ -12,7 +12,7 @@
   var BN = 'https://data-api.binance.vision/api/v3/';
   var LW_SRC = BASE + 'lite/vendor/lightweight-charts.standalone.production.js';
   var CRYPTO = { BTC: 'BTCUSDT', HYPE: 'HYPEUSDT', SOL: 'SOLUSDT', XRP: 'XRPUSDT' };
-  var IDS = ['BTC', 'HYPE', 'MSTR', 'STRK', 'SPCX', 'TSLA', 'AMZN', 'ORCL', 'STRC', 'PURR', 'DXY', 'XRP', 'SOL', 'QQQ', 'GOLD', 'SILVER', 'VIX', 'US02Y', 'US10Y', 'US30Y'];
+  var IDS = ['BTC', 'HYPE', 'MSTR', 'STRK', 'SPCX', 'ANT', 'TSLA', 'AMZN', 'ORCL', 'STRC', 'PURR', 'DXY', 'XRP', 'SOL', 'QQQ', 'GOLD', 'SILVER', 'VIX', 'US02Y', 'US10Y', 'US30Y'];
   var TFS = [['15', '15M', '15m'], ['60', '1H', '1h'], ['240', '4H', '4h'], ['D', '1D', '1d']];
   var PT = 'America/Los_Angeles';
   var root = document.documentElement;
@@ -149,7 +149,7 @@
     var srcs = 'Candles: ' + (CRYPTO[d.id] ? 'Binance spot (' + CRYPTO[d.id] + ')' : (d.src && d.src.candles) || '?') + '.';
     if (d.kind === 'crypto') srcs += ' Futures: OKX public API (open interest, funding, long/short ratio, filled liquidations) and Hyperliquid (open interest). Liquidation map: Estimated from public futures OI & leverage tiers, not a paid liquidation feed (e.g. Coinglass).';
     if (d.id === 'GOLD') srcs += ' Uses COMEX gold futures (GC=F), not the XAUT token on the work-friendly card.';
-    else if (['TSLA', 'MSTR', 'AMZN', 'ORCL', 'QQQ', 'SPCX'].indexOf(d.id) > -1) srcs += ' Uses the real exchange-listed price, not the tokenized Binance card on the work-friendly view.';
+    else if (['TSLA', 'MSTR', 'AMZN', 'ORCL', 'QQQ', 'SPCX', 'ANT'].indexOf(d.id) > -1) srcs += ' Uses the real exchange-listed price, not the tokenized Binance card on the work-friendly view.';
     ft.appendChild(h('p', null, 'Analysis built ' + stamp(d.generated) + '. ' + srcs + ' Technical structure and liquidity zones only, not financial advice.'));
     box.appendChild(ft);
     tfNow = CRYPTO[d.id] ? (tfNow || '60') : (tfNow === '15' ? '60' : tfNow || '60');
