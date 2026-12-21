@@ -59,6 +59,7 @@ day/2026-12-17.html
 day/2026-12-18.html
 day/2026-12-19.html
 day/2026-12-20.html
+day/2026-12-21.html
 week/2026-W43.html
 week/2026-W44.html
 week/2026-W45.html
@@ -68,6 +69,7 @@ week/2026-W48.html
 week/2026-W49.html
 week/2026-W50.html
 week/2026-W51.html
+week/2026-W52.html
 month/2026-10.html
 month/2026-11.html
 month/2026-12.html
@@ -185,6 +187,7 @@ business/day/2026-12-16.html
 business/day/2026-12-17.html
 business/day/2026-12-18.html
 business/day/2026-12-19.html
+business/day/2026-12-21.html
 business/week/2026-W43.html
 business/week/2026-W44.html
 business/week/2026-W45.html
@@ -194,6 +197,7 @@ business/week/2026-W48.html
 business/week/2026-W49.html
 business/week/2026-W50.html
 business/week/2026-W51.html
+business/week/2026-W52.html
 business/month/2026-10.html
 business/month/2026-11.html
 business/month/2026-12.html
@@ -253,6 +257,7 @@ ai-tech/day/2026-12-17.html
 ai-tech/day/2026-12-18.html
 ai-tech/day/2026-12-19.html
 ai-tech/day/2026-12-20.html
+ai-tech/day/2026-12-21.html
 ai-tech/week/2026-W43.html
 ai-tech/week/2026-W44.html
 ai-tech/week/2026-W45.html
@@ -262,6 +267,7 @@ ai-tech/week/2026-W48.html
 ai-tech/week/2026-W49.html
 ai-tech/week/2026-W50.html
 ai-tech/week/2026-W51.html
+ai-tech/week/2026-W52.html
 ai-tech/month/2026-10.html
 ai-tech/month/2026-11.html
 ai-tech/month/2026-12.html
@@ -2099,6 +2105,11 @@ item/2026-12-20-wk-10.html
 item/2026-12-20-wk-11.html
 item/2026-12-20-wk-12.html
 item/2026-12-20-wk-13.html
+item/2026-12-21-am-1.html
+item/2026-12-21-am-2.html
+item/2026-12-21-am-3.html
+item/2026-12-21-am-4.html
+item/2026-12-21-am-5.html
 search/
 zh-hant/index.html
 zh-hant/day/2026-10-21.html
@@ -2161,6 +2172,7 @@ zh-hant/day/2026-12-17.html
 zh-hant/day/2026-12-18.html
 zh-hant/day/2026-12-19.html
 zh-hant/day/2026-12-20.html
+zh-hant/day/2026-12-21.html
 zh-hant/week/2026-W43.html
 zh-hant/week/2026-W44.html
 zh-hant/week/2026-W45.html
@@ -2170,6 +2182,7 @@ zh-hant/week/2026-W48.html
 zh-hant/week/2026-W49.html
 zh-hant/week/2026-W50.html
 zh-hant/week/2026-W51.html
+zh-hant/week/2026-W52.html
 zh-hant/month/2026-10.html
 zh-hant/month/2026-11.html
 zh-hant/month/2026-12.html
@@ -2287,6 +2300,7 @@ zh-hant/business/day/2026-12-16.html
 zh-hant/business/day/2026-12-17.html
 zh-hant/business/day/2026-12-18.html
 zh-hant/business/day/2026-12-19.html
+zh-hant/business/day/2026-12-21.html
 zh-hant/business/week/2026-W43.html
 zh-hant/business/week/2026-W44.html
 zh-hant/business/week/2026-W45.html
@@ -2296,6 +2310,7 @@ zh-hant/business/week/2026-W48.html
 zh-hant/business/week/2026-W49.html
 zh-hant/business/week/2026-W50.html
 zh-hant/business/week/2026-W51.html
+zh-hant/business/week/2026-W52.html
 zh-hant/business/month/2026-10.html
 zh-hant/business/month/2026-11.html
 zh-hant/business/month/2026-12.html
@@ -2355,6 +2370,7 @@ zh-hant/ai-tech/day/2026-12-17.html
 zh-hant/ai-tech/day/2026-12-18.html
 zh-hant/ai-tech/day/2026-12-19.html
 zh-hant/ai-tech/day/2026-12-20.html
+zh-hant/ai-tech/day/2026-12-21.html
 zh-hant/ai-tech/week/2026-W43.html
 zh-hant/ai-tech/week/2026-W44.html
 zh-hant/ai-tech/week/2026-W45.html
@@ -2364,6 +2380,7 @@ zh-hant/ai-tech/week/2026-W48.html
 zh-hant/ai-tech/week/2026-W49.html
 zh-hant/ai-tech/week/2026-W50.html
 zh-hant/ai-tech/week/2026-W51.html
+zh-hant/ai-tech/week/2026-W52.html
 zh-hant/ai-tech/month/2026-10.html
 zh-hant/ai-tech/month/2026-11.html
 zh-hant/ai-tech/month/2026-12.html
@@ -4201,6 +4218,11 @@ zh-hant/item/2026-12-20-wk-10.html
 zh-hant/item/2026-12-20-wk-11.html
 zh-hant/item/2026-12-20-wk-12.html
 zh-hant/item/2026-12-20-wk-13.html
+zh-hant/item/2026-12-21-am-1.html
+zh-hant/item/2026-12-21-am-2.html
+zh-hant/item/2026-12-21-am-3.html
+zh-hant/item/2026-12-21-am-4.html
+zh-hant/item/2026-12-21-am-5.html
 zh-hant/search/
 zh-hans/index.html
 zh-hans/day/2026-10-21.html
@@ -4263,6 +4285,7 @@ zh-hans/day/2026-12-17.html
 zh-hans/day/2026-12-18.html
 zh-hans/day/2026-12-19.html
 zh-hans/day/2026-12-20.html
+zh-hans/day/2026-12-21.html
 zh-hans/week/2026-W43.html
 zh-hans/week/2026-W44.html
 zh-hans/week/2026-W45.html
@@ -4272,6 +4295,7 @@ zh-hans/week/2026-W48.html
 zh-hans/week/2026-W49.html
 zh-hans/week/2026-W50.html
 zh-hans/week/2026-W51.html
+zh-hans/week/2026-W52.html
 zh-hans/month/2026-10.html
 zh-hans/month/2026-11.html
 zh-hans/month/2026-12.html
@@ -4389,6 +4413,7 @@ zh-hans/business/day/2026-12-16.html
 zh-hans/business/day/2026-12-17.html
 zh-hans/business/day/2026-12-18.html
 zh-hans/business/day/2026-12-19.html
+zh-hans/business/day/2026-12-21.html
 zh-hans/business/week/2026-W43.html
 zh-hans/business/week/2026-W44.html
 zh-hans/business/week/2026-W45.html
@@ -4398,6 +4423,7 @@ zh-hans/business/week/2026-W48.html
 zh-hans/business/week/2026-W49.html
 zh-hans/business/week/2026-W50.html
 zh-hans/business/week/2026-W51.html
+zh-hans/business/week/2026-W52.html
 zh-hans/business/month/2026-10.html
 zh-hans/business/month/2026-11.html
 zh-hans/business/month/2026-12.html
@@ -4457,6 +4483,7 @@ zh-hans/ai-tech/day/2026-12-17.html
 zh-hans/ai-tech/day/2026-12-18.html
 zh-hans/ai-tech/day/2026-12-19.html
 zh-hans/ai-tech/day/2026-12-20.html
+zh-hans/ai-tech/day/2026-12-21.html
 zh-hans/ai-tech/week/2026-W43.html
 zh-hans/ai-tech/week/2026-W44.html
 zh-hans/ai-tech/week/2026-W45.html
@@ -4466,6 +4493,7 @@ zh-hans/ai-tech/week/2026-W48.html
 zh-hans/ai-tech/week/2026-W49.html
 zh-hans/ai-tech/week/2026-W50.html
 zh-hans/ai-tech/week/2026-W51.html
+zh-hans/ai-tech/week/2026-W52.html
 zh-hans/ai-tech/month/2026-10.html
 zh-hans/ai-tech/month/2026-11.html
 zh-hans/ai-tech/month/2026-12.html
@@ -6303,4 +6331,9 @@ zh-hans/item/2026-12-20-wk-10.html
 zh-hans/item/2026-12-20-wk-11.html
 zh-hans/item/2026-12-20-wk-12.html
 zh-hans/item/2026-12-20-wk-13.html
+zh-hans/item/2026-12-21-am-1.html
+zh-hans/item/2026-12-21-am-2.html
+zh-hans/item/2026-12-21-am-3.html
+zh-hans/item/2026-12-21-am-4.html
+zh-hans/item/2026-12-21-am-5.html
 zh-hans/search/
