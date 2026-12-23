@@ -1,5 +1,5 @@
 /* /chart/social/pidgeonn/avium/: L's important notes from Pidgeon's Avium course cohort (Cohort #7) episodes, highest episode first,
-   with L's course summary card at the end.
+   starting with L's course summary card.
    Source: /chart-data/data/l-social-pidgeonn-avium.json  {updated_at, items: [{id, episode, published_at, title, url, body}], course_summary: {title, updated_at, author, body}}.
    Loaded through CI.load (insights.js): same-origin on 2comma.github.io, from https://2comma.github.io/chart-data/data/ elsewhere.
    Markup: **key point** (bold), ==key figure== (bold orange), "- " = bullet, blank line = new paragraph.
@@ -50,6 +50,12 @@
     var items = (d && Array.isArray(d.items) ? d.items : []).slice().sort(function (a, b) { return epNum(b) - epNum(a); });
     var cs = d && d.course_summary && d.course_summary.body ? d.course_summary : null;
     if (!items.length && !cs) { root.appendChild(h('p', { cls: 'empty-s', text: 'No episode notes yet.' })); stat.textContent = ''; return; }
+    if (cs) {
+      var st = h('p', { cls: 'stamp' }, [h('span', { text: 'By ' + String(cs.author || 'L') })]);
+      if (cs.updated_at && !isNaN(new Date(cs.updated_at))) st.appendChild(document.createTextNode(' · ' + ptText(cs.updated_at, 'updated ')));
+      root.appendChild(h('article', { cls: 'post sn-card course-summary', id: 'course-summary', 'data-id': 'course-summary' }, [
+        h('h2', { text: String(cs.title || 'Course Summary · Key Reminders for Trading Success') }), st, body(cs.body)]));
+    }
     items.forEach(function (it, i) {
       var t = h('h2', {}, [document.createTextNode('Episode ' + String(it.episode != null ? it.episode : '') + ' · '), document.createTextNode(String(it.title || ''))]);
       var kids = [t, stamp(it.published_at, 'Published '), body(it.body)];
@@ -58,13 +64,7 @@
       }
       root.appendChild(h('article', { cls: 'post sn-card' + (i ? '' : ' cur') + dayCls(it.published_at), 'data-id': it.id || '' }, kids));
     });
-    if (cs) {
-      var st = h('p', { cls: 'stamp' }, [h('span', { text: 'By ' + String(cs.author || 'L') })]);
-      if (cs.updated_at && !isNaN(new Date(cs.updated_at))) st.appendChild(document.createTextNode(' · ' + ptText(cs.updated_at, 'updated ')));
-      root.appendChild(h('article', { cls: 'post sn-card course-summary', id: 'course-summary', 'data-id': 'course-summary' }, [
-        h('h2', { text: String(cs.title || 'Course Summary · Key Reminders for Trading Success') }), st, body(cs.body)]));
-    }
-    stat.textContent = items.length + ' episode' + (items.length === 1 ? '' : 's') + ', highest episode first' + (cs ? ', with L\'s course summary at the end' : '') + '. Times shown in Pacific Time and UTC.';
+    stat.textContent = items.length + ' episode' + (items.length === 1 ? '' : 's') + ', highest episode first' + (cs ? ', starting with L\'s course summary' : '') + '. Times shown in Pacific Time and UTC.';
   }
   function go() {
     C.load('l-social-pidgeonn-avium.json').then(render).catch(function (e) {
