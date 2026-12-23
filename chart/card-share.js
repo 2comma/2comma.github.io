@@ -86,12 +86,161 @@
     var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: PT, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
     return { d: p.year + '-' + p.month + '-' + p.day, hm: p.hour + p.minute };
   }
+
+  /* ---------- pin to /chart/notes/ (localStorage) ---------- */
+  var PIN_KEY = 'twocomma_chart_pinned_cards_v1';
+  var P_PIN = '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>';
+  function loadPins() {
+    try { var raw = localStorage.getItem(PIN_KEY); var a = raw ? JSON.parse(raw) : []; return Array.isArray(a) ? a : []; }
+    catch (e) { return []; }
+  }
+  function savePins(arr) {
+    try { localStorage.setItem(PIN_KEY, JSON.stringify(arr)); return true; }
+    catch (e) { toast('Could not save pin (storage full)'); return false; }
+  }
+  function pageRelPath() {
+    try {
+      var bp = new URL(BASE, location.href).pathname;
+      if (location.pathname.indexOf(bp) === 0) return location.pathname.slice(bp.length);
+    } catch (e) {}
+    return location.pathname.replace(/^\//, '');
+  }
+  function pageSourceLabel() {
+    var t = (document.title || '').replace(/^TwoComma Chart\s*[·\-–]\s*/i, '').trim();
+    return t || 'Chart';
+  }
+  function cardPinId(el) {
+    var rel = pageRelPath().replace(/index\.html$/, '');
+    var cid = (KIND === 'lite' || KIND === 'grid') ? String(el.getAttribute('gs-id') || '') : String(el.getAttribute('data-id') || el.id || '');
+    return rel + '#' + (cid || slug(el._shTitle || 'card'));
+  }
+  function inlineMd(node) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1) return '';
+    if (node.matches('.csh,.cpin,.inf,.rm,.tvl,.aib,.sai-rf,.sai-cur,.chev')) return '';
+    var tag = node.tagName;
+    if (tag === 'BR') return '\n';
+    var inner = '';
+    for (var i = 0; i < node.childNodes.length; i++) inner += inlineMd(node.childNodes[i]);
+    if (tag === 'STRONG' || tag === 'B') return inner.trim() ? '**' + inner.trim() + '**' : '';
+    if (node.classList && node.classList.contains('fig')) return inner.trim() ? '==' + inner.trim() + '==' : '';
+    return inner;
+  }
+  function extractBody(el) {
+    var blocks = [];
+    if (KIND === 'post') {
+      var rootEl = el.matches('details.mini') ? (el.querySelector('.mini-b') || el) : el;
+      var kids = rootEl.children || [];
+      for (var i = 0; i < kids.length; i++) {
+        var c = kids[i];
+        if (c.matches('.csh,.cpin,h2,.stamp,.mini-top,.meta2,summary')) continue;
+        if (c.tagName === 'UL' || c.tagName === 'OL') {
+          var lis = [];
+          [].forEach.call(c.querySelectorAll(':scope > li'), function (li) {
+            var txt = inlineMd(li).replace(/\s+/g, ' ').trim();
+            if (txt) lis.push('- ' + txt);
+          });
+          if (lis.length) blocks.push(lis.join('\n'));
+        } else if (c.classList && c.classList.contains('sn-body')) {
+          [].forEach.call(c.children, function (sc) {
+            if (sc.tagName === 'UL' || sc.tagName === 'OL') {
+              var slis = [];
+              [].forEach.call(sc.querySelectorAll(':scope > li'), function (li) {
+                var txt = inlineMd(li).replace(/\s+/g, ' ').trim();
+                if (txt) slis.push('- ' + txt);
+              });
+              if (slis.length) blocks.push(slis.join('\n'));
+            } else {
+              var st = inlineMd(sc).replace(/[ \t]+/g, ' ').trim();
+              if (st) blocks.push(st);
+            }
+          });
+        } else {
+          var pt = inlineMd(c).replace(/[ \t]+/g, ' ').trim();
+          if (pt) blocks.push(pt);
+        }
+      }
+    } else if (KIND === 'ins') {
+      [].forEach.call(el.querySelectorAll('.ic-b > *, .sai-b > *'), function (c) {
+        if (c.matches('.csh,.cpin,canvas,svg')) return;
+        var t = (c.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) blocks.push(t);
+      });
+    } else {
+      var sym = el.getAttribute('gs-id') || '';
+      var px = el.querySelector('.px');
+      var tf = el.querySelector('.tf,.badge');
+      var parts = [];
+      if (sym) parts.push('**' + sym + '**');
+      if (px && px.textContent.trim()) parts.push('==' + px.textContent.replace(/\s+/g, ' ').trim() + '==');
+      if (tf && tf.textContent.trim()) parts.push(tf.textContent.trim());
+      if (parts.length) blocks.push(parts.join(' · '));
+    }
+    var out = blocks.join('\n\n').trim();
+    return out || (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  }
+  function cardSnapshot(el, label) {
+    var rel = pageRelPath().replace(/index\.html$/, '');
+    var href = (KIND === 'lite' || KIND === 'grid')
+      ? ('../' + rel + '?card=' + encodeURIComponent(el.getAttribute('gs-id') || ''))
+      : ('../' + rel + (el.id ? '#' + encodeURIComponent(el.id) : ''));
+    var st = el.querySelector('.stamp, .mini-d');
+    var hEl = KIND === 'post' ? (el.matches('article') ? el.querySelector('h2') : el.querySelector('.mini-top > span')) : (KIND === 'ins' ? el.querySelector('.ic-h h2, .sai-h h2') : null);
+    var title = ((hEl ? hEl.textContent : '') || el._shTitle || label || el.getAttribute('gs-id') || 'Card').replace(/\s+/g, ' ').trim();
+    return {
+      id: cardPinId(el),
+      title: title,
+      stamp: st ? st.textContent.replace(/\s+/g, ' ').trim() : '',
+      sourceLabel: pageSourceLabel(),
+      sourceHref: href,
+      body: extractBody(el),
+      pinnedAt: new Date().toISOString()
+    };
+  }
+  function isPinned(id) { return loadPins().some(function (x) { return x && x.id === id; }); }
+  function setPinUi(b, on, label) {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.title = on ? 'Unpin from Notes' : 'Pin to Notes';
+    b.setAttribute('aria-label', (on ? 'Unpin ' : 'Pin ') + (label || 'card') + (on ? ' from Notes' : ' to Notes'));
+  }
+  function pinBtn(el, label) {
+    var b = h('button', 'cpin'); b.type = 'button';
+    b.innerHTML = ICO(P_PIN, 14);
+    b._el = el; b._label = label;
+    setPinUi(b, isPinned(cardPinId(el)), label);
+    function toggle() {
+      var id = cardPinId(el), list = loadPins(), idx = -1;
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { idx = i; break; }
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        if (savePins(list)) { setPinUi(b, false, label); toast('Unpinned'); }
+      } else {
+        list.unshift(cardSnapshot(el, label));
+        if (savePins(list)) { setPinUi(b, true, label); toast('Pinned to Notes'); }
+      }
+    }
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); if (b._tap) { b._tap = false; return; } toggle(); });
+    var dn = null;
+    b.addEventListener('pointerdown', function (e) { b._tap = false; e.stopPropagation(); dn = e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; });
+    b.addEventListener('pointerup', function (e) { var d0 = dn; dn = null; if (!d0 || Math.abs(e.clientX - d0.x) > 10 || Math.abs(e.clientY - d0.y) > 10) return; e.preventDefault(); b._tap = true; toggle(); setTimeout(function () { b._tap = false; }, 600); });
+    b.addEventListener('mousedown', function (e) { e.stopPropagation(); });
+    b.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    b.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation(); });
+    return b;
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key && e.key !== PIN_KEY) return;
+    [].forEach.call(document.querySelectorAll('.cpin'), function (b) { if (b._el) setPinUi(b, isPinned(cardPinId(b._el)), b._label); });
+  });
+
   function scan() {
     if (KIND === 'lite' || KIND === 'grid') {
       [].forEach.call(board.querySelectorAll('.grid-stack-item'), function (it) {
         if (it.querySelector('.csh')) return;
         var ca = it.querySelector('.card-a'); if (!ca) return;
-        ca.insertBefore(shareBtn(it, it.getAttribute('gs-id')), ca.firstChild);
+        var gid = it.getAttribute('gs-id'); ca.insertBefore(shareBtn(it, gid), ca.firstChild); ca.insertBefore(pinBtn(it, gid), ca.firstChild);
       });
     } else if (KIND === 'ins') {
       [].forEach.call(cardsRoot.querySelectorAll('section.icard'), function (s) {
@@ -100,8 +249,8 @@
         if (!s.id) s.id = uniqueId(slug(title), s);
         s._shTitle = s.getAttribute('aria-label') || title;
         if (hd.querySelector('.csh')) return;
-        var b = shareBtn(s, s._shTitle), inf = hd.querySelector(':scope > .inf'), fa = hd.querySelector(':scope > .sai-fa');
-        if (fa) fa.insertAdjacentElement('afterend', b); else if (inf) inf.insertAdjacentElement('afterend', b); else hd.appendChild(b);
+        var b = shareBtn(s, s._shTitle), pb = pinBtn(s, s._shTitle), inf = hd.querySelector(':scope > .inf'), fa = hd.querySelector(':scope > .sai-fa');
+        if (fa) { fa.insertAdjacentElement('afterend', pb); pb.insertAdjacentElement('afterend', b); } else if (inf) { inf.insertAdjacentElement('afterend', pb); pb.insertAdjacentElement('afterend', b); } else { hd.appendChild(pb); hd.appendChild(b); }
       });
     } else if (KIND === 'post') {
       [].forEach.call(postsRoot.querySelectorAll('article.post, details.mini'), function (p) {
@@ -112,9 +261,9 @@
         if (!p.id && dt) { var base = 'post-' + dt.d, o = document.getElementById(base); p.id = !o || o === p ? base : uniqueId(base + '-' + dt.hm, p); }
         if (!p.id) p.id = uniqueId('post', p);
         if (p.querySelector('.csh')) return;
-        var b = shareBtn(p, p._shTitle);
-        if (p.matches('article')) { b.classList.add('csh-post'); p.insertBefore(b, p.firstChild); }
-        else { var mt = p.querySelector('.mini-top'), ch = mt && mt.querySelector('.chev'); if (mt) mt.insertBefore(b, ch || null); }
+        var b = shareBtn(p, p._shTitle), allowPin = !(postsRoot && postsRoot.dataset.noPin === '1');
+        if (p.matches('article')) { b.classList.add('csh-post'); p.insertBefore(b, p.firstChild); if (allowPin) { var pb = pinBtn(p, p._shTitle); pb.classList.add('cpin-post'); b.insertAdjacentElement('afterend', pb); } }
+        else { var mt = p.querySelector('.mini-top'), ch = mt && mt.querySelector('.chev'); if (mt) { if (allowPin) mt.insertBefore(pinBtn(p, p._shTitle), ch || null); mt.insertBefore(b, ch || null); } }
       });
     }
   }

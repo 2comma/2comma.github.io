@@ -15,7 +15,7 @@
 .csh-flash{animation:csh-fl 2.2s ease-out 1}
 .card.csh-flash{animation:none;outline:2px solid var(--brand);outline-offset:-2px}
 /* export clone only */
-.csh-x .csh,.csh-x .inf,.csh-x .rm,.csh-x .tvl,.csh-x .aib,.csh-x .sai-rf,.csh-x .sai-cur,.csh-x .chev,.csh-x .ui-resizable-handle{display:none!important}
+.csh-x .csh,.csh-x .cpin,.csh-x .inf,.csh-x .rm,.csh-x .tvl,.csh-x .aib,.csh-x .sai-rf,.csh-x .sai-cur,.csh-x .chev,.csh-x .ui-resizable-handle{display:none!important}
 .csh-x .card-h{cursor:default}
 .csh-tf{flex:none;align-self:center;font:700 11px/18px var(--font-head);padding:0 6px;border:1px solid var(--line);border-radius:var(--r-sm);color:var(--muted)}
 .csh-px{flex:none;display:flex;align-items:baseline;gap:8px;font:800 var(--fs-md) var(--font-head)}
@@ -30,8 +30,19 @@
   .card-t{gap:5px}
   .card-a{gap:0}
   .card-a .rm,.card-a .tvl{min-width:30px}
-  .card-a .csh{width:26px;min-width:26px}
+  .card-a .csh,.card-a .cpin{width:26px;min-width:26px}
   .aicb{padding:0 5px;letter-spacing:0}
   .px{gap:4px;font-size:12px}
   .px .ch{font-size:11px}
 }
+
+/* Pin-to-Notes button beside Share on every card (card-share.js) */
+.cpin{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;min-width:32px;padding:0;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);cursor:pointer;touch-action:manipulation}
+.cpin svg{display:block}
+.cpin:hover{color:var(--text);background:var(--line)}
+.cpin.on,.cpin[aria-pressed="true"]{color:var(--brand)}
+.cpin.on svg,.cpin[aria-pressed="true"] svg{fill:color-mix(in srgb,var(--brand) 24%,transparent)}
+.card-a .cpin{min-width:32px;min-height:32px;width:32px}
+.cpin-post{float:right;margin:-4px 2px 0 4px}
+.mini-top .cpin{margin-left:auto;width:28px;height:28px;min-width:28px}
+.mini-top .cpin+.csh{margin-left:2px}
