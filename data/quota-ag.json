@@ -1,17 +1,17 @@
 {
   "label": "Antigravity (Google AI Ultra)",
-  "checked_at": "2026-12-23T18:45:02Z",
+  "checked_at": "2026-12-24T15:45:03Z",
   "pools": [
     {
       "id": "gemini-5h",
       "label": "Gemini Models (5h)",
-      "percent_left": 87.95,
-      "resets_at": "2026-12-23T22:34:28Z"
+      "percent_left": 96.0,
+      "resets_at": "2026-12-24T18:25:03Z"
     },
     {
       "id": "gemini-weekly",
       "label": "Gemini Models (Weekly)",
-      "percent_left": 92.14,
+      "percent_left": 83.9,
       "resets_at": "2026-12-30T10:52:26Z"
     },
     {
