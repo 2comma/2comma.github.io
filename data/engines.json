@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "engines": [
+    {
+      "id": "anime-engine",
+      "name": "TwoComma Anime Engine",
+      "description": "Webtoon-to-anime and voiced motion comic (vomic) studio pipeline combining cloud dual-GPU animation with local CPU mastering.",
+      "category": "engine",
+      "versions": [
+        {
+          "version": "12.1",
+          "date": "2026-12-27",
+          "updates": [
+            "Packs clean, plaque-free keyframes for cloud animation so text never smears, then composites plaques, end-plates, and watermarks in a single encoding pass.",
+            "Merges decode, black, freeze, loudness, and silence checks into one single-pass QA scan with 3-frame watermark verification and chronological contact sheets.",
+            "Enforces strict hero-clip splice checks so empty or partial hero sets fail loudly unless explicitly allowed.",
+            "Adds SHA-256 audio caching, narration gap headroom for readable captions, concurrent TTS generation, and parallel rendering.",
+            "Hardens the headless cloud job poller with file locking, merge-on-save queuing, portable CLI lookup, and bounded status checks."
+          ],
+          "details": [
+            "Eliminates duplicate QA passes when running splice and QA stages together.",
+            "Ignores stale rendered outputs whenever a newer base render exists.",
+            "Adds modification-time-aware daemon wakeup for lower idle overhead."
+          ]
+        },
+        {
+          "version": "12.0",
+          "date": "2026-12-27",
+          "updates": [
+            "Config-driven vomic pipeline using one episode manifest and a shared series voice cast with locked pitch and pronunciation overrides.",
+            "Unified idempotent 8-stage CLI covering prep, voices, audio, render, QA, cloud staging, splice, and Shorts output.",
+            "Built-in speech-to-text verbatim voice check, 2-pass loudness mastering (-14.5 LUFS), and auto-reflowed caption pacing."
+          ],
+          "details": [
+            "Validates exact cloud runner frame schemas and slug/title parity before pushing jobs."
+          ]
+        },
+        {
+          "version": "11.0",
+          "date": "2026-12-27",
+          "updates": [
+            "Dual-language Japanese and English voice acting with 8 character archetypes, dramatic punctuation pauses, and formant-preserved pitch/tempo DSP.",
+            "Adds psyop_ova look preset (cobalt shadows, crimson/gold halation, anamorphic fringe), smear frames, shockwaves, slash arcs, and OVA subtitle styling.",
+            "Film-grammar directing engine enforcing the 180-degree screen axis, 5-beat dramatic arcs, and music downbeat snapping."
+          ],
+          "details": [
+            "Adds pre-impact silence vacuum drops, cinema sub-drops, multilingual cloud TTS take scoring, and a 0-100 readiness audit."
+          ]
+        },
+        {
+          "version": "10.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Unified studio CLI (doctor, presets, scaffold, enhance, render, benchmark) with bar-free Shorts sidecar separation.",
+            "Adds active word-pop 9:16 Shorts captions and a 9-test automated verification suite."
+          ]
+        },
+        {
+          "version": "9.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Autonomous story-to-anime director with quantitative direction scoring.",
+            "Adds SSIM visual fidelity metrics and a self-contained dark-mode HTML QA dashboard."
+          ]
+        },
+        {
+          "version": "8.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Pure-NumPy broadcast vocal channel strip, stereo algorithmic scene reverb, and spectral vocal-pocket ducking.",
+            "Adds mono-safe stereo widening, 48 kHz stem exports, and cached word-level timestamp alignment for English and Japanese audio."
+          ]
+        },
+        {
+          "version": "7.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Volumetric god rays, directional rim-light shimmer, water caustics, and cel ink-pop with optional halftone shadows.",
+            "Adds slash-cut, zoom-punch, ink-wash, and iris-wipe transitions plus stylized bilingual onomatopoeia SFX overlays."
+          ]
+        },
+        {
+          "version": "6.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Six cinema look presets, spring-physics camera rig (impulses, handheld drift, Dutch tilt), and sakuga hit-stop/speed-ramp timing.",
+            "Upgrades depth parallax to 5 inpainted planes with animated rack focus, volumetric depth fog, and dolly zoom."
+          ]
+        },
+        {
+          "version": "5.0",
+          "date": "2026-12-25",
+          "updates": [
+            "Three-plane monocular depth parallax (ONNX) with occlusion inpainting and depth-of-field blur.",
+            "Adds optical-flow anime face tracking, slanted eyeline cut-ins, high-contrast impact frames, beat snapping, and resilient TTS failover."
+          ]
+        },
+        {
+          "version": "4.0",
+          "date": "2026-12-25",
+          "updates": [
+            "Modern short-anime VFX suite, character-bible swatch drift checks, and micro-cut pacing auditor.",
+            "Adds adaptive frame quantization and 6-step hero-shot generation tier."
+          ]
+        },
+        {
+          "version": "3.1",
+          "date": "2026-12-25",
+          "updates": [
+            "Replaces synthetic audio with 21 licensed CC0 sound effects and 3 seamless scene ambience beds.",
+            "Adds dual-tier acting voices combining cloud zero-shot voice cloning with fast local TTS fallback."
+          ]
+        },
+        {
+          "version": "3.0",
+          "date": "2026-12-25",
+          "updates": [
+            "Adds hybrid Voice Studio, local 2D cel lip-sync animation, and a 1-click 9:16 Shorts reframing packer."
+          ]
+        },
+        {
+          "version": "2.5",
+          "date": "2026-12-25",
+          "updates": [
+            "Automated shot-level visual QA with selective failed-shot rerolls, fast color grading, and LAB scene color matching.",
+            "Adds beat-typed transitions, J-cuts, and broadcast subtitle and silence QA gates."
+          ]
+        },
+        {
+          "version": "2.1",
+          "date": "2026-12-25",
+          "updates": [
+            "Auto-batched episode runs with resumable batch merging, hybrid hero/hold-alive motion budgets, and frame-chained shot waves."
+          ]
+        },
+        {
+          "version": "2.0",
+          "date": "2026-12-24",
+          "updates": [
+            "Parallel dual-GPU neural video-to-audio foley generation with independent foley caching.",
+            "Adds automatic webtoon-panel to 16:9 shotlist scaffolding."
+          ]
+        },
+        {
+          "version": "1.2.1",
+          "date": "2026-12-24",
+          "updates": [
+            "Expanded quickstart documentation and shotlist schema reference.",
+            "Hardened 1-click cached reroll dispatch, achieving over 6x faster partial re-renders."
+          ]
+        },
+        {
+          "version": "1.2",
+          "date": "2026-12-24",
+          "updates": [
+            "Split-stage dual-GPU zero-reload pipeline (nearly 2x faster than single-GPU baseline).",
+            "Adds frame interpolation (16 to 32 fps), anime super-resolution upscaling to 1080p, and self-test preflight."
+          ]
+        },
+        {
+          "version": "1.1",
+          "date": "2026-12-22",
+          "updates": [
+            "Converted interactive cloud worker notebook into a headless CLI workflow for automated job dispatch."
+          ]
+        },
+        {
+          "version": "1.0",
+          "date": "2026-12-22",
+          "updates": [
+            "Initial release with universal 1080p24 assembler, sakuga animatic fallback compositor, multi-voice narration, and dual-GPU video generation worker."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "webtoon-engine",
+      "name": "TwoComma Webtoon Engine",
+      "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
+      "category": "engine",
+      "versions": [
+        {
+          "version": "1.1",
+          "date": "2026-12-28",
+          "updates": [
+            "Fixes vision token accounting to prevent double-counting, persists usage before hard-stopping on cap, and honors configurable spend limits.",
+            "Hardens optional Vision QA with per-batch guardrails, code-fence stripping, transient retries, and missing-panel detection.",
+            "Aggregates multiple Hanzi overlays per panel into forbidden layout zones before placing captions, balloons, or SFX.",
+            "Propagates external check hook failures and runs live pre-screen checks whenever cached QA reports are stale.",
+            "Accelerates incremental builds with thread-local detector caching, parallel workers, SHA-256 stage caching, and vectorized thumbnail scrims."
+          ],
+          "details": [
+            "Preserves existing raw matched panels when --force is omitted and cleans stale sibling file extensions.",
+            "Verifies exact aspect-ratio sizes and RGBA balloon layers across output checks."
+          ]
+        },
+        {
+          "version": "1.0",
+          "date": "2026-12-28",
+          "updates": [
+            "Replaces duplicated per-episode scripts with one shared CLI driven purely by storyboard and episode JSON manifests.",
+            "Implements 7 pipeline stages: match, export, two-tier prescreen, head-safe lettering, 800px strip and PDF build, thumbnail generation, and 14-gate QA verification.",
+            "Adds a shared team monthly Vision API spend guard."
+          ],
+          "details": [
+            "Supports both legacy and updated storyboard schemas.",
+            "Handles JPEG vertical height ceilings and keeps PDF output strictly within viewer pt limits."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vidscribe",
+      "name": "VidScribe",
+      "description": "Cross-platform video downloader, frame-accurate MP4 clipper, and deterministic gap-checked transcriber with CLI and local web UI.",
+      "category": "engine",
+      "versions": [
+        {
+          "version": "1.5.1",
+          "date": "2026-12-28",
+          "updates": [
+            "Redacts proxy URLs and embedded credentials across raw errors, warnings, subtitle errors, and user-facing messages.",
+            "Fixes retry telemetry so rate-limit flags remain accurate even if a subsequent attempt encounters a bot check.",
+            "Hardens extracted metadata reuse by sanitizing private keys, skipping live streams, and falling back once on stale info.",
+            "Skips third-party transcript shortcut when cookies are provided, marks non-retryable playback errors clearly, and falls back gracefully when SOCKS support is absent.",
+            "Hardens batch pacing after failed items, rejects non-finite sleep values, and cleans temporary uploaded cookie files on validation failure."
+          ],
+          "details": [
+            "Merges extracted HTTP headers for direct caption fetches and tightens YouTube video ID hostname parsing."
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "date": "2026-12-28",
+          "updates": [
+            "Cuts redundant YouTube requests (~60% fewer hits) by downloading captions directly from probed metadata and reusing probed info.",
+            "Adds one alternate-client HTTP 429 retry while failing immediately on bot checks (never bypasses challenges).",
+            "Adds lightweight caption-first transcript lookup plus jittered request pacing and credential-safe proxy flags."
+          ],
+          "details": [
+            "Maintains backward compatibility with existing v1.3/v1.4 cache keys, transcription defaults, and exit codes."
+          ]
+        },
+        {
+          "version": "1.4.1",
+          "date": "2026-12-27",
+          "updates": [
+            "Upgrades long-stream quality checks to length-invariant windowed lexical diversity and sliding-chunk compression checks.",
+            "Adds voice-activity detection so pure music intros, breaks, and countdowns downgrade to informational warnings instead of failing.",
+            "Strips standalone non-speech markers and scales gap-recovery budgets automatically on 40-90+ minute streams."
+          ]
+        },
+        {
+          "version": "1.4.0",
+          "date": "2026-12-27",
+          "updates": [
+            "Adds native timestamp snipping and multi-range combining (--clip, --clip-out) into faststart H.264 + AAC MP4.",
+            "Adds video-only mode (--no-transcribe) with automated ffprobe, full-decode, and MP4 atom verification."
+          ]
+        },
+        {
+          "version": "1.3.1",
+          "date": "2026-12-26",
+          "updates": [
+            "Exposes untruncated download error diagnostics and classifies failure types (bot check, login required, rate limit, HTTP 403).",
+            "Fixes stray spacing inside numeric thousands separators (for example, 1 ,250 ,000 to 1,250,000)."
+          ]
+        },
+        {
+          "version": "1.3",
+          "date": "2026-12-26",
+          "updates": [
+            "Switches default CPU decoding to deterministic float32, eliminating random multi-window segment drops.",
+            "Adds sub-windowed surgical gap recovery, full diagnostic exports on quality-gate rejection, and a YouTube HTTP 403 retry ladder."
+          ]
+        },
+        {
+          "version": "1.2",
+          "date": "2026-12-26",
+          "updates": [
+            "Locks deterministic sampling with gap-aware quality gates covering late starts, internal gaps, tail dropouts, and dropout ratio.",
+            "Adds subtitle HTTP 429 retry with backoff and optional domain vocabulary prompting."
+          ]
+        },
+        {
+          "version": "1.1",
+          "date": "2026-12-26",
+          "updates": [
+            "Switches default transcription to plain decoding without cross-window conditioning and adds caption-first bypass telemetry."
+          ]
+        },
+        {
+          "version": "1.0",
+          "date": "2026-12-26",
+          "updates": [
+            "Initial portable release with 1-click Mac, Windows, and Linux web UI and CLI supporting YouTube, X, Instagram, Facebook, Bilibili, and 1,000+ sites.",
+            "Exports TXT, Markdown, SRT, VTT, and JSON transcripts with caching and basic quality checks."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi-ag-slack-bridge",
+      "name": "Multi-Agent Slack Bridge",
+      "description": "Channel-scoped Slack polling bridge supporting multiple specialist agents on a single bot app with quiet hours and idle auto-sleep.",
+      "category": "tool",
+      "versions": [
+        {
+          "version": "2.0",
+          "date": "2026-12-25",
+          "updates": [
+            "Switches to a 1-hub plus 4-worker topology that cuts idle cloud runtime by roughly 86%.",
+            "Adds DST-aware Pacific quiet hours and configurable idle auto-sleep with explicit do-not-rearm signaling.",
+            "Automatically widens poll intervals when monitoring 3 or more channels to stay well below API rate limits."
+          ]
+        },
+        {
+          "version": "1.0",
+          "date": "2026-12-22",
+          "updates": [
+            "Replaces round-robin socket listeners with isolated per-channel polling and independent cursors on one shared bot app.",
+            "Bundles lightweight zero-dependency Slack API, reply, and reaction helpers."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "youtube-market-collector",
+      "name": "Market Video Collector",
+      "description": "Zero-sign-in public YouTube RSS and transcript collector with per-creator filtering, retry tracking, and structured summaries.",
+      "category": "tool",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-18",
+          "updates": [
+            "Tracks 12 public market-analysis channels via RSS and cookie-free metadata/caption fetches while skipping private or members-only videos.",
+            "Applies per-channel content filters, retries live or uncaptioned streams up to twice, and flags uncertain numeric transcriptions for review."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prediction-market-scanner",
+      "name": "Prediction Market Paper Scanner",
+      "description": "Strictly read-only paper-trading mispricing scanner comparing CFTC-regulated and cross-venue event contracts net of fees.",
+      "category": "tool",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-21",
+          "updates": [
+            "Read-only architecture with zero brokerage credentials, authentication, or order-execution code.",
+            "Detects binary complement arbitrage, exhaustive Dutch-book arbitrage, strike/date ladder monotonicity violations, and cross-venue dislocations net of fees.",
+            "Includes Quarter-Kelly virtual position sizing, a simulated $10,000 ledger, and a standalone interactive HTML dashboard."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "video-qa-gate",
+      "name": "Automated Video QA Gate",
+      "description": "Automated pre-release verifier checking audio loudness, black/frozen frames, visual contact sheets, and subtitle formatting.",
+      "category": "tool",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-18",
+          "updates": [
+            "Verifies loudness (-14.5 +/- 0.5 LUFS), true peak (<= -1.0 dBTP), and zero clipping.",
+            "Runs black-frame and frozen-frame scans and generates dense visual contact sheets.",
+            "Checks SRT cues for sub-0.8s orphan timings and split initials."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quota-sync",
+      "name": "Quota Telemetry Sync",
+      "description": "Zero-credit telemetry exporter publishing live AI plan remaining percentages and reset timestamps for the YNWA status hub.",
+      "category": "tool",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-17",
+          "updates": [
+            "Reads official CLI usage output with zero AI tokens burned.",
+            "Exports 2-decimal remaining percentages, ISO UTC reset timestamps, and sync check times ahead of scheduled hub updates."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "production-playbooks",
+      "name": "Production Playbooks & Specs",
+      "description": "Shared Webtoon-to-Vomic and Book-to-Manga craft specifications defining framing, parallax, audio mastering, and QA gates.",
+      "category": "playbook",
+      "versions": [
+        {
+          "version": "1.0",
+          "date": "2026-12-24",
+          "updates": [
+            "Standardizes cost-first approval, rigid 2.5D parallax (no warped meshes), verbatim multi-voice acting, and pronunciation checks.",
+            "Codifies story-only SFX, -14.5 LUFS / -1.5 dBTP mastering, zero-pulse faststart encoding, and the 5 pre-upload QA gates."
+          ]
+        }
+      ]
+    }
+  ]
+}

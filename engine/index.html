@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engines · YNWA</title>
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Tools and engines built and shared by TwoComma.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<script>(function(){var r=document.documentElement,k='ynwa-theme',t=null;try{var q=new URLSearchParams(location.search).get('theme');if(q==='light'||q==='dark'){t=q;try{localStorage.setItem(k,q)}catch(e){}}}catch(e){}if(!t){try{t=localStorage.getItem(k)}catch(e){}}if(t==='light'||t==='dark')r.dataset.theme=t})()</script>
+<link rel="stylesheet" href="./engine.css?v=20261228a">
+</head>
+<body>
+<main>
+<p class="back"><a id="ynwa-back" href="/">← YNWA</a></p>
+<div class="ynwa-title">
+<h1>Engines</h1>
+</div>
+<p class="sub">Tools and engines we’ve built and shared. Open a card for earlier versions.</p>
+<div id="engine-grid" class="engine-grid" aria-live="polite"></div>
+<p id="engine-status" class="engine-status" hidden></p>
+<footer>You'll Never Walk Alone</footer>
+</main>
+<script src="./engine.js?v=20261228a" defer></script>
+<script>(function(){var r=document.documentElement,k='ynwa-theme',t=localStorage.getItem(k);if(t==='light'||t==='dark')r.dataset.theme=t;function cur(){return r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}var b=document.createElement('button');b.id='tt';b.type='button';function lab(){var d=cur()=='dark';b.textContent=d?'☀️ Light':'🌙 Dark';b.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' mode')}b.onclick=function(){var n=cur()=='dark'?'light':'dark';r.dataset.theme=n;localStorage.setItem(k,n);lab();syncBack()};lab();document.body.prepend(b);var back=document.getElementById('ynwa-back');function syncBack(){if(!back)return;var h=location.hostname;var cross=h==='engine.twocommanews.com'||h==='twocomma-engine.pages.dev'||h.slice(-25)==='.twocomma-engine.pages.dev';var href=cross?'https://ynwa.twocommanews.com/':'/';if(cross){var saved=null;try{saved=localStorage.getItem(k)}catch(e){}if(saved==='light'||saved==='dark')href+='?theme='+saved}back.setAttribute('href',href)}syncBack();if(back)back.addEventListener('click',syncBack)})()</script>
+</body>
+</html>
