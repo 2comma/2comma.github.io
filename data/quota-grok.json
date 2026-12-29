@@ -1,11 +1,11 @@
 {
   "label": "Grok Bot",
-  "checked_at": "2026-12-29T19:10:47Z",
+  "checked_at": "2026-12-29T22:04:09Z",
   "pools": [
     {
       "id": "weekly",
       "label": "Weekly",
-      "percent_left": 36.7,
+      "percent_left": 30.5,
       "resets_at": "2026-12-31T08:17:00Z"
     }
   ]
