@@ -1,13 +1,79 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "engines": [
     {
       "id": "anime-engine",
       "name": "TwoComma Anime Engine",
-      "description": "Webtoon-to-anime and voiced motion comic (vomic) studio pipeline combining cloud dual-GPU animation with local CPU mastering.",
+      "description": "Feature-length webtoon-to-anime and voiced motion comic (vomic) studio pipeline combining multi-model cloud GPU animation, original OST, bilingual voices, and local 4K mastering.",
       "category": "engine",
       "versions": [
+        {
+          "version": "17.0",
+          "date": "2026-12-29",
+          "updates": [
+            "Adds a multi-model video router across dual-expert 14B, fast hybrid 5B (TI2V-5B Q4_K_M + Wan 2.2 VAE), and local CPU 2.5D parallax to cut cloud GPU hours by over 50%.",
+            "Separates cloud batches cleanly by video model and emits self-contained 1-click Colab Free T4 bundles alongside Kaggle Dual-T4 workers.",
+            "Adds Real-CUGAN anime line-preserving upscaling priority and an explicit CPU line-preserve 4K FFmpeg mode."
+          ],
+          "details": [
+            "Adds dialogue and transition shot tiers, route-plan CLI analysis, and verified dry-run graph export across a 55-test regression suite."
+          ]
+        },
+        {
+          "version": "16.0",
+          "date": "2026-12-29",
+          "updates": [
+            "Adds CIELAB cross-clip color and exposure harmonization (rolling, first, or median anchor) with lossless audio copy and sidecar caching.",
+            "Upgrades Character Bible QA to a multi-signal identity gate fusing HSV palette coverage, anime-face/portrait chromaticity similarity, and temporal stability.",
+            "Adds hot-VRAM in-kernel auto-reroll inside the dual-GPU worker to score raw frame sequences and retry failed shots before unloading models."
+          ],
+          "details": [
+            "Adds continuity-match and identity-check CLI commands plus an orchestrator continuity stage."
+          ]
+        },
+        {
+          "version": "15.0",
+          "date": "2026-12-29",
+          "updates": [
+            "Adds dual-language voice acting powered by Qwen3-TTS 1.7B (voice design plus 3-second cross-lingual cloning across Japanese, English, Chinese, and Korean) on Turing-safe float16/float32 precision.",
+            "Adds automatic local CPU voice fallback via Kokoro-82M mapped to all 8 character archetypes and Edge-TTS.",
+            "Exports simultaneous UTF-8 English and Japanese SRT captions plus styled bilingual ASS subtitles and lossless multi-audio MP4/MKV masters."
+          ],
+          "details": [
+            "Emits both Kaggle Dual-T4 Stage 5 bundles and a 1-click Google Colab Free T4 notebook with voice-stage and bilingual-mux CLI commands."
+          ]
+        },
+        {
+          "version": "14.0",
+          "date": "2026-12-28",
+          "updates": [
+            "Adds an original anime OST composer with 8 curated instrumental mood presets and a 48 kHz stereo pure-NumPy procedural CPU synthesizer.",
+            "Adds cloud Stage 6 and 1-click Colab Free T4 notebooks for ACE-Step 1.5 with T4 FP32 stability fixes and automatic fallback.",
+            "Caches beat-grid sidecars (.beats.json) so timeline downbeat locking skips redundant audio scans."
+          ],
+          "details": [
+            "Adds SHA-256 per-scene OST caching and the anime_studio score CLI subcommand."
+          ]
+        },
+        {
+          "version": "13.1",
+          "date": "2026-12-29",
+          "updates": [
+            "Hardens 480p-to-4K mastering with square-pixel SAR enforcement, H.264 High@L5.1 compliance, and FP32 bicubic cloud upscaling.",
+            "Expands the deterministic action-prompt safety rewriter and adds sidecar normalized-scene caching for faster multi-scene re-stitches.",
+            "Adds a hop-chaining autonomous self-improvement timer for incremental scheduled upgrades."
+          ]
+        },
+        {
+          "version": "13.0",
+          "date": "2026-12-28",
+          "updates": [
+            "Adds a feature-length solo film orchestrator (Film -> Acts -> Scenes -> Shots plus post-credits) scaling to 1,500+ clips with T4-safe batch auto-sharding and weekly GPU quota tracking.",
+            "Adds constant-RAM scene stitching with embedded MP4 chapters, YouTube chapter exports, and loudness/decode QA.",
+            "Adds true 480p-to-4K (3840x2160) anime mastering and an action-metaphor prompt safety rewriter."
+          ]
+        },
         {
           "version": "12.1",
           "date": "2026-12-27",
