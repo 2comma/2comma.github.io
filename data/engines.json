@@ -9,6 +9,31 @@
       "category": "engine",
       "versions": [
         {
+          "version": "19.0",
+          "date": "2026-12-29",
+          "updates": [
+            "Fixes default depth-parallax rendering, strict NvidiaTeslaT4 Kaggle GPU validation at enqueue and pre-push, CLI-authoritative episode_dir protection, and canonical timeline normalization across the vomic pipeline.",
+            "Standardizes Zero-Pulse x264 encoding (intra-refresh, no B-frames, optional grain, size cap) across render, splice, and Shorts, switches to a static bottom-right PNG corner mark overlay verified by signed Sobel correlation, and adds 0.75s tail fade with closed-loop AAC true-peak headroom (<= -1.0 dBTP).",
+            "Hardens SRT export (>= 1.0s, <= 20.0 CPS, whitespace-only wrapping, Hanzi stripping, word parity), adds Whisper-verified voice clip importing, whole-word CC0 SFX matching with strict mode, multi-act BGM crossfades, and a built-in YouTube chapters and metadata package stage.",
+            "Unifies version reporting on 19.0 across all CLIs and workers, adds a portable notebook builder and 1-command installer, removes hardcoded workspace paths, and upgrades the QA suite to 76 zero-warning tests verified in a clean unpacked environment."
+          ],
+          "details": [
+            "Adds opt-in clean art and balloon layer compositing, Kaggle 19.0 worker defaults with 11.0/18.0 override support, configurable notifier paths with missing-notifier warnings, and an opt-in team log hook."
+          ]
+        },
+        {
+          "version": "18.0",
+          "date": "2026-12-29",
+          "updates": [
+            "Adds animated vertical (tategaki) calligraphic kanji title cards with 4 sumi-ink themes, sequential brush-stamp reveals, ink-splatter impact bursts, optional subtitles, and vermilion hanko seals.",
+            "Adds a cached elemental breathing-style particle and ribbon compositor with 5 styles: flame, water, thunder, wind, and sakura storm.",
+            "Completes a full end-to-end mini-feature integration audit covering schema, model routing, batch staging, original OST, kanji titles, breath FX, CIELAB continuity, line-preserve upscaling, chaptered stitching, and dual-audio bilingual muxing."
+          ],
+          "details": [
+            "Adds the anime_studio title-card CLI subcommand, assembler breath_fx and kanji_calligraphy hooks, and a 60-test zero-warning regression suite."
+          ]
+        },
+        {
           "version": "17.0",
           "date": "2026-12-29",
           "updates": [
