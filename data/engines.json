@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29",
+  "updatedAt": "2026-12-30",
   "engines": [
     {
       "id": "anime-engine",
@@ -8,6 +8,41 @@
       "description": "Feature-length webtoon-to-anime and voiced motion comic (vomic) studio pipeline combining multi-model cloud GPU animation, original OST, bilingual voices, and local 4K mastering.",
       "category": "engine",
       "versions": [
+        {
+          "version": "19.3",
+          "date": "2026-12-30",
+          "updates": [
+            "Per-series bilingual Mandarin casting (Chinese stories only; non-Chinese series remain English-only) with possessive guard and pluggable TTS backend interface.",
+            "Three-layer built-in pronunciation checker: shared persistent lexicon, context-aware rules for all 10 English heteronym pairs, and acoustic/Mandarin-name verification.",
+            "Smarter voice verification scorer with ordinal normalization, inflection matching, bounded phonetic boundary slips, and scoped per-series aliases.",
+            "Single-pass budget-aware VBV delivery encode preserving Zero-Pulse encoding and size cap.",
+            "Gate 2 now enforces 14-18 dB active-speech dialogue-to-music separation with automatic BGM calibration.",
+            "Cleaner portable installer help leading with local archive installs, updated docs, and changelog."
+          ],
+          "details": [
+            "Voice registry defaults Chinese series and characters to curated zh-CN and zh-TW voices at +0Hz while warning or blocking non-Mandarin multilingual and dialect voices for Chinese proper nouns.",
+            "Mandarin possessive rewrites apply to spoken TTS text only, keeping display subtitles unchanged, and an unconverted Pinyin linter flags missed names.",
+            "Heteronym verifier checks vowel duration and F2 balance locally using pure NumPy alongside an unbiased multilingual Whisper Mandarin name check that accepts homophones.",
+            "Speech backend router supports Edge, mock, Qwen3-TTS, and CosyVoice Kaggle workers while explicitly blocking non-commercial Fish Speech weights.",
+            "Voice scorer handles ordinals (ten-thousandth vs 10,000th), scoped series aliases (preventing cross-series leakage and blocking false matches such as Chang E vs change), and preserves approved imported WAVs untouched.",
+            "Portable archive verified with 97 passing tests, 0 warnings, and clean temporary unpack verification; scheduled auto-improve loop remains paused."
+          ]
+        },
+        {
+          "version": "19.2",
+          "date": "2026-12-30",
+          "updates": [
+            "Preserves imported approved voice clips during Whisper verification so low similarity scores are logged without ever re-synthesizing or overwriting approved audio.",
+            "Normalizes number words to digits and canonicalizes classic Chinese name spellings before word-similarity scoring so approved audio passes Gate 3 accurately while real mismatches still fail.",
+            "Locks in-art plaques to a single depth plane and splits RGBA caption/plaque overlays out of prep artwork to composite sharply after depth parallax, eliminating doubled text ghosting.",
+            "Replaces the blind 5-encode delivery size ladder with a budget-aware initial CRF estimate, direct logarithmic CRF jump, and higher 0.96 VBV ceiling for faster, sharper encodes within the 94 MB cap.",
+            "Adds an rclone Drive fallback and documents --file as the supported offline and private-Drive installer path."
+          ],
+          "details": [
+            "Adds the 19.2 dual-GPU worker default (retaining 19.1/19.0/18.0/11.0 compatibility), keeps the rebuilt notebook synced, and expands the zero-warning regression suite from 82 to 88 tests.",
+            "Verified with 88/88 automated tests (zero warnings) plus real ONNX depth-parallax and portable archive unpack verification."
+          ]
+        },
         {
           "version": "19.1",
           "date": "2026-12-29",
@@ -285,6 +320,52 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "1.6",
+          "date": "2026-12-30",
+          "updates": [
+            "Adds zero-API visual speaker-to-head matching with distractor filtering (ignores tiny figurines, ducks/animals, low-frame props, and framed wall portraits) using clause-bounded garment colors, transitive-verb subject/object scoping, causal episode color history, stature/gender cues, elder/child/beard cues, and panel-local height cues. Improves default speaker accuracy on real labeled episodes to 18/19 Butterfly Lovers, 13/15 Lady Meng Jiang, and 14/14 Kitchen God with the bundled v2.0n model (45/48 total) and 18/19, 14/15, 12/14 with v0.5s (44/48 total).",
+            "Upgrades boa/tools/bench/eval_real_episodes.py into a labeled 3-episode release gate backed by bench/real_episode_labels.json (real face boxes, speaker centers, forbidden distractors, empty panels, Hanzi plaque fit, and absent-character checks) plus a 16/16 scale-invariant synthetic road-line suite (400px to 2400px).",
+            "Makes green (ok) tail status trustworthy by tracking speaker-layout.json provenance (explicit, spatial_prose, auto_prompt_default), overriding conflicting auto defaults against finished art, enforcing margin and cue-strength checks (gender-only scoring across 3+ heads stays warn via visual_weak_multi), and flagging short narration-first tails (SHORT TAIL, full reach up to 220px).",
+            "Restores scale-invariant modern road-line detection via a canonical 800px ridge detector with outward flank sampling and midpoint cluster deduplication (16/16 synthetic detections across solid white, dashed white, dashed yellow, and double yellow; 0/78 false positives on real period panels).",
+            "Hardens character inference and costume checks: handles human vs non-human 'the two', pronouns, places/statues named after characters, depicted spirits, and prevents dialogue speakers from shadowing explicit character_aliases. Reduces false costume flags while preserving reversed-order swap detection.",
+            "Pipeline cleanup: refreshes qa-prescreen.json balloon_on_head overlaps immediately after letter, logs loud ONNX-to-LBP detector fallback warnings in heads-meta.json, stderr, and qa-report.md/json, adds adaptive minimum margin for narrow Hanzi plaques (Kitchen God P64 South Heavenly Gate fits at 20px with ok=True), accepts both :x,y and =x,y in --fix-tail (matching inspect_tails.png hints), and passes all 50 unit tests both with and without head_v05s.onnx."
+          ]
+        },
+        {
+          "version": "1.5",
+          "date": "2026-12-30",
+          "updates": [
+            "Replaces LBP animeface cascade with a bundled MIT-licensed YOLOv11 ONNX head detector (head_detect_v2.0_n_yv11.onnx, running via onnxruntime or OpenCV DNN fallback with zero extra dependencies) plus drop-in head_v05s.onnx and --head-model / WEBTOON_HEAD_MODEL override and LBP fallback. Boosts real-panel recall from 17 to 51 faces on Butterfly Lovers (19/19 dialogue panels) and 19 to 90 faces on Lady Meng Jiang (15/15 dialogue panels) with zero empty-panel false positives, while filtering lower-half water reflections on multi-head scenes.",
+            "Adds a real-panel release gate CLI (boa/tools/bench/eval_real_episodes.py) that evaluates face recall, empty-panel false positives, balloon-on-face overlaps, narration/head tail crossings, tail review sheet coverage, road-lane false positives, P67 Hanzi fit, and P39 absent-character exclusion across multiple episodes before release.",
+            "Shares speaker positions between art prompts and lettering via speaker-layout.json and framing layout clauses, renders every dialogue tail on inspect_tails.png (red errors first, amber warnings next, green OK last), and explicitly flags any tail placed with zero detected faces as no_detected_face.",
+            "Prevents dialogue tails from crossing narration boxes in narration_first mode by compacting narration bars around upper heads and rejecting tail-blocking placements; Gate 8 now hard-fails crosses_narration_box tails and --strict-tails also fails no_detected_face.",
+            "Fixes absent-character inference so explicit absence clauses (for example 'Zhu Yingtai is not present') reserve rejected spans and prevent shorter aliases from re-adding absent characters, fixing Butterfly Lovers P39.",
+            "Adds post-warp Traditional Hanzi margin refinement so skewed narrow plaques satisfy both minimum font size and margin limits (auto-placed Butterfly Lovers P67 now passes at 23 px with 10.85 px margin) and always emits a clear reason and Gate 3 margin_errors on failure.",
+            "Adds per-character outfits by panel range or name with color alias normalization, classifies pale and pastel pink accurately as pink instead of red, tunes modern road-line detection to reject snow/stone ground and verify smooth dark asphalt flanks on both sides (clearing all false positives on Lady Meng Jiang), adds free offline local vision QA (--local-vision-qa with optional local Ollama/OpenAI-compatible VLM via --local-vlm-url), fails fast on missing configured thumbnail base_image or base_panel, and updates CLI help text and README dynamically to v1.5."
+          ],
+          "details": [
+            "All local head detection, pre-screen, real-panel release gate, and offline local vision QA checks run on local CPU at zero API cost; optional paid Tier 2 vision QA remains off by default.",
+            "Verified with 42/42 unit tests in workspace, real-panel release gate PASS across 26 Butterfly Lovers and 30 Lady Meng Jiang panels (0 balloon-on-face overlaps, 0 narration or head crossings, 0 road-lane false positives, 100 percent tail review coverage), and clean portable archive unpack verification."
+          ]
+        },
+        {
+          "version": "1.4",
+          "date": "2026-12-30",
+          "updates": [
+            "Cuts false face detections across robes, foliage, hands, walls, and window lattices by restoring tighter cascade thresholds, raising the minimum face size, and filtering saturated non-skin, blank pale, and busy-grid regions while adding a secondary CLAHE pass for delicate pale-ink faces and keeping shadowed warm-skin recall.",
+            "Adds tail-aware balloon placement that penalizes candidate positions whose tail segment would cross another head, fixes top-left placement preference, evaluates costume match and spatial cues together, and flags speaker cue conflicts, missing speaker heads, wrong speaker costumes, and low-margin matches in tail-review.json and Gate 8 strict checks.",
+            "Refines vertical Traditional Hanzi font fitting with 1 px steps below 24 px and an exact minimum-inset, tighter-gap retry pass so narrow plaques stay at or above the 18 px readability minimum.",
+            "Reduces raw-art false positives by requiring bright smooth sky, dark thin cables, and proximate poles for overhead wire flags, skipping declared blank Hanzi stone quads in grave-inscription checks, and requiring collinear consistent-size glyphs when OCR returns no words.",
+            "Catches reverse-order two-character costume swaps even when no forbidden colors are declared, and pairs headwear checks to the color-matched head when character order is reversed.",
+            "Improves character reference inference precision by scanning visual fields and dialogue speakers before narration fallback, ignoring absent/memory/letter mentions, stripping possessives, supporting title-plus-surname and two-letter Chinese surnames plus hyphenated variants, and resolving bare shared surnames to the non-titled lead.",
+            "Consolidates narration-first mixed-panel layout, non-orphan em-dash wrapping, off-panel border-exit edge tails, standalone thumbnail base images, x-offset title positioning, and soft top-center radial scrims directly into the shared engine."
+          ],
+          "details": [
+            "All local QA checks run on local CPU at zero API cost; optional Tier 2 vision QA remains off by default.",
+            "Verified with 33/33 runnable automated tests (1 optional environment skip, zero warnings) and clean portable archive unpack verification."
+          ]
+        },
         {
           "version": "1.3",
           "date": "2026-12-29",
