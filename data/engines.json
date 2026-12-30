@@ -9,6 +9,20 @@
       "category": "engine",
       "versions": [
         {
+          "version": "19.1",
+          "date": "2026-12-29",
+          "updates": [
+            "Fixes panel start/end freeze holds with a velocity-floored ease-in-out curve and duration-scaled default camera motion across depth-parallax and fast-parallax renders.",
+            "Sets default delivery encoding to CRF 23+ with an adaptive ladder targeting <= 94 MB and a Zero-Pulse VBV-capped fallback while preserving intra-refresh streaming compliance.",
+            "Fixes faster-whisper decoding on PyAV 19.x by passing decoded 16 kHz mono float32 arrays directly instead of file paths.",
+            "Hardens voice cache importing to inherit cast voice/rate/pitch defaults when manifests omit them, accept phonetic TTS overrides, and fail loudly on unmatched clips instead of silently re-synthesizing.",
+            "Enforces strict Whisper verification in QA Gate 3 (zero fabricated 1.0 scores for skipped, unverified, or mock lines), deduplicates package music credits by normalized track title, and adds gdown/HTTPS/manual --file fallbacks to the portable installer."
+          ],
+          "details": [
+            "Adds the 19.1 dual-GPU worker default (keeping 19.0/18.0/11.0 override compatibility) and expands the zero-warning regression suite from 76 to 82 tests."
+          ]
+        },
+        {
           "version": "19.0",
           "date": "2026-12-29",
           "updates": [
@@ -271,6 +285,23 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "1.2",
+          "date": "2026-12-29",
+          "updates": [
+            "Fixes speech-balloon tail anchoring via exact ray-box perimeter intersection so tails remain visible outside wide balloons, adds thought dot trails and offscreen/none handling, and persists manual tail fixes and locked panels across re-runs.",
+            "Adds configurable thumbnail logo positioning defaulting to top-left with automatic title offset clearance to prevent logo overlap.",
+            "Auto-locates blank plaques, stone tablets, and scrolls for Traditional Hanzi overlays while rejecting noisy roofs, sky strips, and heads, and fails readability checks when rendered font size falls below the minimum threshold.",
+            "Eliminates false QA failures by upgrading stray-text filtering against stone edges and green moss and validating face luminance, skin/face tone, and topknot suppression to reject dark hair buns.",
+            "Adds zero-cost pre-export raw-panel checks for stray/grave inscriptions, overhead utility poles and power lines on period episodes, and single-character costume color mix-ups, plus auto-injected indoor no-scrolls/plaques prompt guards.",
+            "Adds approved per-character reference panel persistence with torso color signatures and automatic attachment during prompt preparation.",
+            "Makes external legacy tool hooks strictly opt-in so built-in engine checks run out of the box without empty-directory workarounds, with graceful fallback on CLI mismatches."
+          ],
+          "details": [
+            "Adds prompts, refs, and rawcheck pipeline stages alongside --fix-tail, --lock-panel, --approve-ref, and --raw CLI flags.",
+            "Verified with 20 automated tests (zero warnings) and clean portable archive unpack verification."
+          ]
+        },
         {
           "version": "1.1",
           "date": "2026-12-28",
