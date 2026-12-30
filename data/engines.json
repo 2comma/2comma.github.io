@@ -286,6 +286,24 @@
       "category": "engine",
       "versions": [
         {
+          "version": "1.3",
+          "date": "2026-12-29",
+          "updates": [
+            "Resolves multi-character balloon tails via torso costume/ref color matching and storyboard spatial cues (left/right/center), places balloons on the speaker's own side first, hard-fails Gate 8 when any tail crosses another detected head, and emits tail-review.json plus failure-only inspect_tails.png (optional --strict-tails flag).",
+            "Adds bilateral-smoothed weathered stone and stele fallback pass for blank Traditional Hanzi auto-placement while rejecting repeating roof tile ridges, sky strips, and heads.",
+            "Restores shadowed and night warm-skin face recall in head detection by separating warm-skin ratio and upper-percentile luminance while keeping uniform dark hair buns and topknots rejected.",
+            "Relaxes raw-panel aspect-ratio tolerance up to 38 percent crop slack in rawcheck (still flagging landscape/portrait flips and keeping strict 8 percent in clean checks), and adds period painted asphalt road lane-marking detection, headwear/hat color checks, and two-character costume clone/swap checks.",
+            "Infers panel characters automatically from dialogue speakers, character_aliases, required_hanzi_names, and unambiguous action/prompt/setting mentions so approved character reference panels attach even when storyboard panels omit the characters field.",
+            "Tracks engine_version and HEAD_DETECTOR_VERSION in heads.json cache digests so upgrades auto-refresh cached face detections without touching clean PNGs (plus --refresh-heads flag), keeps locked panels protected under plain --force (use --force-locked to unlock), and fixes combined --fix-tail plus --lock-panel updates on already-locked panels.",
+            "Single-sources engine.__version__ from schema.ENGINE_VERSION (1.3) and removes the stale version string."
+          ],
+          "details": [
+            "All local QA checks run at zero-cost on local CPU; optional Tier 2 vision QA remains off by default.",
+            "Adds --refresh-heads, --force-locked, and --strict-tails CLI flags, character_aliases, and hat_colors/forbidden_hat_colors costume locks.",
+            "Verified with 28/28 automated tests (zero warnings) and clean portable archive unpack verification (28 tests, OK, skipped=1)."
+          ]
+        },
+        {
           "version": "1.2",
           "date": "2026-12-29",
           "updates": [
