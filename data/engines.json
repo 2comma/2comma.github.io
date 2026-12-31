@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
   "engines": [
     {
       "id": "anime-engine",
@@ -336,6 +336,18 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "1.9",
+          "date": "2026-12-31",
+          "updates": [
+            "Embeds exact art_source labels and 64-character SHA-256 art hashes for all four benchmark and held-out episodes (Butterfly Lovers 20/20, Lady Meng Jiang 15/15, Kitchen God 17/17, Chang'e and Hou Yi 22/22) in bench/real_episode_labels.json. bench/eval_real_episodes.py clears stale episode overrides in bench mode, adds an ArtHash column, prints a loud art-hash mismatch warning when evaluated art differs from labeled art, and reports a Per-Episode Summary table rather than totals alone.",
+            "Adds a single-head cast-conflict guard in lettering so multi-character panels with only one detected head do not mark a tail ok when the chosen head conflicts with the episode cast.",
+            "Fixes cast-name and epithet alias matching in prompt preparation: expands non-name stopwords, compass words, and mythic descriptors; stops splitting preposition/article epithets (such as \"X of the Y\") into single-word aliases; and tightens non-CJK word boundaries so empty sky and unrelated scenes no longer pull in characters on partial or stopword matches (verified on real scripts: Cowherd P01 sky empty and Queen Mother of the West scoped to 10 panels; Mulan P01 empty and Khan scoped to 1 panel).",
+            "Adds painted-art overlay title cards (style: \"overlay\" auto-selected when raw or clean panel art exists, merging onto existing panels with soft scrim and shadow-serif typography) and painted-art title-only end plates (end_plate_style: \"overlay\", show_next: false, omitting NEXT/PART lines) while preserving obsidian-gold cinema cards. Fixes synthetic-card export idempotency while preferring pre-existing painted clean PNGs.",
+            "Adds the built-in import-script stage and script_importer module to parse structured markdown scripts (chapters, aspect ratios, narration with PAUSE/SILENT tags, multi-balloon dialogue including accented Unicode speaker names, blank-surface Hanzi locks, TITLE/END PLATE overlays, and case-insensitive PAGE-TURN flags) directly into storyboard.json plus a non-destructive starter episode.json stub.",
+            "Passes 69 unit tests (68 ok, 1 skipped, 0 warnings), 12/12 real benchmark release gates (24/24 synthetic roads, 0 road/raw false positives, 0 false greens, 0 balloon-on-face, 0 narration crossings, 100% ArtHash match): Butterfly Lovers 17/19 normal without cast (p07 flagged warn) / 19/19 with bench cast / 17/19 mirrored; Lady Meng Jiang 15/15 normal and mirrored (with and without cast); Kitchen God 16/16 normal / 14/16 mirrored (with and without cast). Frozen held-out Chang'e and Hou Yi (22/22 ArtHash match): 19/21 normal (PASS, 20/21 faces, 0 false greens, 0 balloon-on-face, 0 narration crossings, P29 Hanzi 18px) and 18/21 mirrored (0 false greens, 0 narration crossings; open balloon_on_face=7 on mirrored p21/p66)."
+          ]
+        },
         {
           "version": "1.8",
           "date": "2026-12-30",
