@@ -9,6 +9,22 @@
       "category": "engine",
       "versions": [
         {
+          "version": "19.4",
+          "date": "2026-12-30",
+          "updates": [
+            "Added real Apache-2.0 Qwen3-TTS CustomVoice and CosyVoice2-0.5B batch staging, Kaggle T4 execution, and clips_manifest round-trip import",
+            "Removed unapproved Yunxia voice, slowed YunJhe to -16% with approved_slowed_only lock, and flagged any blocklisted voice on Chinese-series lines",
+            "Scoped Edge-ZH phonetic respellings strictly to Edge Mandarin voices so Kokoro, English Edge, Qwen3, and CosyVoice receive clean text",
+            "Made Layer C heteronym and Mandarin name checks fail-closed in stage_voices and Gate 3 with a 2,329-entry offline Traditional and Simplified pinyin table",
+            "Switched default possessives to natural hybrid wording, added 150 WPM pacing telemetry, fixed English -ing Pinyin false positives, floored chapter timestamps, tightened phonetic pair matching, and fixed v19.3 metadata",
+            "Accelerated 1080p 3-plane depth-parallax compositing with OpenCV SIMD premultiplied RGBA uint8 (6.62x faster compositing, 16.7 fps, 1.82x faster init, MAE 0.227)"
+          ],
+          "details": [
+            "Validated across 107 unit and integration tests with zero warnings in both source and portable unpacked archives",
+            "Fixed stale v19.3 kernel metadata and added a dedicated v19.4 Dual-T4 worker while keeping the 3-hour auto-improve loop paused"
+          ]
+        },
+        {
           "version": "19.3",
           "date": "2026-12-30",
           "updates": [
@@ -320,6 +336,30 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "1.8",
+          "date": "2026-12-30",
+          "updates": [
+            "Ships the exact benchmark casts and Hanzi plaque coordinates in bench/real_episode_labels.json (including Chang'e and Hou Yi p29) and adds --use-bench-cast plus --mode {episode,bench,none,both} to bench/eval_real_episodes.py so anyone can reproduce published scores directly.",
+            "Adds cast-conflict blocking so a tail is never marked ok (green) when the chosen head conflicts with the episode cast, widens torso color sampling with dusty-pink and slate-blue HSV coverage, and preserves trait/gender visual matching when multiple characters share the same outfit color.",
+            "Fixes remaining real-episode misses and mirrored narration crossings: preserves pronouns when stripping possessive other-character clauses, separates upper-half reflection filtering from split-depth crowd rescue, penalizes featureless bright cloud puffs and fiery silhouettes, detects elevated sovereign cues from episode prose, accepts outfit_colors as a defensive cast alias for colors, and resolves tight mirrored narration-first placements with zero crossings.",
+            "Adds the labelled held-out episode (Chang'e and Hou Yi) to the benchmark manifest with speaker accuracy, face coverage, expected zero-face panel tagging, and zero false-green checks without tuning on held-out art. Normal-orientation held-out scores 20/21 dialogue panels with faces (p32 expected zero-face) and 19/21 speaker accuracy (19/20 on face panels) with 0 false greens, 0 balloon-on-face, 0 narration crossings, and P29 Hanzi at 18px; mirrored held-out scores 18/21 speaker accuracy with 0 false greens and 0 narration crossings (open balloon-on-face follow-up on mirrored p21/p66).",
+            "Tightens prompt character filtering so only characters appearing in each panel are included (skipping narration fallback during prompt prep, stopping required Hanzi names from registering as characters, and filtering generic non-name tokens), and adds actionable pixel-width hints whenever a Hanzi plaque quad is too narrow for readable text.",
+            "Adds built-in obsidian-gold ornamental title cards (title_card block synthesized automatically across export, lettering, prescreen, builder, and checks) and configurable framed gutter layout (layout_style framed_gutter / musgrave with gutter background, frame margin, auto-contrast border, panel gap, and per-panel full-bleed overrides). Passes 63 unit tests (62 ok, 1 skipped, 0 warnings), 12/12 real benchmark release gates (50/50 normal with cast, 48/50 normal without cast, 46/50 mirrored each, 0 false greens, 0 balloon-on-face, 0 narration crossings, 24/24 synthetic roads, 0 road/raw false positives), and clean unpacked portable smoke verification."
+          ]
+        },
+        {
+          "version": "1.7",
+          "date": "2026-12-30",
+          "updates": [
+            "Adds per-episode cast configuration in episode.json (gender, age group, beard, aliases, colors, forbidden colors, hat colors, accessories, and panel-ranged outfits) and removes all hardcoded story character names and surnames from the engine modules so new stories receive the same speaker-matching accuracy.",
+            "Standardizes one canonical default face detector (bundled head_detect_v2.0_n_yv11.onnx ahead of drop-in head_v05s.onnx; explicit --head-model and WEBTOON_HEAD_MODEL still override) and adds a guarded low-confidence retry pass for dialogue panels where the primary pass finds zero faces (tagged low_conf_face and always flagged for review, never green).",
+            "Upgrades the labeled release gate (bench/eval_real_episodes.py and bench/real_episode_labels.json) to score all 50 real dialogue panels including zero-face panels (19 Butterfly Lovers, 15 Lady Meng Jiang, 16 Kitchen God), adds horizontal mirrored evaluation requiring zero wrong green tails, adds raw-simulated JPEG road-line checks, and fixes 4 misnamed speaker notes in real_episode_labels.json.",
+            "Generalizes speaker matching and trustworthy-green checks: guards vertical stature cues on equal-height scenes (cy span >= 0.06), prevents same-gender skin-tone false swings when both characters are confirmed the same gender, adds visual color-vs-trait contradiction detection, prevents stale earlier-outfit colors from bleeding across active panel-ranged outfits, and triggers weak-multi review on 2+ primary heads when cues are not strong. Cast-enabled benchmark passes 6/6 gates: 48/50 normal (19/19, 14/15, 15/16), 43/50 mirrored (17/19, 13/15, 13/16), and 0/100 wrong green tails.",
+            "Expands modern road-line detection with single solid and single dashed center lines (24/24 synthetic detections across 6 line types from 400px to 2400px) plus a cohesive smooth-asphalt and flank-texture gate that clears textured period false flags (0/78 clean and 0/78 raw-simulated on the 3-episode benchmark; 0/173 clean and 0/173 raw-simulated on post-freeze held-out episodes).",
+            "Improves compact Hanzi plaque fitting (adaptive margins and gentle aspect fit for plaques with min dimension >= 30px, passing Chang'e and Hou Yi 5/5 including P29 at 18px while keeping tiny sub-30px surfaces failing honestly) and adds OCR noise filtering in Tesseract TSV and strict CV blank-surface checks (rejecting I/l/1 streaks, green moss, and repeating roof-tile textures). Passes 54 unit tests (53 ok, 1 skipped, 0 warnings) including clean unpacked smoke verification; post-freeze held-out checks ran cleanly on Chang'e and Hou Yi (81 panels, 20/21 dialogue panels with faces, 0 road FPs, 0 cross-head/narration errors) and White Snake (92 panels, 36/36 dialogue panels with faces, 0 balloon-on-face, 0 road FPs, 0 cross-head/narration errors)."
+          ]
+        },
         {
           "version": "1.6",
           "date": "2026-12-30",
