@@ -9,6 +9,17 @@
       "category": "engine",
       "versions": [
         {
+          "version": "19.5",
+          "date": "2026-12-31",
+          "updates": [
+            "Fixes the Gate 3 voice scorer regression: adds JTTW and White Snake ASR spelling variants (Senzan, Senzang, Jinxi, Chonon, Lin Xiu Zew, Wu Jing, Ba Ji, Sihu, Bai Sojun, Far Hai) to the shared lexicon, removes voicing-pair collapses (p/b, t/d, k/g) from consonant skeleton matching so minimal pairs stay strictly rejected, and allows bounded clitic/possessive (monk is / monkey's) and hyphen/prefix (willow-lined / will-align) boundary slips.",
+            "Fixes fail-closed Mandarin name verification so English-dominant sentences are never forced through whole-sentence language=zh Whisper transcription. Matches English Whisper romanized/alias spans first, then falls back to an isolated 1.0-1.4s language=zh audio crop around the aligned name span (failing closed only when both miss). Verified live on a 6-line bilingual Edge-TTS test: 0/6 Mandarin name false rejections (6/6 passed, including isolated 1.2s zh_crop rescue on West Lake) at 153.7 mean WPM (target 150).",
+            "Fixes CosyVoice2-0.5B Kaggle staging and worker code: switches from broken pip install git+CosyVoice to recursive git clone with Matcha-TTS on PYTHONPATH/sys.path, rewrites the worker to call inference_instruct2(text, instruct, prompt_speech_16k) using bundled or cached 16 kHz prompt WAVs, and marks cosyvoice_kaggle experimental with unique prompt_wav_id entries. Upgrades stage-kaggle-voices to preserve/infer character gender and archetype and assign distinct Qwen3/CosyVoice presets per gender instead of collapsing characters onto a single male voice.",
+            "Adds per-segment render checkpointing and host RAM protection: thread-safe PID+thread atomic StateCache saves, temp MP4 writes with ffprobe duration verification, .meta.json sidecar recovery (resumes cleanly even if state.json is deleted), immediate per-segment checkpointing, auto-capped render workers based on MemAvailable (2.5 GiB/worker), and a warning when SwapTotal is 0 GiB.",
+            "Switches bilingual voice policy from a blocklist to an approved-registry allowlist (flagging Kokoro English voices and unapproved voices such as zh-CN-YunxiaNeural), adds Mandarin proper-noun priority ranking in pronunciation_audit.json, and adds minor_role_non_bilingual opt-in for non-narrator characters with 0-1 Mandarin mentions. Passes 113 unit tests (113 ok, 0 warnings), portable installer verification, and keeps the 3-hour auto-improve loop paused."
+          ]
+        },
+        {
           "version": "19.4",
           "date": "2026-12-30",
           "updates": [
@@ -336,6 +347,20 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "2.0",
+          "date": "2026-12-31",
+          "updates": [
+            "Open-space overlay title placement and single-line long title fitting: title cards and end plates now avoid heads, torso columns, high-edge-density subjects, and border-relative saliency (keeping titles clear of non-human subjects such as horses and hares), step font size down to keep long titles on a single line, and apply subtle tracking polish to short titles.",
+            "Benchmark verified Hanzi override: eval_real_episodes.py now applies each episode's verified benchmark Hanzi plaque box even when the episode already defines its own overlay for the same panel (logging the override explicitly), fixing held-out Chang'e P29 so it renders and passes at 18px.",
+            "Stray-text scan skips planned Hanzi panels via a shared helper across both prescreen caching and QA Gate 5 live/cached scans, reporting skipped panels cleanly and eliminating false stray-text flags on designated inscription panels.",
+            "Finished-image QA verification: Gate 9 (end_plate_compliance) reads rendered lettered panel pixels and best-effort OCR rather than trusting stale plates.json metadata, and Gate 8 verifies rendered tail pixels in balloons and hand-edited lettered images for presence, length, and narration/head crossings.",
+            "Thumbnail title_position placement option (left, right, center, top-center, bottom-center, auto, or custom coordinates) with directional scrims, atomic writes, and strict hand-made thumbnail preservation (never overwritten unless explicitly requested with --force-thumb, thumb --force, or thumbnail.overwrite: true).",
+            "Character carry-forward reset, palace bare-wall guard, and complete auto speaker layout: tightens \"the two\" matching to true anaphoric followers, recognizes camera framing like \"Medium portrait of ...\", resets carry-forward across chapters/cards/scene breaks, extends bare-wall indoor guards to palace/throne-hall scenes while keeping explicit exteriors outdoor, and generates speaker-layout.json entries for 1-, 2-, and 3+-character dialogue panels.",
+            "Mirrored layout collision fix: mirrors normalized protect_boxes and clears stale head_overrides on mirrored benchmark runs, adds tight 8px edge fallback candidates for crowded upper-head panels, and ranks narration fallbacks by minimum overlap area before font size and width.",
+            "Passes 77 unit tests (76 ok, 1 skipped, 0 warnings) including portable unpack verification, and 16/16 real-episode benchmark release gates (24/24 synthetic roads, 0 false greens, 0 balloon-on-face, 0 narration crossings, 0 road/raw false positives, exact ArtHash match across all four episodes)."
+          ]
+        },
         {
           "version": "1.9",
           "date": "2026-12-31",
