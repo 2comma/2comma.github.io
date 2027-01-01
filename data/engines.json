@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "engines": [
     {
       "id": "anime-engine",
@@ -8,6 +8,28 @@
       "description": "Feature-length webtoon-to-anime and voiced motion comic (vomic) studio pipeline combining multi-model cloud GPU animation, original OST, bilingual voices, and local 4K mastering.",
       "category": "engine",
       "versions": [
+        {
+          "version": "19.7",
+          "date": "2027-01-01",
+          "updates": [
+            "Isolates Whisper QA into a 3-phase subprocess worker (small.en, locally cached medium.en, and base ZH crops each in its own short-lived child process, float32, cpu_threads 1-4, num_workers=1) and moves Phase A depth estimation into an isolated batch pre-pass with malloc_trim and memory-aware FFmpeg thread caps (-threads 2 for 2 workers, -threads 4 for 1 worker). Reports peak RSS honestly and separately: Whisper-only subprocess peaks at 2,158.8 MB (29-61 MB coordinator) and exits before render; 10-panel 1080p full-parallax render peaks at 676.1 MB whole-tree RSS with 1 worker (241.2s) and 1,129.1 MB with 2 workers (171.6s), zero_pulse_ok true, and 0 decode errors.",
+            "Expands the offline Hanzi-to-pinyin lookup table from 2,330 to 20,924 CJK Unified Ideographs (preserving canonical readings), fixes the inverted ZH crop retry guard so secondary 1.6s and tertiary SequenceMatcher alignment crops run on every primary miss, adds symmetric multi-syllable near-matching, strips parenthetical Hanzi glosses from TTS input only, rejects bare single-syllable partial matches (e.g., xian alone never passes Xu Xian), refines clause-final lax_ih monophthong checks, and switches Whisper Phase 1 to beam_size=2 with an unbiased beam_size=3 retry (restricting glossary prompts strictly to lines with expected Hanzi).",
+            "Completes scoped proper-noun ASR alias coverage (Cuilan/Sui Lan/Zuilan, Muzha/Muja, Samantabhadra/Saman Tabata, Fahai/Fahe's, and verified JTTW proper-noun variants including bei jie -> bajie) while leaving global aliases untouched (13 entries) and keeping minimal voicing pairs (black bear/black pear, robe/rope, coat/goat, time/dime, Chang'e/change) strictly rejected. Verified live in float32: 6-line White Snake slice passed 6/6 (144.5 mean WPM, 136.6 median, 0 Mandarin/heteronym fails); 114-line JTTW bilingual set improved to 107/114 (93.86%, up from 84.21%) with 0 Mandarin name failures (down from 7), 1 borderline heteronym fail, and 6 fast-rate English lines awaiting cached medium.en or slower retry; all negative controls strictly rejected.",
+            "Fixes episode directory override handling so the CLI directory is always authoritative and never writes into a stale path stored in a copied episode config, and preserves/validates video.min_free_disk_mb so disk-space guards are configurable per episode.",
+            "Replaces all 10 CosyVoice2 prompt WAVs with clean local Apache-2.0 Kokoro-82M v1.0 16 kHz mono PCM16 Mandarin prompts (removing Edge prompt fallbacks), marks Sohee (ko) and Ono_Anna (ja) ineligible for Chinese leads while keeping Vivian and Serena eligible, adds structured audition summary report generation, ships the v19.7 cloud GPU worker metadata, and passes 135/135 unit tests with 0 warnings in a clean-room portable install while keeping the 3-hour auto-improve loop paused."
+          ]
+        },
+        {
+          "version": "19.6",
+          "date": "2026-12-31",
+          "updates": [
+            "Stabilizes Whisper and Mandarin name verification with 0.35s leading/trailing zero-padding, anti-loop decoding (condition_on_previous_text=False, repetition_penalty=1.1, no_repeat_ngram_size=3), one hallucination retry (0.50s pad, beam_size=5), fuzzy 1-3 word anchor alignment, closest-neighbor selection, multi-syllable ZH near-matching, and a secondary 1.6s ZH crop retry. Verified live on the 6-line White Snake slice: 6/6 passed at 149.8 mean WPM (139.4 median), both negative controls rejected, and standalone Fahai control 3/3 passed.",
+            "Adds scoped JTTW proper-noun ASR variants (Fuling Mountain / Fudingshan, Monk Sha, Mount Putuo, Wanshou Mountain, Cuilan, Muzha, Manjusri, Samantabhadra) and White Snake variants (phahai, fa ha, faha, siho) while keeping minimal voicing pairs (black bear/black pear, robe/rope, coat/goat, time/dime, Chang'e/change) strictly rejected. Scopes load_asr_aliases with no series/config strictly to global aliases only.",
+            "Bundles 10 clean 16 kHz mono PCM16 CosyVoice2 prompt WAVs (marked experimental) resolved automatically during Kaggle voice staging, creates the v19.6 cloud GPU worker with hard-failing pip installs (check=True), fixes missing title metadata in voices_only mode, and fixes temp WAV file format writing in both Qwen3-TTS and CosyVoice workers. Live 7-voice Qwen3-TTS T4 audition completed end-to-end in 206.3s.",
+            "Adds a line-count guard to minor-role exemptions (requiring both low Mandarin mentions <= 1 and line count <= 4 so major roles cannot be exempted), prioritizes native-ZH Qwen3 female presets (Vivian, Serena) ahead of ko/ja fallbacks (Sohee, Ono_Anna) on Chinese series, and adds a pre-render and pre-composite free disk space guard that preserves finished segments and cleans up temp MP4s on failure.",
+            "Drops 1080p 5-plane full-parallax peak RSS to 486.4 MB (from 4.3-4.6 GB) via disabled ONNX memory arena/pattern, serialized depth pre-pass with session release, Whisper model release before render, lazy float32 alpha reconstruction, zero-copy frame views, uint8 mask blending, and bounded FFmpeg threads. Passes 122 unit tests (122 ok, 0 warnings) in a clean-room portable install while keeping the 3-hour auto-improve loop paused."
+          ]
+        },
         {
           "version": "19.5",
           "date": "2026-12-31",
@@ -347,6 +369,30 @@
       "description": "Shared config-driven webtoon finishing CLI covering matching, clean export, two-tier QA, lettering, strip/PDF builds, thumbnails, and 14 release checks.",
       "category": "engine",
       "versions": [
+        {
+          "version": "2.2",
+          "date": "2027-01-01",
+          "updates": [
+            "Fixes automatic speaker-side validation against finished art by wiring real head-selection and visual cue helpers (previously swallowed silently, causing zero corrections), precomputing character profiles once per episode, supporting 1-human + 1-animal compositions, scaling permutation search up to 4 heads/speakers, flagging prose-vs-art mismatches, and logging image read errors instead of swallowing exceptions.",
+            "Prevents outdoor military and yard false-positive indoor guards by stripping non-indoor phrases (such as 'column of soldiers', 'inside the dust-filled column', 'inside a frontier tent-ring', 'kitchen knife', and 'beside/outside the hut') and recognizing outdoor cues including yards, wooden pens, roadside scenes, vanguard, mountain passes, horseback, and daylight/dusk/dawn wording while keeping true building interiors guarded.",
+            "Lists visible non-cast family members (such as Father, Mother, Older Sister, and Younger Brother) from visual prose, adds possessive-kin filtering so phrases like 'older sister' under a protagonist's name do not falsely add the protagonist, prevents royal titles such as 'Queen Mother' from leaking into bare 'mother' or implicit family/parents groups, and blocks indefinite 'a family' phrases from adding absent relatives.",
+            "Improves overlay title placement on starry night skies using median and Gaussian pre-smoothing plus outer-edge silhouette penalties so titles stay in the calm upper sky band, and enlarges overlay end-plate series labels (26px on standard canvases) with scaled divider rules.",
+            "Keeps top-zone thumbnail titles inside the upper half when a face blocks top-center by searching horizontal shifts and compact scale steps that avoid the corner logo before considering lower fallback placement, recording title_zone_kept_top in metadata.",
+            "Makes Chinese-character (Hanzi) rendering deterministic across repeated and concurrent runs via thread-local font caching and deterministic blank-surface quad tie-breaking, and preserves panels with saved tail fixes across --force re-runs using tail_fix_sig (with --force-layout, --force-locked, --fix-tail, or edited tail fixes triggering clean re-renders). Passes 92 unit tests (91 ok, 1 skipped, 0 warnings) in both source and clean-room portable installs, 12/12 real-episode benchmark runs (0 false greens, 0 balloon-on-face, 0 narration crossings, 24/24 synthetic roads), and real script checks."
+          ]
+        },
+        {
+          "version": "2.1",
+          "date": "2027-01-01",
+          "updates": [
+            "Preserves delivered dialogue balloon and narration box coordinates across re-runs and engine upgrades whenever a saved tail fix exists (saving balloon_box, text, and font_size automatically on tail fix updates, with --force-layout to explicitly re-place balloons).",
+            "Upgrades automatic speaker layout validation with clause-isolated bidirectional left/right shot parsing (ignoring body-part and gaze idioms and preventing cross-character bleed), art validation against detected heads and visual matching (auto_art_validated), and defers unverified auto_prompt_default sides behind costume, spatial cue, and visual matching.",
+            "Adds scene-wide indoor setting carry-forward (infer_episode_indoor) so interior close-ups inherit bare-wall scroll/plaque guards from the active scene while resetting cleanly on exterior landmarks (stables, capital gates, courtyards, roads, rivers, skies), directional 'toward home' phrases, chapter breaks, and cards.",
+            "Stops stray-text detection from flagging curved magpie/bird arcs, repeated identical silhouettes (pairwise cosine self-similarity), and sparsely spaced organic blobs across dark indigo starry skies while keeping genuine parchment text and blank-surface dirt detection intact.",
+            "Improves overlay title placement and sizing with pure local edge and luminance-variance energy (eliminating frame-border color bias), a subject-proximity guard below upper titles, wider single-line fit, and larger typography; fixes thumbnail top-center vertical positioning to avoid pushing below a top-left logo unnecessarily and adds ONNX face detection with compact/relocate face avoidance.",
+            "Adds cast-driven collective/plural group expansion (such as family, parents, comrades, and soldiers) and unambiguous unique-role aliases (excluding 'of' epithets) plus shot-field scanning so group panels list every visible cast member without leaking into empty skies. Explicitly reports OCR availability and skipped status in end-plate compliance reports whenever Tesseract is unavailable, and caps OCR subprocess threading to prevent CPU contention. Passes 85 unit tests (84 ok, 1 skipped, 0 warnings), 16/16 labeled real-episode benchmark runs (0 false greens, 0 balloon-on-face, 0 narration crossings, 24/24 synthetic roads), and clean-room portable verification."
+          ]
+        },
         {
           "version": "2.0",
           "date": "2026-12-31",
